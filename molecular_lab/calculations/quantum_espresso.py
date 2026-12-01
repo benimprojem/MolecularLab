@@ -297,7 +297,7 @@ def prepare_qe_bands_postprocess_input(
     outdir: str = "./tmp",
     output_file: str = "molecular_lab.bands",
     spin_component: int | None = None,
-    track_band_overlaps: bool = False,
+    track_band_overlaps: bool | None = None,
 ) -> PreparedQEPostprocessInput:
     """Prepare bands.x input after a successful pw.x BANDS calculation."""
     if settings.task is not DFTTask.BANDS or settings.band_path is None:
@@ -305,6 +305,8 @@ def prepare_qe_bands_postprocess_input(
     prefix = _token(prefix, "prefix")
     if spin_component not in (None, 1, 2):
         raise QuantumEspressoInputError("spin_component must be 1 or 2")
+    if track_band_overlaps is None:
+        track_band_overlaps = settings.qe_band_overlap_tracking
     if not isinstance(track_band_overlaps, bool):
         raise QuantumEspressoInputError("track_band_overlaps must be boolean")
     if not output_file or any(c in output_file for c in ("\n", "\r", "'", "!")):
