@@ -382,7 +382,7 @@ def parse_qe_kpoint_vectors(output: str, *, source_label: str = "QE output") -> 
     """
     records: list[tuple[float, float, float]] = []
     for line_number, line in enumerate(output.splitlines(), start=1):
-        match = re.match(r"^\\s*k\\s*=\\s*(.*)$", line, re.IGNORECASE)
+        match = re.match(r"^\s*k\s*=\s*(.*)$", line, re.IGNORECASE)
         if match is None:
             continue
         values = _NUMBER_RE.findall(match.group(1).replace("D", "E").replace("d", "e"))
