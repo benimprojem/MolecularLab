@@ -222,9 +222,7 @@ def build_band_index_mapping_by_energy(
                     )
                 target_band_index = matches[0]
                 used_targets.add(target_band_index)
-                mapping[(kpoint_index, original_channel.spin_channel, source_band_index)] = (
-                    target_band_index
-                )
+                mapping[(kpoint_index, name, source_band_index)] = target_band_index
             if len(used_targets) != original_channel.band_count:
                 raise ValueError(
                     f"Incomplete QE overlap band-index mapping at k-point {kpoint_index}"
