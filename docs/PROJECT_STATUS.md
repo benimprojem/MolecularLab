@@ -451,7 +451,10 @@ stdout values or silently compare incompatible coordinate representations.
 - CI passed on code/test commit `34d3fe057fac245fb977386ab95441a4f7a9ea85`:
   - RDKit enabled: **319 passed, 1 skipped**.
   - Without RDKit: **314 passed, 6 skipped**.
-  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46771192396
+  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46771321653
+- If the energy-based projection mapping is ambiguous, the fat-band result
+  fails safely while the already parsed conventional `band_structure` is
+  preserved in the execution result.
 - No real QE calculation has been performed. QE's own overlap algorithm and
   the energy-based mapping both have limitations; exact-degeneracy state
   identity remains unresolved.
