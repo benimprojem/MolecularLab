@@ -409,9 +409,14 @@ def validate_qe_kpoint_sequences(
     *,
     reference_label: str = "pw.x BANDS output",
     candidate_label: str = "projwfc.x output",
-    tolerance: float = 1e-8,
+    tolerance: float = 5.1e-5,
 ) -> tuple[tuple[float, float, float], ...]:
-    """Require two QE stages to report identical raw k-vectors in the same order."""
+    """Compare QE raw k-vectors in order, allowing pw.x's 4-decimal log rounding.
+
+    projwfc.x prints more coordinate digits than the usual pw.x BANDS log;
+    5.1e-5 safely covers rounding to four decimal places without masking
+    meaningful path changes.
+    """
     if (
         isinstance(tolerance, bool)
         or not isinstance(tolerance, (int, float))
