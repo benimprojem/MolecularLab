@@ -264,3 +264,19 @@ use the recommendation for the selected pseudopotential.
 ## Projection-weight diagnostics
 
 `build_fatband_dataset()` automatically attaches the resulting advisory records to `FatBandDataset.projection_warnings`. Callers can also run `diagnose_fatband_projection_weights()` directly with custom thresholds. It reports states with effectively zero total projected weight and totals or individual atom/orbital contributions above caller-selected advisory thresholds. Defaults are 1e-12 for the zero threshold and 1.0 for the high thresholds. These are review flags, not universal physical bounds: projector sets may be incomplete or non-orthogonal, and raw values are never normalized or modified by the diagnostic.
+
+
+## Raw k-point identity check
+
+For fat-band requests, Molecular Lab parses the raw `k =` vectors printed by
+both `pw.x` BANDS and `projwfc.x`. It requires equal vector counts and
+component-wise agreement in the same order (default tolerance `1e-8` in QE's
+printed coordinate representation) before joining projected weights to
+eigenstate energies.
+
+This is deliberately a same-representation comparison: both QE stages expose
+the internal k-point list used by the calculation. The workflow does not guess
+a coordinate unit, convert rounded log values into fractional coordinates, or
+treat this cross-stage check as independent proof that the input path was
+scientifically appropriate. The requested path sample count is checked
+separately against the conventional `.gnu` output.
