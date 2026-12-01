@@ -305,3 +305,29 @@ For physically rigorous eigenstate continuity, the next level is to obtain
 adjacent-k wavefunction overlaps from QE (including the appropriate overlap
 metric for the pseudopotential type). Projection-character tracks must not be
 used as a substitute for those overlaps.
+
+
+## Optional QE overlap-based band ordering
+
+QE's `bands.x` can reorder bands using neighboring-k wavefunction overlaps.
+Molecular Lab exposes this as the opt-in setting
+`DFTCalculationSettings.qe_band_overlap_tracking=True`. The default is
+`False`; when enabled, the adapter writes `lsym=.false.` and
+`no_overlap=.false.` to the `bands.x` input. QE documents this ordering
+algorithm as useful for following bands through crossings, but also cautions
+that its regrouping algorithm may not work in every circumstance.
+
+For fat bands, `projwfc.x` still reports projections in the original
+`pw.x` eigenstate order. Molecular Lab therefore matches each original
+eigenstate to the overlap-reordered `bands.x` state by energy at the same
+k-point and spin, requiring exactly one match within `1e-4 eV`. Projection
+weights are attached to the matched reordered band. Exact or near-degenerate
+states may not have a unique energy-based mapping; in that case the workflow
+fails instead of guessing. The ordinary overlap-ordered band structure does
+not require this projection mapping and remains available without fat-band
+output.
+
+This option is a continuity aid, not a proof of eigenstate identity. The
+energy-based bridge is deliberately conservative and cannot disambiguate
+degenerate states. No real QE solver calculation has yet validated this
+workflow; tests use synthetic QE output fixtures.
