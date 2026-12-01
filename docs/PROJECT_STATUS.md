@@ -448,8 +448,10 @@ stdout values or silently compare incompatible coordinate representations.
 - Added tests for default-off behavior, generated QE input, band permutation
   recovery, ambiguous/nonmatching energies, and workflow-level projection
   remapping/rejection.
-- CI status for this milestone: pending; record final results after both
-  RDKit-enabled and RDKit-disabled jobs complete.
+- CI passed on code/test commit `34d3fe057fac245fb977386ab95441a4f7a9ea85`:
+  - RDKit enabled: **319 passed, 1 skipped**.
+  - Without RDKit: **314 passed, 6 skipped**.
+  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46771192396
 - No real QE calculation has been performed. QE's own overlap algorithm and
   the energy-based mapping both have limitations; exact-degeneracy state
   identity remains unresolved.
