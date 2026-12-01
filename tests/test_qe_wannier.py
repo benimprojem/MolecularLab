@@ -64,7 +64,7 @@ def test_mmn_parser_accepts_fortran_exponents_and_complex_values():
         ("comment\n0 1 1\n", "positive"),
         ("comment\n1 1 1\n2 1 0 0 0\n1 0\n", "source k-point index"),
         ("comment\n1 1 1\n1 2 0 0 0\n1 0\n", "neighbor k-point index"),
-        ("comment\n1 1 1\n1 1 0 0 0\n1\n", "two fields"),
+        ("comment\n1 1 1\n1 1 0 0 0\n1\n", "contain 2 fields"),
         ("comment\n1 1 1\n1 1 0 0 0\nNaN 0\n", "finite"),
         ("comment\n1 1 1\n1 1 0 0 0\n1 0\nextra\n", "trailing data"),
     ],
