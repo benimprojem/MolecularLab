@@ -491,15 +491,27 @@ stdout values or silently compare incompatible coordinate representations.
   while the example README still carries a warning about `-npool`; verify
   this against the exact installed release and a small execution before
   relying on k-point pool parallelism.
+- Added `molecular_lab/calculations/qe_wannier.py` with
+  `parse_wannier_mmn()` and `read_wannier_mmn()`, plus immutable records for
+  each complex overlap block. The parser preserves neighbor order and G shifts,
+  normalizes k-point indices to zero-based, and follows the documented
+  m-fastest matrix element ordering.
+- Exported `QEBlochOverlapData`, `QEBlochOverlapBlock`,
+  `QEWannierParseError`, `parse_wannier_mmn` and `read_wannier_mmn`
+  from `molecular_lab.calculations`. Added `docs/QE_WANNIER_OVERLAPS.md`.
+- CI passed on parser/test commit `790e19023f47cdfaf76b45095db5a242878f4dda`:
+  - RDKit enabled: **330 passed, 1 skipped**.
+  - Without RDKit: **325 passed, 6 skipped**.
+  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46771815942
 - This route adds dependencies on `wannier90.x` and `pw2wannier90.x`,
-  plus a `.nnkp` generation stage. It is not implemented yet and should be
-  optional; the existing `bands.x` overlap setting remains the simpler
-  opt-in continuity aid.
-- Next: prototype a minimal two/three k-point `.nnkp` + `.mmn` fixture,
-  including the required projection block and explicit directed path edges.
-  Parse the matrix ordering and reciprocal `G)-shifts exactly. Use overlap
-  matrices to track non-degenerate states; treat degenerate subspaces as
-  groups rather than inventing unique individual identities.
+  plus a `.nnkp` generation stage. Execution and tracking are not implemented
+  yet and should remain optional; the existing `bands.x` overlap setting
+  remains the simpler opt-in continuity aid.
+- Next: prototype a minimal two/three k-point `.nnkp` with a valid projection
+  block and explicit directed path edges, then validate a real or faithful
+  synthetic `.mmn` output against the parser. After that implement overlap
+  assignment for non-degenerate states; treat degenerate subspaces as groups
+  rather than inventing unique individual identities.
 - References: [QE 7.5 pw2wannier90 input](https://www.quantum-espresso.org/Doc/INPUT_pw2wannier90.html),
   [Wannier90 .mmn format and QE interface](https://wannier90.readthedocs.io/en/latest/user_guide/wannier90/postproc/),
   [QE pw2wannier90 source](https://github.com/QEF/q-e/blob/develop/PP/src/pw2wannier90.f90),
