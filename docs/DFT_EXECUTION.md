@@ -118,7 +118,9 @@ a unique eigenvalue match at the same k-point and spin (default tolerance
 index. If a state has zero or multiple candidate matches—typically at an exact
 or near degeneracy—the fat-band workflow fails rather than assigning weights
 arbitrarily. Conventional overlap-ordered band data can still be returned
-without requesting fat bands.
+without requesting fat bands. If a requested fat-band mapping is ambiguous,
+the workflow reports failure for the fat-band result but preserves the already
+parsed conventional `band_structure` in the execution result.
 
 Fractional k-point coordinates are reconstructed from the requested
 structured `BandPath`, rather than inferred from the printed k-vector unit
