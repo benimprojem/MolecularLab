@@ -307,14 +307,14 @@ def test_qe_overlap_tracking_remaps_fatband_projections_to_reordered_bands(tmp_p
     def run(executable, input_text, *, workdir, **kwargs):
         if executable == "pw.x":
             stdout = (
-                "k = 0.0000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
-                "k = 0.5000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
+                "k = 0.0000 0.0000 0.0000 ( 311 PWs) bands (ev):\n"
+                "k = 0.5000 0.0000 0.0000 ( 311 PWs) bands (ev):\n"
                 "JOB DONE."
             )
         elif executable == "bands.x":
             captured_bands_input.append(input_text)
             (workdir / "molecular_lab.bands.gnu").write_text(
-                "0 -1\\n0.5 1.2\\n\\n0 1\\n0.5 -0.8\\n",
+                "0 -1\n0.5 1.2\n\n0 1\n0.5 -0.8\n",
                 encoding="utf-8",
             )
             stdout = "JOB DONE."
@@ -397,13 +397,13 @@ def test_qe_overlap_tracking_rejects_degenerate_projection_mapping(tmp_path, mon
     def run(executable, input_text, *, workdir, **kwargs):
         if executable == "pw.x":
             stdout = (
-                "k = 0.0000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
-                "k = 0.5000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
+                "k = 0.0000 0.0000 0.0000 ( 311 PWs) bands (ev):\n"
+                "k = 0.5000 0.0000 0.0000 ( 311 PWs) bands (ev):\n"
                 "JOB DONE."
             )
         elif executable == "bands.x":
             (workdir / "molecular_lab.bands.gnu").write_text(
-                "0 -1\\n0.5 -0.8\\n\\n0 1\\n0.5 1.2\\n",
+                "0 -1\n0.5 -0.8\n\n0 1\n0.5 1.2\n",
                 encoding="utf-8",
             )
             stdout = "JOB DONE."
