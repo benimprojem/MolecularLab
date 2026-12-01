@@ -472,24 +472,35 @@ stdout values or silently compare incompatible coordinate representations.
   calculation, then parse `.mmn`. The Wannier90 file format specifies the
   dimensions, neighbor indices, reciprocal G-vector shifts and complex
   matrix elements.
-- QE's `pw2wannier90` interface has a `regular_mesh=.false.` option for
-  non-regular k-point sets. Wannier90's `nnkpts` block allows explicit
-  neighbor links. A band-path graph can therefore be investigated by
-  explicitly connecting consecutive path samples; generation and ordering
-  still need a dedicated synthetic/real integration test.
-- The QE interface source documents USPP support and contains explicit
-  augmentation/overlap-operator handling. PAW behavior must be verified
-  against the exact QE version and pseudopotential implementation before
-  claiming support.
+- The current QE `pw2wannier90.x` source reads the `.nnkp` k-point list,
+  requires its count to equal the saved calculation's k-point count, and
+  checks coordinates in the same order. This is compatible in principle
+  with a BANDS path if the generated `.nnkp` list exactly mirrors the
+  explicit `pw.x` path.
+- Wannier90's `nnkpts` block can describe explicit neighbor links. Older
+  QE 6.x documentation exposed `regular_mesh=.false.` for nonuniform paths;
+  the inspected current QE source no longer contains that input variable,
+  so compatibility must be tied to the installed QE release rather than
+  assuming the older flag is required.
+- Current QE source computes the complex `.mmn` matrix and, when its
+  `okvan` path is active, adds the ultrasoft augmentation terms through
+  `qvan2` and beta-projector overlaps. This confirms that the QE interface
+  applies more than a plain plane-wave dot product for USPP. PAW behavior
+  still needs a version- and pseudopotential-specific check.
+- The current source includes pool collection and per-pool file merging,
+  while the example README still carries a warning about `-npool`; verify
+  this against the exact installed release and a small execution before
+  relying on k-point pool parallelism.
 - This route adds dependencies on `wannier90.x` and `pw2wannier90.x`,
   plus a `.nnkp` generation stage. It is not implemented yet and should be
   optional; the existing `bands.x` overlap setting remains the simpler
   opt-in continuity aid.
-- Next: inspect current QE 7.5 `pw2wannier90.x` input/source for arbitrary
-  path support and MPI-pool restrictions, then prototype a minimal two/three
-  k-point `.nnkp` + `.mmn` fixture and parser. Use overlap matrices to
-  track non-degenerate states; treat degenerate subspaces as groups rather
-  than inventing unique individual identities.
+- Next: prototype a minimal two/three k-point `.nnkp` + `.mmn` fixture,
+  including the required projection block and explicit directed path edges.
+  Parse the matrix ordering and reciprocal `G)-shifts exactly. Use overlap
+  matrices to track non-degenerate states; treat degenerate subspaces as
+  groups rather than inventing unique individual identities.
 - References: [QE 7.5 pw2wannier90 input](https://www.quantum-espresso.org/Doc/INPUT_pw2wannier90.html),
   [Wannier90 .mmn format and QE interface](https://wannier90.readthedocs.io/en/latest/user_guide/wannier90/postproc/),
-  [QE interface source notes on USPP support](https://github.com/QEF/q-e/blob/develop/EPW/src/pw2wan.f90).
+  [QE pw2wannier90 source](https://github.com/QEF/q-e/blob/develop/PP/src/pw2wannier90.f90),
+  [QE interface example README](https://github.com/QEF/q-e/blob/develop/PP/examples/WAN90_example/README).
