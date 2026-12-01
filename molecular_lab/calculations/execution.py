@@ -835,6 +835,7 @@ def execute_qe_bands(
                 f"Fat-band projection parsing/join failed: {exc}",
                 total_energy_ev=scf_result.total_energy_ev,
                 backend_version=scf_result.backend_version,
+                band_structure=band_data,
                 stdout=(scf_result.stdout or "") + (bands_run.stdout or "")
                     + (post_run.stdout or "") + (projection_run.stdout or ""),
                 stderr=(bands_run.stderr or "") + (post_run.stderr or "")
