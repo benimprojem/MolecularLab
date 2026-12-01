@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from math import isfinite
+from typing import Mapping
 
 from molecular_lab.calculations.qe_projection import QEAtomicProjectionData
 from molecular_lab.materials.electronic_structure import BandStructureData, KPoint
@@ -151,11 +152,92 @@ def _orbital_label(angular_momentum: int, magnetic_number: int | None) -> str:
     return f"l={angular_momentum},m={magnetic_number}"
 
 
+def build_band_index_mapping_by_energy(
+    original: BandStructureData,
+    reordered: BandStructureData,
+    *,
+    tolerance_ev: float = 1e-4,
+) -> dict[tuple[int, str, int], int]:
+    """Map original eigenstate band indices to bands.x reordered indices.
+
+    Energies are used only as a safe bridge between the two outputs. Every
+    original state must have exactly one reordered-energy match at the same
+    k-point and spin. Degenerate/near-degenerate matches are rejected rather
+    than assigned arbitrarily.
+    """
+    if (isinstance(tolerance_ev, bool) or not isinstance(tolerance_ev, (int, float))
+            or not isfinite(tolerance_ev) or tolerance_ev < 0):
+        raise ValueError("tolerance_ev must be a finite non-negative number")
+    if len(original.kpoints) != len(reordered.kpoints):
+        raise ValueError("Cannot map band indices: k-point counts differ")
+    if len(original.channels) != len(reordered.channels):
+        raise ValueError("Cannot map band indices: spin-channel counts differ")
+
+    aliases = {
+        "total": ("total", "non_spin_polarized"),
+        "non_spin_polarized": ("non_spin_polarized", "total"),
+        "spin_up": ("spin_up", "up"),
+        "up": ("up", "spin_up"),
+        "spin_down": ("spin_down", "down"),
+        "down": ("down", "spin_down"),
+    }
+    reordered_by_name = {channel.spin_channel: channel for channel in reordered.channels}
+    mapping: dict[tuple[int, str, int], int] = {}
+    used_channels: set[str] = set()
+    for original_channel in original.channels:
+        candidates = aliases.get(
+            original_channel.spin_channel, (original_channel.spin_channel,)
+        )
+        name = next((item for item in candidates if item in reordered_by_name), None)
+        if name is None or name in used_channels:
+            raise ValueError(
+                f"Cannot uniquely map reordered spin channel for {original_channel.spin_channel!r}"
+            )
+        used_channels.add(name)
+        reordered_channel = reordered_by_name[name]
+        if original_channel.band_count != reordered_channel.band_count:
+            raise ValueError("Cannot map band indices: band counts differ")
+        for kpoint_index in range(len(original.kpoints)):
+            target_energies = [
+                row[kpoint_index] for row in reordered_channel.energies_ev
+            ]
+            used_targets: set[int] = set()
+            for source_band_index, source_row in enumerate(
+                original_channel.energies_ev, start=1
+            ):
+                source_energy = source_row[kpoint_index]
+                matches = [
+                    target_index for target_index, target_energy in enumerate(
+                        target_energies, start=1
+                    )
+                    if abs(source_energy - target_energy) <= tolerance_ev
+                ]
+                if len(matches) != 1 or matches[0] in used_targets:
+                    raise ValueError(
+                        "Ambiguous QE overlap band-index mapping at "
+                        f"k-point {kpoint_index}, spin {original_channel.spin_channel!r}, "
+                        f"original band {source_band_index}: found {len(matches)} "
+                        "unique energy matches. Degenerate states cannot be mapped "
+                        "safely from eigenvalues alone."
+                    )
+                target_band_index = matches[0]
+                used_targets.add(target_band_index)
+                mapping[(kpoint_index, original_channel.spin_channel, source_band_index)] = (
+                    target_band_index
+                )
+            if len(used_targets) != original_channel.band_count:
+                raise ValueError(
+                    f"Incomplete QE overlap band-index mapping at k-point {kpoint_index}"
+                )
+    return mapping
+
+
 def build_fatband_dataset(
     bands: BandStructureData,
     projections: QEAtomicProjectionData,
     *,
     structure: CrystalStructure | None = None,
+    band_index_mapping: Mapping[tuple[int, str, int], int] | None = None,
 ) -> FatBandDataset:
     """Join projections to energies by k-point order, band index and spin.
 
@@ -216,6 +298,28 @@ def build_fatband_dataset(
         if channel.kpoint_count != projections.number_of_kpoints:
             raise ValueError(f"K-point count mismatch for spin channel {projection_spin}")
 
+    if band_index_mapping is not None:
+        expected_mapping_keys = {
+            (kpoint_index, band_spin, source_band)
+            for projection_spin, band_spin in resolved.items()
+            for kpoint_index in range(projections.number_of_kpoints)
+            for source_band in range(1, number_of_bands + 1)
+        }
+        if set(band_index_mapping) != expected_mapping_keys:
+            raise ValueError("band_index_mapping must cover every k-point, spin and source band")
+        for projection_spin, band_spin in resolved.items():
+            for kpoint_index in range(projections.number_of_kpoints):
+                targets = [
+                    band_index_mapping[(kpoint_index, band_spin, source_band)]
+                    for source_band in range(1, number_of_bands + 1)
+                ]
+                if (any(isinstance(value, bool) or not isinstance(value, int)
+                        or value < 1 or value > number_of_bands for value in targets)
+                        or len(set(targets)) != number_of_bands):
+                    raise ValueError(
+                        f"band_index_mapping is not a one-to-one mapping at k-point {kpoint_index}"
+                    )
+
     wavefunctions = {item.index: item for item in projections.atomic_wavefunctions}
     grouped: dict[tuple, dict[str, object]] = {}
     for coefficient in projections.coefficients:
@@ -239,11 +343,18 @@ def build_fatband_dataset(
         channel = band_by_spin[resolved[spin]]
         for band_index in range(1, number_of_bands + 1):
             for kpoint_index in range(projections.number_of_kpoints):
+                source_band_index = (
+                    next(
+                        source_band for source_band in range(1, number_of_bands + 1)
+                        if band_index_mapping[(kpoint_index, resolved[spin], source_band)] == band_index
+                    )
+                    if band_index_mapping is not None else band_index
+                )
                 contributions = []
                 for key, aggregate in grouped.items():
                     (key_k, key_spin, key_band, atom, element,
                      angular, magnetic, total_j, label) = key
-                    if (key_k, key_spin, key_band) != (kpoint_index, spin, band_index):
+                    if (key_k, key_spin, key_band) != (kpoint_index, spin, source_band_index):
                         continue
                     contributions.append(FatBandContribution(
                         atom_index=atom,
@@ -276,6 +387,7 @@ def build_fatband_dataset(
             "Projection weights are raw |c|^2 values summed over matching atomic wavefunctions.",
             "Weights are not normalized; completeness depends on the pseudopotential projector basis.",
             "The join assumes identical k-point ordering from the same saved pw.x calculation.",
+            *( ("Projection indices were mapped to QE overlap-reordered bands by unique eigenvalue matches.",) if band_index_mapping is not None else () ),
             "Band energies and k-point coordinates come from BandStructureData.",
         ),
     )
