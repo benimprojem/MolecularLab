@@ -236,6 +236,7 @@ class DFTCalculationSettings:
     dos: DOSSettings | None = None
     notes: str = ""
     charge_density_cutoff: EnergyCutoff | None = None
+    qe_band_overlap_tracking: bool = False
 
     def __post_init__(self) -> None:
         if not isinstance(self.task, DFTTask):
@@ -248,6 +249,10 @@ class DFTCalculationSettings:
             raise TypeError("kpoint_mesh must be a KPointMesh")
         if not isinstance(self.convergence, ConvergenceSettings):
             raise TypeError("convergence must be ConvergenceSettings")
+        if not isinstance(self.qe_band_overlap_tracking, bool):
+            raise TypeError("qe_band_overlap_tracking must be boolean")
+        if self.qe_band_overlap_tracking and self.task is not DFTTask.BANDS:
+            raise ValueError("qe_band_overlap_tracking is only valid for BANDS tasks")
         if self.charge_density_cutoff is not None:
             if not isinstance(self.charge_density_cutoff, EnergyCutoff):
                 raise TypeError("charge_density_cutoff must be an EnergyCutoff or None")
