@@ -266,8 +266,13 @@ def test_qe_fatband_workflow_runs_projwfc_and_joins_original_state_weights(tmp_p
 
 def test_qe_overlap_tracking_remaps_fatband_projections_to_reordered_bands(tmp_path, monkeypatch):
     from dataclasses import replace
+    from molecular_lab.calculations.quantum_espresso import prepare_qe_bands_postprocess_input
 
     patch_scf(monkeypatch)
+    monkeypatch.setattr(
+        execution, "prepare_qe_bands_postprocess_input",
+        prepare_qe_bands_postprocess_input,
+    )
     settings = replace(
         bands_settings(),
         requested_outputs=(DFTOutput.BAND_STRUCTURE, DFTOutput.FAT_BAND_STRUCTURE),
