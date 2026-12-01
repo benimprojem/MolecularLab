@@ -280,3 +280,28 @@ a coordinate unit, convert rounded log values into fractional coordinates, or
 treat this cross-stage check as independent proof that the input path was
 scientifically appropriate. The requested path sample count is checked
 separately against the conventional `.gnu` output.
+
+
+## Advisory band-character continuity
+
+`track_fatband_character(dataset)` provides a separate, non-destructive
+character-continuity view for sampled bands. It builds normalized vectors from
+the atom/orbital projection weights at each state, then uses a one-to-one
+maximum-similarity assignment between adjacent k-points, independently for
+each spin channel. Each result maps a track (anchored to the first k-point's
+band index) back to the original `source_band_index`, with a similarity score,
+an ambiguity margin and an `ambiguous` flag.
+
+This is a **projection-character heuristic**, not exact wavefunction-overlap
+tracking. States with indistinguishable orbital fingerprints, very weak
+projections or low similarity are flagged rather than silently treated as
+certain. The matching normalizes temporary comparison vectors only; raw
+projection weights, original band indices and energies in `FatBandDataset`
+are not modified. The current implementation follows the supplied ordered
+k-point path as one sequence and does not infer separate disconnected path
+segments.
+
+For physically rigorous eigenstate continuity, the next level is to obtain
+adjacent-k wavefunction overlaps from QE (including the appropriate overlap
+metric for the pseudopotential type). Projection-character tracks must not be
+used as a substitute for those overlaps.
