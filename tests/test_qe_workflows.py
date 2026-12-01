@@ -222,9 +222,15 @@ def test_qe_fatband_workflow_runs_projwfc_and_joins_original_state_weights(tmp_p
     """
 
     def run(executable, input_text, *, workdir, **kwargs):
-        if executable == "bands.x":
+        if executable == "pw.x":
+            stdout = (
+                "k = 0.0000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
+                "k = 0.5000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
+                "JOB DONE."
+            )
+        elif executable == "bands.x":
             (workdir / "molecular_lab.bands.gnu").write_text(
-                "0 -1\n0.5 -0.8\n\n0 1\n0.5 1.2\n",
+                "0 -1\\n0.5 -0.8\\n\\n0 1\\n0.5 1.2\\n",
                 encoding="utf-8",
             )
             stdout = "JOB DONE."
@@ -236,7 +242,6 @@ def test_qe_fatband_workflow_runs_projwfc_and_joins_original_state_weights(tmp_p
         else:
             stdout = "JOB DONE."
         return SimpleNamespace(returncode=0, stdout=stdout, stderr=""), None
-
     monkeypatch.setattr(execution, "_run_qe_input", run)
     result = execute_qe_bands(
         crystal(), settings, working_directory=tmp_path,
@@ -391,6 +396,13 @@ def test_qe_fatband_workflow_stops_on_cross_source_spectrum_mismatch(tmp_path, m
     )
 
     def run(executable, input_text, *, workdir, **kwargs):
+        if executable == "pw.x":
+            stdout = (
+                "k = 0.0000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
+                "k = 0.5000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
+                "JOB DONE."
+            )
+            return SimpleNamespace(returncode=0, stdout=stdout, stderr=""), None
         if executable == "bands.x":
             (workdir / "molecular_lab.bands.gnu").write_text(
                 "0 -1\\n0.5 -0.8\\n\\n0 1\\n0.5 1.2\\n",
@@ -400,10 +412,12 @@ def test_qe_fatband_workflow_stops_on_cross_source_spectrum_mismatch(tmp_path, m
             save_dir = workdir / "tmp" / "molecular_lab.save"
             save_dir.mkdir(parents=True, exist_ok=True)
             (save_dir / "atomic_proj.xml").write_text("<ATOMIC_PROJECTIONS/>", encoding="utf-8")
-            stdout = "projection output"
+            stdout = (
+                "k = 0.0000000000 0.0000000000 0.0000000000\\n"
+                "k = 0.5000000000 0.0000000000 0.0000000000\\n"
+            )
             return SimpleNamespace(returncode=0, stdout=stdout, stderr=""), None
         return SimpleNamespace(returncode=0, stdout="JOB DONE.", stderr=""), None
-
     monkeypatch.setattr(execution, "_run_qe_input", run)
     result = execute_qe_bands(
         crystal(), settings, working_directory=tmp_path,
