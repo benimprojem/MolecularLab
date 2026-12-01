@@ -458,3 +458,38 @@ stdout values or silently compare incompatible coordinate representations.
 - No real QE calculation has been performed. QE's own overlap algorithm and
   the energy-based mapping both have limitations; exact-degeneracy state
   identity remains unresolved.
+
+
+## 22. Direct neighboring-k overlap route via Wannier90 interface (2026-12-02)
+
+- A stronger alternative to energy-based permutation recovery has been
+  identified: QE `pw2wannier90.x` writes Wannier90 `.mmn` files containing
+  complex neighboring-k Bloch-state overlaps
+  `M_mn(k,b) = <u_mk | u_n,k+b>`. This is the required matrix information,
+  unlike `projwfc.x lwrite_overlaps`, which is an atomic-projector overlap.
+- The documented workflow is: generate `.nnkp` with
+  `wannier90.x -pp`, run `pw2wannier90.x` against the same saved QE
+  calculation, then parse `.mmn`. The Wannier90 file format specifies the
+  dimensions, neighbor indices, reciprocal G-vector shifts and complex
+  matrix elements.
+- QE's `pw2wannier90` interface has a `regular_mesh=.false.` option for
+  non-regular k-point sets. Wannier90's `nnkpts` block allows explicit
+  neighbor links. A band-path graph can therefore be investigated by
+  explicitly connecting consecutive path samples; generation and ordering
+  still need a dedicated synthetic/real integration test.
+- The QE interface source documents USPP support and contains explicit
+  augmentation/overlap-operator handling. PAW behavior must be verified
+  against the exact QE version and pseudopotential implementation before
+  claiming support.
+- This route adds dependencies on `wannier90.x` and `pw2wannier90.x`,
+  plus a `.nnkp` generation stage. It is not implemented yet and should be
+  optional; the existing `bands.x` overlap setting remains the simpler
+  opt-in continuity aid.
+- Next: inspect current QE 7.5 `pw2wannier90.x` input/source for arbitrary
+  path support and MPI-pool restrictions, then prototype a minimal two/three
+  k-point `.nnkp` + `.mmn` fixture and parser. Use overlap matrices to
+  track non-degenerate states; treat degenerate subspaces as groups rather
+  than inventing unique individual identities.
+- References: [QE 7.5 pw2wannier90 input](https://www.quantum-espresso.org/Doc/INPUT_pw2wannier90.html),
+  [Wannier90 .mmn format and QE interface](https://wannier90.readthedocs.io/en/latest/user_guide/wannier90/postproc/),
+  [QE interface source notes on USPP support](https://github.com/QEF/q-e/blob/develop/EPW/src/pw2wan.f90).
