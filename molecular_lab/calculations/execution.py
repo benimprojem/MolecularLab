@@ -35,7 +35,8 @@ from molecular_lab.calculations.qe_projection import (
     validate_qe_kpoint_sequences,
 )
 from molecular_lab.calculations.fatband import (
-    FatBandDataset, build_fatband_dataset, validate_band_energy_spectra,
+    FatBandDataset, build_band_index_mapping_by_energy, build_fatband_dataset,
+    validate_band_energy_spectra,
 )
 from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
 
@@ -695,6 +696,7 @@ def execute_qe_bands(
     scf_settings = replace(
         settings, task=DFTTask.SCF, band_path=None, band_path_ref="",
         dos=None, requested_outputs=(DFTOutput.TOTAL_ENERGY,),
+        qe_band_overlap_tracking=False,
     )
     scf_result = execute_quantum_espresso(
         structure, scf_settings, working_directory=workdir,
@@ -707,6 +709,7 @@ def execute_qe_bands(
         bands_input = prepare_pw_input(structure, settings, outdir="./tmp", pseudo_dir="./pseudo")
         post_input = prepare_qe_bands_postprocess_input(
             settings, output_file=output_file,
+            track_band_overlaps=settings.qe_band_overlap_tracking,
         )
         projection_input = (
             prepare_qe_fatband_projection_input(settings)
@@ -818,8 +821,13 @@ def execute_qe_bands(
                     "projwfc.x and bands.x outputs contain different k-point counts"
                 )
             validate_band_energy_spectra(original_state_bands, band_data)
+            band_index_mapping = (
+                build_band_index_mapping_by_energy(original_state_bands, band_data)
+                if settings.qe_band_overlap_tracking else None
+            )
             fat_band_data = build_fatband_dataset(
-                original_state_bands, projection_data, structure=structure,
+                band_data, projection_data, structure=structure,
+                band_index_mapping=band_index_mapping,
             )
         except (OSError, ValueError) as exc:
             return DFTExecutionResult(
@@ -836,6 +844,7 @@ def execute_qe_bands(
     return DFTExecutionResult(
         "quantum_espresso", DFTExecutionStatus.SUCCEEDED,
         "QE SCF, BANDS and bands.x stages completed; band data were parsed."
+            + (" QE overlap-based band ordering was requested." if settings.qe_band_overlap_tracking else "")
             + (" Original-state projwfc.x projections were joined into fat-band data." if wants_fatband else ""),
         total_energy_ev=scf_result.total_energy_ev, converged=True,
         return_code=last_run.returncode,
