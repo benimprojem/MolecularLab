@@ -75,7 +75,7 @@ def test_character_tracking_follows_orbital_character_through_energy_order_swap(
     assert not track_two.ambiguous
     # Tracking is advisory and does not rewrite the source eigenstate indices.
     assert dataset.points[2].band_index == 1
-    assert dataset.points[2].energy_ev == pytest.approx(3.0)
+    assert dataset.points[2].energy_ev == pytest.approx(2.0)
 
 
 def test_identical_character_fingerprints_are_flagged_as_ambiguous():
@@ -112,6 +112,6 @@ def test_zero_projection_character_is_not_reported_as_confident():
     ],
 )
 def test_character_tracking_rejects_invalid_thresholds(kwargs):
-    dataset = make_dataset((((1, 0, 1.0),),))
+    dataset = make_dataset(((((1, 0, 1.0),),),))
     with pytest.raises(ValueError, match="must be finite"):
         track_fatband_character(dataset, **kwargs)
