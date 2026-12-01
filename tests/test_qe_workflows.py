@@ -428,6 +428,7 @@ def test_qe_overlap_tracking_rejects_degenerate_projection_mapping(tmp_path, mon
     )
     assert result.status is DFTExecutionStatus.FAILED
     assert "Ambiguous QE overlap band-index mapping" in result.message
+    assert result.band_structure is not None
     assert result.fat_band_structure is None
 
 
