@@ -171,6 +171,9 @@ def test_validate_qe_kpoint_sequences_checks_count_order_and_coordinates():
     pw = "k = 0.0 0.0 0.0 (10 PWs) bands (ev):\\nk = 0.5 0.0 0.0 (10 PWs) bands (ev):"
     proj = "k = 0.0000000000 0.0000000000 0.0000000000\\nk = 0.5000000000 0.0000000000 0.0000000000"
     assert len(validate_qe_kpoint_sequences(pw, proj)) == 2
+    rounded_pw = "k = 0.0 0.0 0.0 (10 PWs) bands (ev):\\nk = 0.5000 0.0 0.0 (10 PWs) bands (ev):"
+    higher_precision_proj = "k = 0.0000000000 0.0000000000 0.0000000000\\nk = 0.50004 0.0 0.0"
+    assert len(validate_qe_kpoint_sequences(rounded_pw, higher_precision_proj)) == 2
     with pytest.raises(QEProjectionParseError, match="different k-point counts"):
         validate_qe_kpoint_sequences(pw, "k = 0.0 0.0 0.0")
     with pytest.raises(QEProjectionParseError, match="differ at k-point 1"):
