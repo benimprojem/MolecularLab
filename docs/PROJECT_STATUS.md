@@ -411,3 +411,34 @@ stdout values or silently compare incompatible coordinate representations.
   adjacent-k wavefunction overlaps (including the overlap metric required by
   ultrasoft/PAW pseudopotentials) before attempting an exact state tracker.
 - No real QE solver calculation has been performed.
+
+
+## 20. QE native overlap-based band ordering research (2026-12-02)
+
+- The current QE 7.5 `bands.x` manual documents an overlap-based ordering
+  algorithm, but it is disabled by default (`no_overlap=.true.`). It requires
+  `lsym=.false.` and `no_overlap=.false.`.
+- QE's implementation compares neighboring-k wavefunctions after aligning
+  their plane-wave G-vector indices and evaluates an overlap involving
+  `S|psi>`; this is a stronger basis for continuity than orbital-weight
+  fingerprints. The implementation documentation itself describes the
+  method as simplified and not reliable in every case.
+- `bands.x` writes reordered eigenvalues, but the current workflow does not
+  receive an explicit permutation mapping those reordered bands back to the
+  original `projwfc.x` eigenstate indices. Therefore overlap mode must not
+  yet be enabled in the fat-band workflow: doing so without a safe mapping
+  could attach the wrong projection weights to a band.
+- The `projwfc.x lwrite_overlaps` option is not a direct substitute. The
+  inspected implementation writes the atomic-orbital overlap matrix
+  `<phi_i|S|phi_j>` for each k-point to an auxiliary file; it is not the
+  neighboring-k band-wavefunction overlap matrix.
+- The inspected QE source also rejects overlap mode when more than one
+  k-point pool is used. This restriction must be checked against the exact
+  QE version and execution configuration before enabling the mode.
+- Next: add optional QE overlap ordering, then derive a per-k-point mapping
+  from tracked `bands.x` energies to original `projwfc.x` states. Exact or
+  near-degenerate matches must be marked ambiguous; projection weights must
+  not be assigned arbitrarily.
+- References: [QE 7.5 bands.x input](https://www.quantum-espresso.org/Doc/INPUT_BANDS.html),
+  [QE bands.x overlap implementation](https://gitlab.com/QEF/q-e-omp-repository/-/blob/qe-7.3/PP/src/bands.f90),
+  [QE projwfc.x source](https://github.com/QEF/q-e/blob/develop/PP/src/projwfc.f90).
