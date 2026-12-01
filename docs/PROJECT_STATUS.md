@@ -355,6 +355,8 @@ stdout values or silently compare incompatible coordinate representations.
 
 ## 18. QE fat-band raw k-point identity validation (2026-12-02)
 
+- The comparison tolerance is `5.1e-5`, accounting for the usual four-decimal
+  `pw.x` stdout representation versus the higher-precision `projwfc.x` line.
 - Added raw `k =` vector parsing for QE stdout, including `pw.x` lines with
   trailing plane-wave metadata and adjacent negative fixed-width values.
 - Fat-band execution now compares the raw k-point vector sequences from
