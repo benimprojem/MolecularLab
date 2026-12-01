@@ -298,6 +298,7 @@ def build_fatband_dataset(
         if channel.kpoint_count != projections.number_of_kpoints:
             raise ValueError(f"K-point count mismatch for spin channel {projection_spin}")
 
+    source_band_by_target: dict[tuple[int, str, int], int] = {}
     if band_index_mapping is not None:
         expected_mapping_keys = {
             (kpoint_index, band_spin, source_band)
@@ -319,6 +320,8 @@ def build_fatband_dataset(
                     raise ValueError(
                         f"band_index_mapping is not a one-to-one mapping at k-point {kpoint_index}"
                     )
+                for source_band, target_band in enumerate(targets, start=1):
+                    source_band_by_target[(kpoint_index, band_spin, target_band)] = source_band
 
     wavefunctions = {item.index: item for item in projections.atomic_wavefunctions}
     grouped: dict[tuple, dict[str, object]] = {}
@@ -344,10 +347,7 @@ def build_fatband_dataset(
         for band_index in range(1, number_of_bands + 1):
             for kpoint_index in range(projections.number_of_kpoints):
                 source_band_index = (
-                    next(
-                        source_band for source_band in range(1, number_of_bands + 1)
-                        if band_index_mapping[(kpoint_index, resolved[spin], source_band)] == band_index
-                    )
+                    source_band_by_target[(kpoint_index, resolved[spin], band_index)]
                     if band_index_mapping is not None else band_index
                 )
                 contributions = []
