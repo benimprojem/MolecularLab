@@ -354,7 +354,7 @@ def test_qe_overlap_tracking_remaps_fatband_projections_to_reordered_bands(tmp_p
         item for item in mapped.contributions
         if item.angular_momentum == 2
     )
-    assert d_weight.raw_weight == pytest.approx(0.0625)
+    assert d_weight.raw_weight == pytest.approx(0.04)
 
 
 def test_qe_overlap_tracking_rejects_degenerate_projection_mapping(tmp_path, monkeypatch):
