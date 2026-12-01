@@ -373,6 +373,69 @@ def parse_qe_atomic_proj_xml(xml_text: str, projwfc_output: str) -> QEAtomicProj
 
 
 
+
+def parse_qe_kpoint_vectors(output: str, *, source_label: str = "QE output") -> tuple[tuple[float, float, float], ...]:
+    """Read raw reciprocal-space vectors from QE 'k =' output lines.
+
+    This accepts pw.x's trailing plane-wave metadata and fixed-width Fortran
+    values whose negative fields may be adjacent without whitespace.
+    """
+    records: list[tuple[float, float, float]] = []
+    for line_number, line in enumerate(output.splitlines(), start=1):
+        match = re.match(r"^\\s*k\\s*=\\s*(.*)$", line, re.IGNORECASE)
+        if match is None:
+            continue
+        values = _NUMBER_RE.findall(match.group(1).replace("D", "E").replace("d", "e"))
+        if len(values) < 3:
+            raise QEProjectionParseError(
+                f"{source_label} has an incomplete k-point vector on line {line_number}."
+            )
+        coordinates = tuple(float(value) for value in values[:3])
+        if not all(math.isfinite(value) for value in coordinates):
+            raise QEProjectionParseError(
+                f"{source_label} has a non-finite k-point vector on line {line_number}."
+            )
+        records.append(coordinates)
+    if not records:
+        raise QEProjectionParseError(
+            f"No reciprocal-space k-point records were found in {source_label}."
+        )
+    return tuple(records)
+
+
+def validate_qe_kpoint_sequences(
+    reference_output: str,
+    candidate_output: str,
+    *,
+    reference_label: str = "pw.x BANDS output",
+    candidate_label: str = "projwfc.x output",
+    tolerance: float = 1e-8,
+) -> tuple[tuple[float, float, float], ...]:
+    """Require two QE stages to report identical raw k-vectors in the same order."""
+    if (
+        isinstance(tolerance, bool)
+        or not isinstance(tolerance, (int, float))
+        or not math.isfinite(tolerance)
+        or tolerance < 0
+    ):
+        raise ValueError("k-point tolerance must be a finite non-negative number")
+    reference = parse_qe_kpoint_vectors(reference_output, source_label=reference_label)
+    candidate = parse_qe_kpoint_vectors(candidate_output, source_label=candidate_label)
+    if len(reference) != len(candidate):
+        raise QEProjectionParseError(
+            f"{reference_label} and {candidate_label} contain different k-point counts "
+            f"({len(reference)} != {len(candidate)})."
+        )
+    for index, (left, right) in enumerate(zip(reference, candidate)):
+        deviation = max(abs(a - b) for a, b in zip(left, right))
+        if deviation > tolerance:
+            raise QEProjectionParseError(
+                f"{reference_label} and {candidate_label} k-point vectors differ "
+                f"at k-point {index + 1} (maximum component deviation "
+                f"{deviation:.3g} > {tolerance:.3g})."
+            )
+    return reference
+
 def parse_qe_projwfc_band_output(
     output: str,
     *,
