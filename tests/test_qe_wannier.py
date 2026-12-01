@@ -1,0 +1,80 @@
+import pytest
+
+from molecular_lab.calculations.qe_wannier import (
+    QEWannierParseError, parse_wannier_mmn,
+)
+
+
+def mmn_text():
+    return """Synthetic MMN fixture
+2 2 1
+1 2 0 0 0
+1.0 0.0
+2.0 0.0
+3.0 0.0
+4.0 0.0
+2 1 0 0 0
+5.0 0.0
+6.0 0.0
+7.0 0.0
+8.0 0.0
+"""
+
+
+def test_mmn_parser_preserves_m_fastest_matrix_order_and_neighbor_indices():
+    data = parse_wannier_mmn(mmn_text())
+
+    assert data.number_of_bands == 2
+    assert data.number_of_kpoints == 2
+    assert data.neighbors_per_kpoint == 1
+    assert data.comment == "Synthetic MMN fixture"
+
+    first = data.neighbors(0)[0]
+    assert first.neighbor_kpoint_index == 1
+    assert first.reciprocal_shift == (0, 0, 0)
+    assert first.matrix == (
+        (1.0 + 0j, 3.0 + 0j),
+        (2.0 + 0j, 4.0 + 0j),
+    )
+
+    second = data.neighbors(1)[0]
+    assert second.neighbor_kpoint_index == 0
+    assert second.matrix == (
+        (5.0 + 0j, 7.0 + 0j),
+        (6.0 + 0j, 8.0 + 0j),
+    )
+
+
+def test_mmn_parser_accepts_fortran_exponents_and_complex_values():
+    text = """complex fixture
+1 1 1
+1 1 1 -1 0
+1.25D+00 -2.5d-01
+"""
+    data = parse_wannier_mmn(text)
+    assert data.blocks[0].reciprocal_shift == (1, -1, 0)
+    assert data.blocks[0].matrix == ((1.25 - 0.25j,),)
+
+
+@pytest.mark.parametrize(
+    "text, message",
+    [
+        ("missing dimensions", "missing its comment or dimensions"),
+        ("comment\n2 1\n", "three integers"),
+        ("comment\n0 1 1\n", "positive"),
+        ("comment\n1 1 1\n2 1 0 0 0\n1 0\n", "source k-point index"),
+        ("comment\n1 1 1\n1 2 0 0 0\n1 0\n", "neighbor k-point index"),
+        ("comment\n1 1 1\n1 1 0 0 0\n1\n", "two fields"),
+        ("comment\n1 1 1\n1 1 0 0 0\nNaN 0\n", "finite"),
+        ("comment\n1 1 1\n1 1 0 0 0\n1 0\nextra\n", "trailing data"),
+    ],
+)
+def test_mmn_parser_rejects_malformed_input(text, message):
+    with pytest.raises(QEWannierParseError, match=message):
+        parse_wannier_mmn(text)
+
+
+def test_mmn_neighbors_rejects_invalid_kpoint_index():
+    data = parse_wannier_mmn(mmn_text())
+    with pytest.raises(IndexError, match="outside"):
+        data.neighbors(2)
