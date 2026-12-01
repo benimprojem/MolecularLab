@@ -19,6 +19,11 @@ from molecular_lab.calculations.fatband_plot import (
     prepare_fatband_plot_data,
 )
 from molecular_lab.calculations.fatband_svg import render_fatband_svg
+from molecular_lab.calculations.qe_wannier import (
+    QEBlochOverlapBlock, QEBlochOverlapData, QEWannierParseError,
+    parse_wannier_mmn, read_wannier_mmn,
+)
+
 from molecular_lab.calculations.band_tracking import (
     FatBandCharacterTrackPoint, FatBandCharacterTracking,
     track_fatband_character,
@@ -72,6 +77,8 @@ __all__ = [
     "FatBandPlotData", "FatBandPlotPoint", "FatBandPlotSeries", "FatBandSymmetryTick",
     "prepare_fatband_plot_data",
     "render_fatband_svg",
+    "QEBlochOverlapBlock", "QEBlochOverlapData", "QEWannierParseError",
+    "parse_wannier_mmn", "read_wannier_mmn",
     "FatBandCharacterTrackPoint", "FatBandCharacterTracking",
     "track_fatband_character",
     "BandEdgePDOSAnalysis", "PDOSWindowSummary", "ProjectedDOSAggregate",
