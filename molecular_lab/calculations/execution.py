@@ -32,6 +32,7 @@ from molecular_lab.materials.electronic_structure import (
 )
 from molecular_lab.calculations.qe_projection import (
     parse_qe_atomic_proj_xml, parse_qe_projwfc_band_output,
+    validate_qe_kpoint_sequences,
 )
 from molecular_lab.calculations.fatband import (
     FatBandDataset, build_fatband_dataset, validate_band_energy_spectra,
@@ -796,6 +797,15 @@ def execute_qe_bands(
                 projection_xml.read_text(encoding="utf-8"),
                 projection_run.stdout or "",
             )
+            raw_kpoints = validate_qe_kpoint_sequences(
+                bands_run.stdout or "",
+                projection_run.stdout or "",
+            )
+            if len(raw_kpoints) != len(band_data.kpoints):
+                raise ValueError(
+                    f"pw.x BANDS output reports {len(raw_kpoints)} raw k-points but "
+                    f"bands.x output contains {len(band_data.kpoints)} samples"
+                )
             original_state_bands = parse_qe_projwfc_band_output(
                 projection_run.stdout or "",
                 fermi_level_ev=fermi_level,
