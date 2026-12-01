@@ -156,6 +156,38 @@ def test_bands_input_uses_explicit_crystal_b_path():
     assert "filband = 'molecular_lab.bands'" in post.input_text
 
 
+
+def test_bands_overlap_tracking_is_opt_in_and_disables_symmetry_ordering():
+    path = BandPath((
+        BandPathPoint((0.0, 0.0, 0.0), "GAMMA", 1),
+        BandPathPoint((0.5, 0.0, 0.0), "X", 0),
+    ))
+    value = settings(
+        task=DFTTask.BANDS,
+        band_path=path,
+        requested_outputs=(DFTOutput.BAND_STRUCTURE,),
+        qe_band_overlap_tracking=True,
+    )
+    prepared = prepare_qe_bands_postprocess_input(value)
+    assert "lsym = .false." in prepared.input_text
+    assert "no_overlap = .false." in prepared.input_text
+
+    default_value = settings(
+        task=DFTTask.BANDS,
+        band_path=path,
+        requested_outputs=(DFTOutput.BAND_STRUCTURE,),
+    )
+    default_prepared = prepare_qe_bands_postprocess_input(default_value)
+    assert "lsym = .true." in default_prepared.input_text
+    assert "no_overlap = .false." not in default_prepared.input_text
+
+
+def test_qe_overlap_tracking_setting_is_restricted_to_bands():
+    with pytest.raises(ValueError, match="only valid for BANDS"):
+        settings(qe_band_overlap_tracking=True)
+
+
+
 def test_bands_reference_without_structured_path_is_not_enough_for_qe():
     value = settings(
         task=DFTTask.BANDS,
