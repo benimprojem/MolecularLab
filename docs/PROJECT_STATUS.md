@@ -415,30 +415,41 @@ stdout values or silently compare incompatible coordinate representations.
 
 ## 20. QE native overlap-based band ordering research (2026-12-02)
 
-- The current QE 7.5 `bands.x` manual documents an overlap-based ordering
-  algorithm, but it is disabled by default (`no_overlap=.true.`). It requires
-  `lsym=.false.` and `no_overlap=.false.`.
-- QE's implementation compares neighboring-k wavefunctions after aligning
-  their plane-wave G-vector indices and evaluates an overlap involving
-  `S|psi>`; this is a stronger basis for continuity than orbital-weight
-  fingerprints. The implementation documentation itself describes the
-  method as simplified and not reliable in every case.
-- `bands.x` writes reordered eigenvalues, but the current workflow does not
-  receive an explicit permutation mapping those reordered bands back to the
-  original `projwfc.x` eigenstate indices. Therefore overlap mode must not
-  yet be enabled in the fat-band workflow: doing so without a safe mapping
-  could attach the wrong projection weights to a band.
-- The `projwfc.x lwrite_overlaps` option is not a direct substitute. The
-  inspected implementation writes the atomic-orbital overlap matrix
-  `<phi_i|S|phi_j>` for each k-point to an auxiliary file; it is not the
-  neighboring-k band-wavefunction overlap matrix.
-- The inspected QE source also rejects overlap mode when more than one
-  k-point pool is used. This restriction must be checked against the exact
-  QE version and execution configuration before enabling the mode.
-- Next: add optional QE overlap ordering, then derive a per-k-point mapping
-  from tracked `bands.x` energies to original `projwfc.x` states. Exact or
-  near-degenerate matches must be marked ambiguous; projection weights must
-  not be assigned arbitrarily.
+- QE 7.5 `bands.x` documents overlap-based ordering as opt-in:
+  `lsym=.false.` and `no_overlap=.false.`. The option maximizes neighboring-k
+  wavefunction overlap; QE warns that its band regrouping may not work in all
+  circumstances.
+- The earlier investigation ruled out `projwfc.x lwrite_overlaps` as a direct
+  substitute: it writes atomic-orbital overlap data, not the neighboring-k
+  band-wavefunction overlap matrix.
+- QE's implementation has execution constraints (including restrictions on
+  k-point pools); exact-version and runtime configuration still need checking.
 - References: [QE 7.5 bands.x input](https://www.quantum-espresso.org/Doc/INPUT_BANDS.html),
-  [QE bands.x overlap implementation](https://gitlab.com/QEF/q-e-omp-repository/-/blob/qe-7.3/PP/src/bands.f90),
-  [QE projwfc.x source](https://github.com/QEF/q-e/blob/develop/PP/src/projwfc.f90).
+  [QE PP user guide](https://www.quantum-espresso.org/wp-content/uploads/2022/03/pp_user_guide.pdf).
+
+## 21. Optional QE overlap ordering and fat-band remapping (2026-12-02)
+
+- Added `DFTCalculationSettings.qe_band_overlap_tracking`, default
+  `False`, restricted to BANDS tasks.
+- When enabled, `prepare_qe_bands_postprocess_input()` writes
+  `lsym=.false.` and `no_overlap=.false.`; the default input remains unchanged.
+- The BANDS workflow disables this QE-only option in its prerequisite SCF
+  settings so the setting does not leak into the SCF task.
+- Added `build_band_index_mapping_by_energy()`: it maps original
+  `projwfc.x` state indices to overlap-reordered `bands.x` indices at each
+  k-point and spin, requiring a unique eigenvalue match within `1e-4 eV`.
+- `build_fatband_dataset()` accepts this mapping and attaches original
+  projection weights to the corresponding reordered band index. The inverse
+  lookup is precomputed to keep remapping linear in the number of states.
+- Exact/near-degenerate or unmatched energies are rejected; the workflow does
+  not guess which projection belongs to which reordered band. If only the
+  conventional band structure is requested, QE overlap ordering can still be
+  used without a projection mapping.
+- Added tests for default-off behavior, generated QE input, band permutation
+  recovery, ambiguous/nonmatching energies, and workflow-level projection
+  remapping/rejection.
+- CI status for this milestone: pending; record final results after both
+  RDKit-enabled and RDKit-disabled jobs complete.
+- No real QE calculation has been performed. QE's own overlap algorithm and
+  the energy-based mapping both have limitations; exact-degeneracy state
+  identity remains unresolved.
