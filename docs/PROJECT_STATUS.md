@@ -2,7 +2,7 @@
 
 **Project:** Molecular Lab  
 **Repository:** [benimprojem/MolecularLab](https://github.com/benimprojem/MolecularLab)  
-**Status date:** 2026-10-30  
+**Status date:** 2026-12-02  
 **Document role:** Canonical cross-chat progress record  
 **Current workstream:** Periodic electronic structure → Quantum ESPRESSO fat bands
 
@@ -366,10 +366,19 @@ stdout values or silently compare incompatible coordinate representations.
 - The comparison intentionally keeps both outputs in QE's own printed
   representation. It does not infer units from rounded stdout values or
   claim an independent conversion to fractional crystal coordinates.
-- Added unit coverage for raw output formats and workflow fixtures.
+- Added unit coverage for raw output formats, rounding tolerance, adjacent
+  negative fixed-width values, count/order/coordinate mismatches, and an
+  end-to-end workflow regression proving that a mismatched raw k-point sequence
+  stops before eigenvalue-spectrum validation or projection-weight joining.
 - The existing spectral-consistency check remains a separate subsequent check.
-- This milestone needs CI confirmation. No real QE solver run has been
-  performed; band-crossing state continuity remains a separate open item.
+- CI passed on commit `68da12a02629e79f1716e6cf46b2549426f3777b`:
+  - RDKit enabled: **305 passed, 1 skipped**.
+  - Without RDKit: **300 passed, 6 skipped**.
+  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46767523228
+- The raw-output parser's regex correction is included in the successful run
+  (commit `822af08846b21fdd9659bf261dd72a4408054476`).
+- No real QE solver run has been performed; band-crossing state continuity
+  remains a separate open item.
 - QE source reference: `projwfc.x` prints the internal `klist:xk` vector
   directly in `print_proj`; see
   [QEF/q-e PP/src/projwfc.f90](https://github.com/QEF/q-e/blob/develop/PP/src/projwfc.f90#L2926-L3035).
