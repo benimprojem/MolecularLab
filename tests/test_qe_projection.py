@@ -149,6 +149,39 @@ def test_fatband_builder_rejects_kpoint_and_spin_mismatch():
         build_fatband_dataset(wrong, projections)
 
 
+
+def test_parse_qe_kpoint_vectors_handles_pw_metadata_and_adjacent_negative_values():
+    from molecular_lab.calculations.qe_projection import parse_qe_kpoint_vectors
+
+    output = """
+    k = 0.0000 0.0000 0.0000 ( 311 PWs) bands (ev):
+    k =-0.3209-0.2887-0.5000 ( 311 PWs) bands (ev):
+    """
+    assert parse_qe_kpoint_vectors(output) == (
+        (0.0, 0.0, 0.0),
+        (-0.3209, -0.2887, -0.5),
+    )
+
+
+def test_validate_qe_kpoint_sequences_checks_count_order_and_coordinates():
+    from molecular_lab.calculations.qe_projection import (
+        QEProjectionParseError, validate_qe_kpoint_sequences,
+    )
+
+    pw = "k = 0.0 0.0 0.0 (10 PWs) bands (ev):\\nk = 0.5 0.0 0.0 (10 PWs) bands (ev):"
+    proj = "k = 0.0000000000 0.0000000000 0.0000000000\\nk = 0.5000000000 0.0000000000 0.0000000000"
+    assert len(validate_qe_kpoint_sequences(pw, proj)) == 2
+    with pytest.raises(QEProjectionParseError, match="different k-point counts"):
+        validate_qe_kpoint_sequences(pw, "k = 0.0 0.0 0.0")
+    with pytest.raises(QEProjectionParseError, match="differ at k-point 1"):
+        validate_qe_kpoint_sequences(
+            pw, "k = 0.5 0.0 0.0\\nk = 0.0 0.0 0.0"
+        )
+    with pytest.raises(QEProjectionParseError, match="differ at k-point 2"):
+        validate_qe_kpoint_sequences(
+            pw, "k = 0.0 0.0 0.0\\nk = 0.5001 0.0 0.0"
+        )
+
 def test_parse_projwfc_stdout_preserves_original_band_order_and_fractional_kpoints():
     from molecular_lab.calculations.qe_projection import parse_qe_projwfc_band_output
 
