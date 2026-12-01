@@ -325,7 +325,8 @@ weights are attached to the matched reordered band. Exact or near-degenerate
 states may not have a unique energy-based mapping; in that case the workflow
 fails instead of guessing. The ordinary overlap-ordered band structure does
 not require this projection mapping and remains available without fat-band
-output.
+output. If a requested fat-band join is rejected as ambiguous, the execution
+result still retains the successfully parsed conventional band structure.
 
 This option is a continuity aid, not a proof of eigenstate identity. The
 energy-based bridge is deliberately conservative and cannot disambiguate
