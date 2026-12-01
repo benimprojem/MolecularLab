@@ -297,6 +297,7 @@ def prepare_qe_bands_postprocess_input(
     outdir: str = "./tmp",
     output_file: str = "molecular_lab.bands",
     spin_component: int | None = None,
+    track_band_overlaps: bool = False,
 ) -> PreparedQEPostprocessInput:
     """Prepare bands.x input after a successful pw.x BANDS calculation."""
     if settings.task is not DFTTask.BANDS or settings.band_path is None:
@@ -304,6 +305,8 @@ def prepare_qe_bands_postprocess_input(
     prefix = _token(prefix, "prefix")
     if spin_component not in (None, 1, 2):
         raise QuantumEspressoInputError("spin_component must be 1 or 2")
+    if not isinstance(track_band_overlaps, bool):
+        raise QuantumEspressoInputError("track_band_overlaps must be boolean")
     if not output_file or any(c in output_file for c in ("\n", "\r", "'", "!")):
         raise QuantumEspressoInputError("output_file must be a safe non-empty filename")
     lines = [
@@ -311,8 +314,10 @@ def prepare_qe_bands_postprocess_input(
         f"  prefix = '{prefix}'",
         f"  outdir = {_quoted_path(outdir, 'outdir')}",
         f"  filband = '{output_file}'",
-        "  lsym = .true.",
+        f"  lsym = {'.false.' if track_band_overlaps else '.true.'}",
     ]
+    if track_band_overlaps:
+        lines.append("  no_overlap = .false.")
     if spin_component is not None:
         lines.append(f"  spin_component = {spin_component}")
     lines.extend(["/", ""])
@@ -322,6 +327,7 @@ def prepare_qe_bands_postprocess_input(
         required_saved_calculation=f"{outdir.rstrip('/')}/{prefix}.save",
         warnings=(
             "bands.x input assumes a completed pw.x BANDS calculation in the same prefix and outdir.",
+            *( ("QE overlap-based band ordering is enabled; symmetry classification is disabled.",) if track_band_overlaps else () ),
             "This helper prepares input only; it does not execute bands.x or parse its output.",
         ),
     )
