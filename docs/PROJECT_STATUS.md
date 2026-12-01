@@ -382,3 +382,32 @@ stdout values or silently compare incompatible coordinate representations.
 - QE source reference: `projwfc.x` prints the internal `klist:xk` vector
   directly in `print_proj`; see
   [QEF/q-e PP/src/projwfc.f90](https://github.com/QEF/q-e/blob/develop/PP/src/projwfc.f90#L2926-L3035).
+
+
+## 19. Advisory fat-band character continuity (2026-12-02)
+
+- Added `molecular_lab/calculations/band_tracking.py` and public API
+  `track_fatband_character()`.
+- For each spin channel, the tracker compares normalized atom/orbital
+  projection-weight fingerprints between adjacent k-points and solves a
+  one-to-one maximum-similarity assignment with the Hungarian method.
+- Each output record maps a track (anchored to the first k-point's band index)
+  to its original `source_band_index`, with similarity, ambiguity margin and
+  an ambiguity flag.
+- Matching is non-destructive: source `FatBandDataset` energies, original
+  eigenstate band indices and raw projection weights are not modified.
+- Default similarity/margin thresholds (0.5 / 0.05) are advisory heuristics,
+  not physical constants. Identical fingerprints, weak projections and low
+  similarity are flagged as ambiguous.
+- This is projection-character continuity, **not exact wavefunction-overlap
+  tracking**. It does not use complex projection phases or cross-k wavefunction
+  overlap matrices, and currently treats the ordered k-point path as one
+  continuous sequence.
+- CI passed on commit `8f3a7f407cc8e4bd3b20100f5d154fd8c04c77fa`:
+  - RDKit enabled: **312 passed, 1 skipped**.
+  - Without RDKit: **307 passed, 6 skipped**.
+  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46767942957
+- Next technical investigation: determine the safest QE-supported route to
+  adjacent-k wavefunction overlaps (including the overlap metric required by
+  ultrasoft/PAW pseudopotentials) before attempting an exact state tracker.
+- No real QE solver calculation has been performed.
