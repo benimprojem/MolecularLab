@@ -270,7 +270,7 @@ use the recommendation for the selected pseudopotential.
 
 For fat-band requests, Molecular Lab parses the raw `k =` vectors printed by
 both `pw.x` BANDS and `projwfc.x`. It requires equal vector counts and
-component-wise agreement in the same order (default tolerance `1e-8` in QE's
+component-wise agreement in the same order (default tolerance `5.1e-5` in QE's
 printed coordinate representation) before joining projected weights to
 eigenstate energies.
 
