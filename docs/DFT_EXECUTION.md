@@ -104,15 +104,27 @@ conventional `DFTOutput.BAND_STRUCTURE` output. The runner adds a
 `projwfc.x` stage after the normal `bands.x` processing and returns
 `DFTExecutionResult.fat_band_structure` as a `FatBandDataset`.
 
-The conventional band result remains based on `bands.x`. Fat-band energies
-are read from the original eigenstate records in `projwfc.x` output so the
-raw atomic projection coefficients retain their original `pw.x` band identity.
-Fractional k-point coordinates are reconstructed from the requested structured
-`BandPath`, rather than inferred from the printed k-vector unit convention.
-This avoids silently assigning weights to a band index that `bands.x` may
-have reordered near a crossing. The current implementation is non-spin-
-polarized and scalar-relativistic only. It has synthetic/mocked workflow tests;
-real QE validation remains outstanding.
+By default, `DFTCalculationSettings.qe_band_overlap_tracking` is
+`False`, preserving QE's existing symmetry-classification mode
+(`lsym=.true.`). Set it to `True` to request QE's native neighboring-k
+wavefunction-overlap ordering in `bands.x` (`lsym=.false.`,
+`no_overlap=.false.`). This option is opt-in because QE documents that its
+band regrouping/overlap algorithm may not resolve every crossing reliably.
+
+When fat bands are also requested with overlap ordering enabled, Molecular Lab
+maps each original `projwfc.x` eigenstate to the reordered `bands.x` band by
+a unique eigenvalue match at the same k-point and spin (default tolerance
+`1e-4 eV`). The projection weights are then attached to the reordered band
+index. If a state has zero or multiple candidate matches—typically at an exact
+or near degeneracy—the fat-band workflow fails rather than assigning weights
+arbitrarily. Conventional overlap-ordered band data can still be returned
+without requesting fat bands.
+
+Fractional k-point coordinates are reconstructed from the requested
+structured `BandPath`, rather than inferred from the printed k-vector unit
+convention. The current implementation is non-spin-polarized and
+scalar-relativistic only. These are synthetic/mocked workflow tests; real QE
+validation remains outstanding.
 
 
 ## Fat-band plot data
