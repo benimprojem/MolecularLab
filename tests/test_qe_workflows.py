@@ -364,6 +364,81 @@ def test_qe_bands_preflight_does_not_require_projwfc_for_plain_bands(tmp_path, m
     assert result is None
 
 
+
+def test_qe_fatband_workflow_rejects_raw_kpoint_sequence_mismatch(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    patch_scf(monkeypatch)
+    settings = replace(
+        bands_settings(),
+        requested_outputs=(DFTOutput.BAND_STRUCTURE, DFTOutput.FAT_BAND_STRUCTURE),
+    )
+    band_data = SimpleNamespace(kpoints=((0.0, 0.0, 0.0), (0.5, 0.0, 0.0)))
+    parse_state_calls = []
+    spectrum_validation_calls = []
+    dataset_calls = []
+
+    monkeypatch.setattr(execution, "parse_qe_fermi_level", lambda output: 0.0)
+    monkeypatch.setattr(execution, "parse_qe_bands_gnu", lambda *args, **kwargs: band_data)
+    monkeypatch.setattr(
+        execution, "parse_qe_atomic_proj_xml",
+        lambda *args, **kwargs: object(),
+    )
+    monkeypatch.setattr(
+        execution, "parse_qe_projwfc_band_output",
+        lambda *args, **kwargs: parse_state_calls.append(True),
+    )
+    monkeypatch.setattr(
+        execution, "validate_band_energy_spectra",
+        lambda *args, **kwargs: spectrum_validation_calls.append(True),
+    )
+    monkeypatch.setattr(
+        execution, "build_fatband_dataset",
+        lambda *args, **kwargs: dataset_calls.append(True),
+    )
+
+    def run(executable, input_text, *, workdir, **kwargs):
+        if executable == "pw.x":
+            stdout = """k = 0.0000 0.0000 0.0000 ( 311 PWs) bands (ev):
+k = 0.5000 0.0000 0.0000 ( 311 PWs) bands (ev):
+JOB DONE."""
+            return SimpleNamespace(returncode=0, stdout=stdout, stderr=""), None
+        if executable == "bands.x":
+            (workdir / "molecular_lab.bands.gnu").write_text(
+                """0 -1
+0.5 -0.8
+
+0 1
+0.5 1.2
+""",
+                encoding="utf-8",
+            )
+            return SimpleNamespace(returncode=0, stdout="JOB DONE.", stderr=""), None
+        if executable == "projwfc.x":
+            save_dir = workdir / "tmp" / "molecular_lab.save"
+            save_dir.mkdir(parents=True, exist_ok=True)
+            (save_dir / "atomic_proj.xml").write_text(
+                "<ATOMIC_PROJECTIONS/>", encoding="utf-8",
+            )
+            stdout = """k = 0.0000000000 0.0000000000 0.0000000000
+k = 0.2500000000 0.0000000000 0.0000000000
+JOB DONE."""
+            return SimpleNamespace(returncode=0, stdout=stdout, stderr=""), None
+        return SimpleNamespace(returncode=0, stdout="JOB DONE.", stderr=""), None
+
+    monkeypatch.setattr(execution, "_run_qe_input", run)
+    result = execute_qe_bands(
+        crystal(), settings, working_directory=tmp_path,
+        projwfc_executable="projwfc.x",
+    )
+
+    assert result.status is DFTExecutionStatus.FAILED
+    assert "k-point vectors differ at k-point 2" in result.message
+    assert parse_state_calls == []
+    assert spectrum_validation_calls == []
+    assert dataset_calls == []
+    assert result.fat_band_structure is None
+
 def test_qe_fatband_workflow_stops_on_cross_source_spectrum_mismatch(tmp_path, monkeypatch):
     from dataclasses import replace
 
