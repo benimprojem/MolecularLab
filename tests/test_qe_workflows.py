@@ -263,6 +263,169 @@ def test_qe_fatband_workflow_runs_projwfc_and_joins_original_state_weights(tmp_p
     assert si_s.raw_weight == pytest.approx(0.25)
 
 
+
+def test_qe_overlap_tracking_remaps_fatband_projections_to_reordered_bands(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    patch_scf(monkeypatch)
+    settings = replace(
+        bands_settings(),
+        requested_outputs=(DFTOutput.BAND_STRUCTURE, DFTOutput.FAT_BAND_STRUCTURE),
+        qe_band_overlap_tracking=True,
+    )
+    xml = """<ATOMIC_PROJECTIONS>
+      <HEADER NUMBER_OF_BANDS="2" NUMBER_OF_K-POINTS="2"
+              NUMBER_OF_SPIN_COMPONENTS="1" NUMBER_OF_ATOMIC_WFC="3"/>
+      <EIGENSTATES>
+        <PROJS>
+          <ATOMIC_WFC index="1">0.5 0.0 0.25 0.0</ATOMIC_WFC>
+          <ATOMIC_WFC index="2">0.0 0.5 0.0 0.25</ATOMIC_WFC>
+          <ATOMIC_WFC index="3">0.1 0.2 0.3 0.4</ATOMIC_WFC>
+        </PROJS>
+        <PROJS>
+          <ATOMIC_WFC index="1">0.4 0.0 0.2 0.0</ATOMIC_WFC>
+          <ATOMIC_WFC index="2">0.0 0.4 0.0 0.2</ATOMIC_WFC>
+          <ATOMIC_WFC index="3">0.2 0.1 0.4 0.3</ATOMIC_WFC>
+        </PROJS>
+      </EIGENSTATES>
+    </ATOMIC_PROJECTIONS>"""
+    projection_stdout = """
+    Atomic states used for projection
+    state # 1: atom 1 (Si), wfc 1 (l=0 m=0)
+    state # 2: atom 1 (Si), wfc 2 (l=2 m=0)
+    state # 3: atom 1 (Si), wfc 3 (l=1 m=1)
+    k = 0.0000000000 0.0000000000 0.0000000000
+    ==== e(   1) = -1.00000 eV ====
+    ==== e(   2) =  1.00000 eV ====
+    k = 0.5000000000 0.0000000000 0.0000000000
+    ==== e(   1) = -0.80000 eV ====
+    ==== e(   2) =  1.20000 eV ====
+    JOB DONE.
+    """
+    captured_bands_input = []
+
+    def run(executable, input_text, *, workdir, **kwargs):
+        if executable == "pw.x":
+            stdout = (
+                "k = 0.0000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
+                "k = 0.5000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
+                "JOB DONE."
+            )
+        elif executable == "bands.x":
+            captured_bands_input.append(input_text)
+            (workdir / "molecular_lab.bands.gnu").write_text(
+                "0 -1\\n0.5 1.2\\n\\n0 1\\n0.5 -0.8\\n",
+                encoding="utf-8",
+            )
+            stdout = "JOB DONE."
+        elif executable == "projwfc.x":
+            save_dir = workdir / "tmp" / "molecular_lab.save"
+            save_dir.mkdir(parents=True, exist_ok=True)
+            (save_dir / "atomic_proj.xml").write_text(xml, encoding="utf-8")
+            stdout = projection_stdout
+        else:
+            stdout = "JOB DONE."
+        return SimpleNamespace(returncode=0, stdout=stdout, stderr=""), None
+
+    monkeypatch.setattr(execution, "_run_qe_input", run)
+    result = execute_qe_bands(
+        crystal(), settings, working_directory=tmp_path,
+        projwfc_executable="projwfc.x",
+    )
+
+    assert result.status is DFTExecutionStatus.SUCCEEDED, result.message
+    assert captured_bands_input
+    assert "lsym = .false." in captured_bands_input[0]
+    assert "no_overlap = .false." in captured_bands_input[0]
+    assert result.band_structure.channels[0].energies_ev == (
+        (-1.0, 1.2), (1.0, -0.8),
+    )
+    mapped = next(
+        point for point in result.fat_band_structure.points
+        if point.kpoint_index == 1 and point.band_index == 1
+    )
+    assert mapped.energy_ev == pytest.approx(1.2)
+    d_weight = next(
+        item for item in mapped.contributions
+        if item.angular_momentum == 2
+    )
+    assert d_weight.raw_weight == pytest.approx(0.0625)
+
+
+def test_qe_overlap_tracking_rejects_degenerate_projection_mapping(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    patch_scf(monkeypatch)
+    settings = replace(
+        bands_settings(),
+        requested_outputs=(DFTOutput.BAND_STRUCTURE, DFTOutput.FAT_BAND_STRUCTURE),
+        qe_band_overlap_tracking=True,
+    )
+    original = execution.parse_qe_projwfc_band_output
+    monkeypatch.setattr(
+        execution, "parse_qe_projwfc_band_output",
+        lambda *args, **kwargs: original(*args, **kwargs),
+    )
+    # The dedicated mapping unit tests cover the ambiguous-energy rejection;
+    # this workflow test verifies the failure is surfaced rather than joined.
+    monkeypatch.setattr(
+        execution, "build_band_index_mapping_by_energy",
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            ValueError("Ambiguous QE overlap band-index mapping at k-point 0")
+        ),
+    )
+    xml = """<ATOMIC_PROJECTIONS>
+      <HEADER NUMBER_OF_BANDS="2" NUMBER_OF_K-POINTS="2"
+              NUMBER_OF_SPIN_COMPONENTS="1" NUMBER_OF_ATOMIC_WFC="1"/>
+      <EIGENSTATES>
+        <PROJS><ATOMIC_WFC index="1">0.5 0.5 0.5 0.5</ATOMIC_WFC></PROJS>
+        <PROJS><ATOMIC_WFC index="1">0.5 0.5 0.5 0.5</ATOMIC_WFC></PROJS>
+      </EIGENSTATES>
+    </ATOMIC_PROJECTIONS>"""
+    projection_stdout = """
+    Atomic states used for projection
+    state # 1: atom 1 (Si), wfc 1 (l=0 m=0)
+    k = 0.0000000000 0.0000000000 0.0000000000
+    ==== e(   1) = -1.00000 eV ====
+    ==== e(   2) =  1.00000 eV ====
+    k = 0.5000000000 0.0000000000 0.0000000000
+    ==== e(   1) = -0.80000 eV ====
+    ==== e(   2) =  1.20000 eV ====
+    JOB DONE.
+    """
+
+    def run(executable, input_text, *, workdir, **kwargs):
+        if executable == "pw.x":
+            stdout = (
+                "k = 0.0000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
+                "k = 0.5000 0.0000 0.0000 ( 311 PWs) bands (ev):\\n"
+                "JOB DONE."
+            )
+        elif executable == "bands.x":
+            (workdir / "molecular_lab.bands.gnu").write_text(
+                "0 -1\\n0.5 -0.8\\n\\n0 1\\n0.5 1.2\\n",
+                encoding="utf-8",
+            )
+            stdout = "JOB DONE."
+        elif executable == "projwfc.x":
+            save_dir = workdir / "tmp" / "molecular_lab.save"
+            save_dir.mkdir(parents=True, exist_ok=True)
+            (save_dir / "atomic_proj.xml").write_text(xml, encoding="utf-8")
+            stdout = projection_stdout
+        else:
+            stdout = "JOB DONE."
+        return SimpleNamespace(returncode=0, stdout=stdout, stderr=""), None
+
+    monkeypatch.setattr(execution, "_run_qe_input", run)
+    result = execute_qe_bands(
+        crystal(), settings, working_directory=tmp_path,
+        projwfc_executable="projwfc.x",
+    )
+    assert result.status is DFTExecutionStatus.FAILED
+    assert "Ambiguous QE overlap band-index mapping" in result.message
+    assert result.fat_band_structure is None
+
+
 def test_qe_fatband_workflow_fails_if_atomic_projection_xml_is_missing(tmp_path, monkeypatch):
     from dataclasses import replace
 
