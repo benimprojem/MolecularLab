@@ -9,6 +9,7 @@ from molecular_lab.calculations.qe_projection import (
     parse_qe_projwfc_band_output,
 )
 from molecular_lab.calculations.fatband import (
+    build_band_index_mapping_by_energy,
     FatBandContribution, FatBandDataset, FatBandPoint, FatBandProjectionWarning,
     build_fatband_dataset, diagnose_fatband_projection_weights,
     validate_band_energy_spectra,
@@ -65,7 +66,8 @@ __all__ = [
     "QEProjectionParseError", "parse_qe_atomic_proj_xml", "read_qe_atomic_proj_xml",
     "parse_qe_projwfc_band_output",
     "FatBandContribution", "FatBandDataset", "FatBandPoint", "FatBandProjectionWarning",
-    "build_fatband_dataset", "diagnose_fatband_projection_weights",
+    "build_fatband_dataset",
+    "build_band_index_mapping_by_energy", "diagnose_fatband_projection_weights",
     "validate_band_energy_spectra",
     "FatBandPlotData", "FatBandPlotPoint", "FatBandPlotSeries", "FatBandSymmetryTick",
     "prepare_fatband_plot_data",
