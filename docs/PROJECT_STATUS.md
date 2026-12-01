@@ -351,3 +351,23 @@ technical task is to define and test an unambiguous k-point identity check
 using the actual QE output formats/documented conventions before attempting
 band-crossing state tracking. Do not infer coordinate units from rounded
 stdout values or silently compare incompatible coordinate representations.
+
+
+## 18. QE fat-band raw k-point identity validation (2026-12-02)
+
+- Added raw `k =` vector parsing for QE stdout, including `pw.x` lines with
+  trailing plane-wave metadata and adjacent negative fixed-width values.
+- Fat-band execution now compares the raw k-point vector sequences from
+  `pw.x` BANDS and `projwfc.x` before parsing/joining projection data.
+- The check rejects missing vectors, count mismatches, reordered points and
+  coordinate deviations above the explicit tolerance.
+- The comparison intentionally keeps both outputs in QE's own printed
+  representation. It does not infer units from rounded stdout values or
+  claim an independent conversion to fractional crystal coordinates.
+- Added unit coverage for raw output formats and workflow fixtures.
+- The existing spectral-consistency check remains a separate subsequent check.
+- This milestone needs CI confirmation. No real QE solver run has been
+  performed; band-crossing state continuity remains a separate open item.
+- QE source reference: `projwfc.x` prints the internal `klist:xk` vector
+  directly in `print_proj`; see
+  [QEF/q-e PP/src/projwfc.f90](https://github.com/QEF/q-e/blob/develop/PP/src/projwfc.f90#L2926-L3035).
