@@ -18,6 +18,10 @@ from molecular_lab.calculations.fatband_plot import (
     prepare_fatband_plot_data,
 )
 from molecular_lab.calculations.fatband_svg import render_fatband_svg
+from molecular_lab.calculations.band_tracking import (
+    FatBandCharacterTrackPoint, FatBandCharacterTracking,
+    track_fatband_character,
+)
 
 from molecular_lab.calculations.pdos_analysis import (
     BandEdgePDOSAnalysis, PDOSWindowSummary, ProjectedDOSAggregate,
@@ -66,6 +70,8 @@ __all__ = [
     "FatBandPlotData", "FatBandPlotPoint", "FatBandPlotSeries", "FatBandSymmetryTick",
     "prepare_fatband_plot_data",
     "render_fatband_svg",
+    "FatBandCharacterTrackPoint", "FatBandCharacterTracking",
+    "track_fatband_character",
     "BandEdgePDOSAnalysis", "PDOSWindowSummary", "ProjectedDOSAggregate",
     "aggregate_projected_dos", "analyze_band_edge_pdos",
     "integrate_pdos_window", "summarize_pdos_window",
