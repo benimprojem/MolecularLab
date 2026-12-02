@@ -1177,3 +1177,12 @@ duplicating validation logic. CI passed on run
 **416 passed, 1 skipped** with RDKit and **411 passed, 6 skipped** without.
 WOV-24 is closed. WOV-25 will add a QE-XML-order-preserving renderer for
 the explicit Wannier `.win` kpoints block and a parse/validate round-trip.
+
+
+**WOV-25 implementation (2026-12-02):** Added and exported
+`render_wannier_win_kpoints(saved_kpoints)`. It serializes the parsed QE
+XML crystal-coordinate sequence into an explicit Wannier90 `.win`
+`begin kpoints/end kpoints` block, retaining original order and using
+round-trip-safe 16-significant-digit formatting. Tests parse the rendered
+block back and validate it against the QE XML sequence. CI pending; WOV-25
+remains ACTIVE until both test jobs pass.
