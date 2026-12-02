@@ -1499,3 +1499,15 @@ does not carry the required explicit reciprocal-space path and lattice input.
 
 The UI integration tests use a synthetic DOS artifact. Python tests passed on
 commit \`0e0f4c7d\` (run [46935816807](https://github.com/benimprojem/MolecularLab/actions/runs/46935816807)); the follow-up relative-path handling and documentation are in CI.
+
+
+## 12. Results pipeline integration and real-solver validation checkpoint (2026-12-02)
+
+- The persisted Qt job worker now permits QE BANDS and DOS jobs in addition to SCF/RELAX/VC_RELAX. BANDS/DOS are rejected early for GPAW because those GPAW workflows are not implemented.
+- Returned band structure, total DOS, PDOS and fat-band datasets are written as versioned molecular-lab-electronic-structure/v1 artifacts and referenced from execution-summary.json.
+- Fat-band artifact provenance now includes the exact structured BandPath and input direct-lattice vectors. The Results Plot tab reconstructs the rendering context only from this explicit provenance; missing context is an error, never inferred.
+- Updated the worker regression test to assert that unsupported GPAW BANDS is rejected with a clear capability message.
+- This checkpoint is implementation work, not real-solver evidence. The existing successful CI at commit 2aabaa0e predates these changes; the new commits still require CI verification.
+- Real QE validation remains the silicon primitive-cell SCF -> BANDS -> bands.x -> projwfc.x flow in docs/QE_REFERENCE_VALIDATION.md and examples/qe_silicon_fatbands.py. It requires a compatible, licensed PBE Si UPF plus its exact recommended cutoffs.
+- GPAW currently supports SCF/RELAX/VC_RELAX only. A real GPAW SCF/relax validation should use its installed PAW setup data and record GPAW/ASE versions, setup release, cutoff, k-mesh, convergence and log output.
+- Do not mark either backend validated until the solver processes actually execute and their outputs are inspected. Then perform cutoff/k-point convergence checks separately from smoke tests.
