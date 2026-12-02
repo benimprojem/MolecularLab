@@ -20,6 +20,7 @@ Molecular Lab keeps scientific backends optional. Core records and chemistry uti
 | QE BANDS post-processing | bands.x | Required for conventional band-structure output. |
 | QE total DOS post-processing | dos.x | Required for total DOS output. |
 | QE projected DOS / fat bands | projwfc.x | Required for atom/orbital PDOS and the current fat-band projection workflow. |
+| QE/Wannier90 Bloch-state overlaps | QE `pw2wannier90.x` and Wannier90 `wannier90.x` | Optional; requires a compatible full regular-mesh NSCF save, `.nnkp` setup and explicit projection configuration. No real overlap run has yet been validated. |
 | GPAW execution | GPAW and ASE | GPAW must have access to the PAW setups required by the selected elements. QE UPF files are not GPAW setups. |
 | Automated tests | pytest | RDKit is an optional test-matrix dependency; workflow tests mock external QE executables. |
 | Desktop interface | Not selected | The UI framework and its dependencies will be documented after a framework decision. |
@@ -57,3 +58,11 @@ The GitHub Actions test workflow uses Python 3.11 and installs pytest. A separat
 ## Installation policy
 
 A unified pyproject.toml / extras-based installation model has not yet been added. Until then, install optional dependencies explicitly in the environment for the workflow you intend to run. Do not infer that a passing CI run means QE, GPAW, their numerical libraries, or scientific data files are installed.
+
+### Wannier90 overlap workflow
+
+The optional Bloch-state overlap prototype requires both the Quantum ESPRESSO
+`pw2wannier90.x` interface and Wannier90's `wannier90.x`. They must be
+compatible builds. The workflow consumes a QE NSCF save and a matching
+`.nnkp`; it is not part of the core installation and no executable is
+installed or launched automatically. See [QE/Wannier90 overlap notes](QE_WANNIER_OVERLAPS.md).
