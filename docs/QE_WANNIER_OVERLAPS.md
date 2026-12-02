@@ -567,3 +567,13 @@ Both CI environments passed on
 https://github.com/benimprojem/MolecularLab/actions/runs/46817201152:
 - RDKit enabled: **414 passed, 1 skipped**.
 - Without RDKit: **409 passed, 6 skipped**.
+
+
+## WOV-24: direct .win-to-QE order check
+
+`validate_wannier_win_kpoint_order(saved_kpoints, win_text, tolerance=1e-8)`
+is the direct integration entry point. It parses the explicit `.win`
+kpoints block with `parse_wannier_win_kpoints()`, then delegates to
+`validate_wannier_kpoint_order()` for exact ordinal and periodic
+coordinate comparison. This keeps the strict comparison logic in one
+place and gives callers a single validation step from raw `.win` text.
