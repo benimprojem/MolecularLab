@@ -118,3 +118,26 @@ def test_main_window_routes_molecular_project_structure_to_viewer(tmp_path):
     window._job_panel.refresh_button.click()
     assert window._job_panel.table.rowCount()==1
     window.close()
+
+def test_queue_job_persists_settings_without_starting_worker(tmp_path):
+    from molecular_lab.structures.io import write_crystal_structure
+    from molecular_lab_ui.project import initialize_project,Project
+    project_root=tmp_path/"queue-project"
+    project_root.mkdir()
+    initialize_project(project_root,"Queue demo")
+    crystal=CrystalStructure("C-demo",((4.,0.,0.),(0.,4.,0.),(0.,0.,4.)),(CrystalSite("C1","C",(0.,0.,0.)),))
+    source=write_crystal_structure(crystal,tmp_path/"external"/"c.json")
+    Project.open(project_root).add_structure_file(source)
+    window=MainWindow()
+    window._activate_project(project_root)
+    setup=window._calculation_setup
+    setup.backend.setCurrentIndex(setup.backend.findData("gpaw"))
+    setup.xc.setText("PBE")
+    setup.cutoff.setText("400")
+    setup.queue_job()
+    jobs=window._job_store.list_jobs()
+    assert len(jobs)==1
+    assert jobs[0].status.value=="queued"
+    assert jobs[0].settings_snapshot["format"]=="molecular-lab-dft-settings/v1"
+    assert not Path(jobs[0].working_directory).exists()
+    window.close()

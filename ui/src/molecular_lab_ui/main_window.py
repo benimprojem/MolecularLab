@@ -6,7 +6,8 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFileDialog, QFileSystemModel, QDockWidget, QLabel, QMainWindow, QMessageBox, QScrollArea, QTreeView, QVBoxLayout, QWidget
 from molecular_lab.structures.io import read_structure
 from molecular_lab.structures.crystal import CrystalStructure
-from molecular_lab.jobs import JobStore
+from molecular_lab.jobs import CalculationJob,JobStatus,JobStore
+from molecular_lab.calculations.settings_io import dft_settings_to_dict
 from molecular_lab_ui.project import Project, initialize_project
 from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
 from molecular_lab_ui.widgets.job_panel import JobPanel
@@ -54,6 +55,7 @@ class MainWindow(QMainWindow):
     def _build_calculation_dock(self):
         self._calculation_setup = CalculationSetupPanel(self)
         self._calculation_setup.settingsValidated.connect(self._on_settings_validated)
+        self._calculation_setup.queueRequested.connect(self._queue_job)
         dock = QDockWidget("Calculation Setup", self)
         dock.setObjectName("calculationSetupDock")
         scroll = QScrollArea()
@@ -194,6 +196,37 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("Molecular structure loaded; periodic DFT setup requires a crystal structure.")
             return
         self.statusBar().showMessage(f"Loaded structure: {structure.structure_id} · {len(structure.sites)} sites")
+
+    def _queue_job(self,settings):
+        if self._project is None or self._job_store is None:
+            QMessageBox.warning(self,"No project open","Open a project before queueing a calculation.")
+            return
+        selected=self._structure_panel.selector.currentData()
+        if not selected:
+            QMessageBox.warning(self,"No structure selected","Select a structure before queueing.")
+            return
+        try:
+            structure_path=Path(selected).resolve()
+            relative_structure=structure_path.relative_to(self._project.root).as_posix()
+            working=Path(self._calculation_setup.working_directory.text()).expanduser()
+            if not working.is_absolute():
+                working=self._project.root/working
+            working=working.resolve()
+            job=CalculationJob.create(
+                name=f"{settings.task.value.upper()} - {structure_path.stem}",
+                backend=self._calculation_setup.backend.currentData(),
+                task=settings.task.value,
+                structure_file=relative_structure,
+                working_directory=str(working),
+                settings_snapshot=dft_settings_to_dict(settings),
+            )
+            self._job_store.create(job)
+            self._job_store.transition(job.job_id,JobStatus.QUEUED,stage="Waiting for worker")
+        except (OSError,ValueError,KeyError) as exc:
+            QMessageBox.warning(self,"Cannot queue job",str(exc))
+            return
+        self.refresh_jobs()
+        self.statusBar().showMessage(f"Queued {job.name}; no worker is attached and no calculation has started.")
 
     def refresh_jobs(self):
         self._job_panel.set_jobs(self._job_store.list_jobs() if self._job_store is not None else ())

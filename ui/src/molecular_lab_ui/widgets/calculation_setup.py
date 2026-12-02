@@ -26,6 +26,7 @@ from molecular_lab.structures.crystal import CrystalStructure
 
 class CalculationSetupPanel(QWidget):
     settingsValidated=Signal(object)
+    queueRequested=Signal(object)
 
     def __init__(self,parent=None):
         super().__init__(parent)
@@ -136,6 +137,9 @@ class CalculationSetupPanel(QWidget):
         self.preflight_button=QPushButton("Run Basic Preflight")
         self.preflight_button.clicked.connect(self.preflight)
         root.addWidget(self.preflight_button)
+        self.queue_button=QPushButton("Queue Job (no worker)")
+        self.queue_button.clicked.connect(self.queue_job)
+        root.addWidget(self.queue_button)
         self.preview=QPlainTextEdit()
         self.preview.setReadOnly(True)
         self.preview.setMaximumHeight(150)
@@ -313,6 +317,19 @@ class CalculationSetupPanel(QWidget):
             return None
         self.preview.setPlainText(preview)
         return preview
+
+    def queue_job(self):
+        """Create a queue request from settings; never starts execution."""
+        try:
+            settings=self.build_settings()
+        except (TypeError,ValueError) as exc:
+            self.preview.setPlainText("Cannot queue job; settings invalid:\\n"+str(exc))
+            return None
+        if not self.working_directory.text().strip():
+            self.preview.setPlainText("Cannot queue job; choose a working directory first.")
+            return None
+        self.queueRequested.emit(settings)
+        return settings
 
     def preflight(self):
         """Check basic local prerequisites without creating files or launching solvers."""
