@@ -508,3 +508,8 @@ and k-point counts, and checks that the number of Wannier projections does
 not exceed the number of bands. This is a structural dimension check only;
 it cannot establish common file provenance or validate the physical quality
 of the chosen projections.
+
+
+## Explicit `.nnkp` projection definitions versus `.amn`
+
+`validate_wannier_projection_definitions(projections, projection_data)` checks that the number of explicit `QEWannierProjection` records used to render `.nnkp` equals the `num_wann` dimension stored in parsed `.amn`. It rejects empty/invalid projection definitions and reports both observed counts when they differ. This checks count consistency only; it does not claim that the selected centres and angular channels are physically optimal.
