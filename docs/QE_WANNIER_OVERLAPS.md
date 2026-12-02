@@ -213,3 +213,9 @@ Cartesian values as fractional coordinates.
 
 Reference: QE `INPUT_PW.html`, K_POINTS documentation:
 https://www.quantum-espresso.org/Doc/INPUT_PW.html
+
+### CI result for QE reciprocal-coordinate conversion
+
+- RDKit enabled: **345 passed, 1 skipped**.
+- Without RDKit: **340 passed, 6 skipped**.
+- Run: https://github.com/benimprojem/MolecularLab/actions/runs/46783683234
