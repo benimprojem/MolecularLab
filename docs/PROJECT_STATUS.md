@@ -1370,3 +1370,26 @@ Qt/OpenGL + input-preview tests **2 passed** in run
 Core tests **438 passed, 2 skipped** with RDKit and **433 passed, 7 skipped**
 without RDKit in run
 [46904066448](https://github.com/benimprojem/MolecularLab/actions/runs/46904066448).
+
+## UI-03 — Calculation setup and basic preflight COMPLETE (2026-12-02)
+
+The setup dock exposes task/backend, cutoff and k-point scheme, XC, spin/SOC,
+smearing, convergence, QE pseudopotential references, BANDS path and DOS/PDOS
+controls. It constructs existing settings records and uses QE/GPAW preparation
+adapters for input/parameter previews only.
+
+Basic preflight checks the working directory or writable parent, required QE
+executables by task, ASE availability, QE pseudopotential directory and
+referenced filenames. GPAW package presence is checked; PAW setup data are not
+inspected. Preflight creates no directories and runs no solver. It does not
+verify UPF contents, software versions, convergence or scientific suitability.
+
+CI on commit b2dc42f74cb5ef2cdf95711c9bae61d9e01b82d4:
+desktop smoke **2 passed** in run
+[46904928536](https://github.com/benimprojem/MolecularLab/actions/runs/46904928536);
+core **438 passed, 2 skipped** with RDKit and **433 passed, 7 skipped**
+without in run
+[46904928033](https://github.com/benimprojem/MolecularLab/actions/runs/46904928033).
+
+**Next:** UI-04 job manager — define job lifecycle and persistent records before
+any calculation submission or process execution.

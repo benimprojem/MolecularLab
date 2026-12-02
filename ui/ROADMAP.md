@@ -28,14 +28,14 @@ CI:
 
 **Scope:** read-only viewing only. Structure editing, cell editing, bond inference and geometry optimization are not part of UI-02. Windows/macOS manual visual smoke is recommended.
 
-## UI-03 — Calculation setup: ACTIVE
+## UI-03 — Calculation setup: DONE (settings + basic preflight)
 
 - [x] Add a Calculation Setup dock with backend/task selection and fields bound to the existing DFT settings model
 - [x] Build SCF/RELAX/VC_RELAX/BANDS/DOS settings objects; QE exposes PDOS as an optional DOS output
 - [x] Show installed executable/package status separately from declared backend capability
 - [x] Validate k-mesh and QE pseudopotential element coverage using the domain settings API
 - [x] Add QE input-deck and GPAW parameter previews using existing preparation adapters; no solver is launched
-- [ ] Add explicit working-directory, executable and pseudopotential-file preflight before enabling job submission
+- [x] Basic preflight checks working directory/parent writability, required QE executables, and referenced pseudopotential file presence (does not inspect UPF contents or PAW setup data)
 - [x] Bind controls to existing `DFTCalculationSettings`, `BandPath` and `DOSSettings` domain records
 - [x] Reuse structure-aware and backend-specific validation from the domain/input adapters; do not duplicate it in Qt forms
 - [x] Show declared solver capability separately from actual backend/package availability
@@ -43,7 +43,7 @@ CI:
 - [ ] Add working-directory and file-presence preview before submission
 - [ ] Do not launch calculations from setup forms
 
-## UI-04 — Job manager
+## UI-04 — Job manager: NEXT
 
 - [ ] Define persistent job records and explicit lifecycle states
 - [ ] Execute work outside the Qt event loop

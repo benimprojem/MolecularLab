@@ -23,3 +23,11 @@ preparation adapters, install ASE as an optional UI extra:
 
 The preview never launches QE or GPAW. It does not verify pseudopotential
 contents, PAW setup availability, convergence or scientific suitability.
+
+## Basic preflight
+
+The **Run Basic Preflight** button checks local prerequisites only. It does not
+create the calculation directory or launch a solver. QE preflight checks
+required executable names and referenced pseudopotential file presence; GPAW
+package presence is checked, but PAW setup data are not. Neither preview nor
+preflight certifies convergence or scientific suitability.
