@@ -1506,6 +1506,28 @@ def read_wannier_amn(path: str | Path) -> QEWannierProjectionData:
     return parse_wannier_amn(text)
 
 
+def validate_wannier_projection_definitions(
+    projections: Sequence[QEWannierProjection],
+    projection_data: QEWannierProjectionData,
+) -> None:
+    """Check that explicit .nnkp projection definitions match .amn num_wann."""
+    if isinstance(projections, (str, bytes)) or not projections:
+        raise QEWannierParseError("explicit projections cannot be empty")
+    if any(not isinstance(item, QEWannierProjection) for item in projections):
+        raise QEWannierParseError(
+            "projections must contain QEWannierProjection records"
+        )
+    if not isinstance(projection_data, QEWannierProjectionData):
+        raise QEWannierParseError(
+            "projection_data must be QEWannierProjectionData"
+        )
+    if len(projections) != projection_data.number_of_wannier_functions:
+        raise QEWannierParseError(
+            f".nnkp/.amn projection-count mismatch: .nnkp defines {len(projections)}, "
+            f".amn contains {projection_data.number_of_wannier_functions}"
+        )
+
+
 def validate_wannier_dataset_compatibility(
     eigenvalues: QEBandEigenvalueData,
     overlaps: QEBlochOverlapData,
