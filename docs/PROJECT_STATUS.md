@@ -773,3 +773,7 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
 
 - Added `write_wannier_nnkp()` to write the validated payload to disk
   as UTF-8 and return the destination path.
+
+- The complete renderer now independently rebuilds the six-link graph from
+  the parsed XML coordinates and rejects a graph whose indices/order do not
+  correspond exactly to that saved QE sequence.
