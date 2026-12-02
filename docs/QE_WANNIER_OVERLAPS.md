@@ -312,3 +312,16 @@ invent an axis-aligned route for a diagonal segment. Supply the actual sampled
 mesh points, including intermediate steps, and their signed directions.
 Tests cover ordered extraction, reciprocal-boundary G preservation, ambiguous
 two-point axes, sparse/diagonal rejection, and invalid direction hints.
+## Selecting path overlap matrices from MMN
+
+`extract_path_overlap_blocks(overlap_data, path_neighbor_links)` selects the
+complex MMN blocks corresponding to the directed path edges and returns them
+in path order. Matching uses all three identifiers: source index, target
+index, and reciprocal G shift. Matching only source/target indices would be
+incorrect on a two-point periodic axis, where + and - directions can share
+the same pair but represent different reciprocal images.
+
+The selector rejects missing edges and out-of-range indices. It does not
+reorder bands or calculate a band assignment; it only returns the exact
+complex matrices already parsed from MMN. Synthetic tests cover both
+directions on a two-point axis and missing-edge rejection.
