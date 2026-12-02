@@ -836,8 +836,8 @@ above; do not rewrite completed history merely to make the board look current.
 | WOV-06 | Select path overlap blocks from MMN | DONE | Matching uses source index, target index **and** reciprocal G shift; synthetic tests pass |
 | WOV-07 | Render and write complete scalar-spin `.nnkp` | DONE | All required blocks rendered; explicit projections required; saved-order graph validation and file-writing tests pass |
 | WOV-08 | Assign isolated bands on one overlap edge | DONE | Pure-Python Hungarian assignment maximizes global squared-overlap score; greedy counterexample and complex 3-band tests pass |
-| WOV-09 | Compose edge assignments along a sampled k-path | ACTIVE | `QEBandPathTracking` and `track_bands_along_path()` implemented; multi-edge composition, subset tracking and invalid-path tests added; CI pending |
-| WOV-10 | Handle near-degenerate bands as subspaces | NEXT | Energy-tolerance grouping plus subspace singular-value/principal-overlap analysis; never fabricate unique identities inside unresolved degenerate groups |
+| WOV-09 | Compose edge assignments along a sampled k-path | DONE | `QEBandPathTracking` and `track_bands_along_path()`; multi-edge composition, subset tracking and invalid-path tests; CI run 46797860283 passed (375/1 with RDKit; 370/6 without) |
+| WOV-10 | Handle near-degenerate bands as subspaces | ACTIVE | Next implementation: define energy-grouping input/contract and singular-value subspace comparison without assigning arbitrary identities inside unresolved degenerate groups |
 | WOV-11 | Add end-to-end synthetic path-tracking tests | NEXT | Multi-edge permutations, crossings, degeneracy cases, reciprocal-boundary links and malformed/disconnected paths covered |
 | WOV-12 | Verify QE/Wannier90 interface compatibility | BLOCKED | Requires an actual installed QE/Wannier90 toolchain and a matching full regular-mesh NSCF save; validate generated `.nnkp`, `.mmn`, band count and ordering |
 | WOV-13 | Real scientific/reference validation | BLOCKED | Requires an actual small reference-crystal calculation, captured versions/inputs/pseudopotential provenance and convergence checks |
@@ -863,13 +863,13 @@ above; do not rewrite completed history merely to make the board look current.
 ### Session hand-off snapshot
 
 - **Last completed item:** WOV-08 — single-edge maximum-overlap assignment.
-- **Current active item:** WOV-09 — compose assignments along an ordered path.
+- **Last completed item:** WOV-09 — compose assignments along an ordered path.
+- **Current active item:** WOV-10 — degeneracy-aware subspace tracking.
 - **Implementation commits:** `8bc999f2fc7874db1d106a0c82662d14cc1ca5d5`
   (path tracking API), `f2b31e1bde379a6a3367975f3df6f74a6b4cf62c`
   (public exports), `7a3c38d6c66943b16d7182aca029e5a054edfab5` (tests).
-- **Next concrete action:** verify CI for run
-  [46797860283](https://github.com/benimprojem/MolecularLab/actions/runs/46797860283),
-  fix any failures, then mark WOV-09 complete only after both test jobs pass.
+- **Next concrete action:** inspect available QE eigenvalue data contracts, then
+  define energy-tolerance grouping and subspace-overlap analysis for WOV-10.
 - **Last recorded CI for active code:** run
   [46794598725](https://github.com/benimprojem/MolecularLab/actions/runs/46794598725)
   — RDKit enabled: 371 passed, 1 skipped; without RDKit: 366 passed, 6 skipped.
@@ -894,5 +894,13 @@ source-to-target permutations in path order, supports an optional unique
 subset of initial bands, and rejects disconnected edges, inconsistent matrix
 dimensions, invalid band selections and empty paths. Tests cover a three-edge
 permutation composition, subset tracking, disconnected paths, dimension
-mismatch and invalid selections. CI run 46797860283 is pending; WOV-09 remains
-ACTIVE until both RDKit-enabled and no-RDKit jobs pass.
+mismatch and invalid selections. CI passed on run [46797860283](https://github.com/benimprojem/MolecularLab/actions/runs/46797860283):
+**375 passed, 1 skipped** with RDKit and **370 passed, 6 skipped** without
+RDKit. WOV-09 is complete.
+
+
+**WOV-09 CI closure (2026-12-02):** Both GitHub Actions test jobs passed on
+commit `7a3c38d6c66943b16d7182aca029e5a054edfab5`. RDKit-enabled suite:
+375 passed, 1 skipped. Without RDKit: 370 passed, 6 skipped. Run:
+https://github.com/benimprojem/MolecularLab/actions/runs/46797860283.
+WOV-09 is closed; WOV-10 is now active.
