@@ -149,3 +149,29 @@ The smoke run uses 44/176 Ry and a 4x4x4 mesh. These settings are not
 converged production settings. Perform separate wavefunction-cutoff,
 charge-density-cutoff and k-point convergence series before interpreting
 small energy differences or presenting results as scientifically converged.
+
+
+## 9. Completed cutoff and k-point convergence series (2026-12-02)
+
+The dedicated workflow
+`.github/workflows/real-convergence.yml` completed a real QE 7.6 PBE
+silicon SCF series using the same pinned Si USPP and fixed 5.431 Å primitive
+cell.
+
+- Actions run: https://github.com/benimprojem/MolecularLab/actions/runs/46957544675
+- QE artifact: https://github.com/benimprojem/MolecularLab/actions/runs/46957544675/artifacts/15645349027
+- Machine-readable report: `calculations/silicon-convergence/qe/convergence_manifest.json`
+
+At 8x8x8, the 44/176, 50/200 and 60/240 Ry cutoff series changed by 0.283
+and 0.158 meV/atom between adjacent settings. At 60/240 Ry, the 8, 10, 12
+and 16 k-point meshes changed by 1.582, 0.290 and 0.072 meV/atom.
+
+The 8x8x8 mesh is therefore too coarse for the selected 1 meV/atom target.
+The 10->12 and 12->16 refinements are both below that threshold; 12x12x12
+and 16x16x16 are mutually stable to this tolerance for this fixed-cell test.
+The tested cutoff steps are also below 1 meV/atom.
+
+This is a fixed-lattice energy-convergence check, not a lattice relaxation or
+a universal recommendation. The 5.431 Å cell remains an input assumption;
+other pseudopotentials, materials, structures and target properties require
+their own convergence studies.
