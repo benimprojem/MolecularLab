@@ -75,10 +75,10 @@ def test_worker_persists_full_result_and_marks_success(tmp_path):
 
 def test_worker_rejects_unsupported_task_and_marks_failure(tmp_path):
     store, job = fixture(tmp_path)
-    unsupported = replace(job, task="bands", settings_snapshot={}, status=JobStatus.CREATED)
+    unsupported = replace(job, task="bands", backend="gpaw", settings_snapshot={}, status=JobStatus.CREATED)
     other = JobStore(tmp_path / "other")
     other.create(unsupported)
     other.transition("job", JobStatus.QUEUED)
-    with pytest.raises(ValueError, match="SCF, RELAX and VC_RELAX"):
+    with pytest.raises(ValueError, match="only by Quantum ESPRESSO"):
         execute_persisted_job("job", tmp_path / "other", other)
     assert other.get("job").status is JobStatus.FAILED
