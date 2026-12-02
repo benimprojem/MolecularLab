@@ -978,3 +978,51 @@ def test_qe_wannier_public_api_exports_projection_and_graph_validator():
 
     assert QEWannierProjection((0.0, 0.0, 0.0), 0, 1, 1).radial_index == 1
     assert callable(validate_mmn_neighbor_graph)
+
+
+def test_wannier_eig_parser_preserves_band_and_kpoint_indices_in_eV():
+    from molecular_lab.calculations.qe_wannier import parse_wannier_eig
+
+    data = parse_wannier_eig(
+        "2 2 1.25D+00\\n"
+        "1 1 -6.5\\n"
+        "2 1 2.5\\n"
+        "1 2 -5.5\\n"
+    )
+    assert data.number_of_bands == 2
+    assert data.number_of_kpoints == 2
+    assert data.energies_by_kpoint_ev == ((-6.5, 2.5), (1.25, -5.5))
+    assert data.path_energies((1, 0, 1)) == (
+        (1.25, -5.5), (-6.5, 2.5), (1.25, -5.5),
+    )
+
+
+def test_wannier_eig_parser_rejects_duplicate_missing_and_invalid_records():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierParseError, parse_wannier_eig,
+    )
+
+    with pytest.raises(QEWannierParseError, match="duplicates"):
+        parse_wannier_eig("1 1 0.0\\n1 1 1.0\\n")
+    with pytest.raises(QEWannierParseError, match="incomplete"):
+        parse_wannier_eig("1 1 0.0\\n2 2 1.0\\n")
+    with pytest.raises(QEWannierParseError, match="positive"):
+        parse_wannier_eig("0 1 0.0\\n")
+    with pytest.raises(QEWannierParseError, match="finite"):
+        parse_wannier_eig("1 1 NaN\\n")
+    with pytest.raises(QEWannierParseError, match="three"):
+        parse_wannier_eig("1 1 0.0 extra\\n")
+    with pytest.raises(QEWannierParseError, match="no eigenvalue"):
+        parse_wannier_eig("  \\n")
+
+
+def test_wannier_eig_path_selection_rejects_empty_and_out_of_range_indices():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierParseError, parse_wannier_eig,
+    )
+
+    data = parse_wannier_eig("1 1 0.0\\n")
+    with pytest.raises(QEWannierParseError, match="cannot be empty"):
+        data.path_energies(())
+    with pytest.raises(QEWannierParseError, match="out-of-range"):
+        data.path_energies((1,))
