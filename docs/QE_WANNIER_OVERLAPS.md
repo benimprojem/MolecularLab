@@ -474,3 +474,24 @@ calculation if their dimensions happen to match.
 4. runs the existing degeneracy-aware subspace analysis.
 
 This removes the need for callers to manually coordinate MMN block order and EIG energy-row order. It still cannot prove that same-sized files came from the same QE save or that the external QE/Wannier90 interface produced them; WOV-12/WOV-13 remain required for that.
+
+
+## Wannier90 projection matrix (.amn) input
+
+The official `.amn` format starts with a comment line and a dimensions line
+containing `num_bands num_kpts num_wann`. Each subsequent record contains
+five fields: one-based band index, one-based Wannier projection index,
+one-based k-point ordinal, and the real and imaginary parts of
+(A_{mn}(k)). <Cite refs={["turn924854search1","turn924854search3"]}/>
+
+The parser exposes:
+
+- `parse_wannier_amn(text)` and `read_wannier_amn(path)`;
+- immutable `QEWannierProjectionData`;
+- `projections_by_kpoint[k][band][wannier]` as a complex tensor using
+  zero-based Python indices.
+
+Records may arrive in any order; the parser reconstructs the full rectangular
+tensor and rejects duplicate, missing, out-of-range, malformed or non-finite
+records. This is a format-level parser validated with synthetic fixtures,
+not a claim that a real QE `pw2wannier90.x` run has been completed.
