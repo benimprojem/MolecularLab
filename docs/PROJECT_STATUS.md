@@ -553,3 +553,29 @@ CI follow-up: status update commit 80c08eec4df479f9d9e017054c70267746be003d
 passed (run https://github.com/benimprojem/MolecularLab/actions/runs/46771904860);
 the overlap parser documentation commit 4e810d940546ff3938c61b72959713edd36bc602
 also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/46771862762).
+
+## 23. QE Wannier regular-mesh compatibility preflight (2026-12-02)
+
+- Added and exported map_path_kpoints_to_regular_mesh() and
+  QEWannierMeshError in qe_wannier.py.
+- The helper verifies that supplied fractional k-points form a complete
+  Cartesian product, treats reciprocal-lattice translations as equivalent,
+  and maps requested band-path points to unique zero-based indices in the
+  original saved-mesh order.
+- It rejects incomplete grids, duplicate points modulo reciprocal vectors,
+  path points missing from the mesh, malformed coordinates and invalid
+  tolerances.
+- Added five synthetic tests for a complete 2x2x1 mesh, reciprocal-boundary
+  equivalence, incomplete grids, off-grid path points, duplicate points and
+  tolerance validation.
+- This is only a compatibility preflight. It does not create the NSCF mesh,
+  parse QE's saved k-point order, generate .nnkp, or execute pw2wannier90.x.
+- Code/test/export commits:
+  f425fd6f05b415b5aae29a5915e8da45ddaa5329,
+  fcaca79a2d9117d381a40f0649c1739d12282ccd,
+  ce53eb974b30ae8e4b7085baf6dc4a716c6e2fd.
+- CI is pending for these commits.
+- Next: obtain the exact saved k-point list/order from a QE NSCF calculation,
+  then build and validate an explicit fixed-neighbor-count graph that can
+  include all path transitions without violating the current QE regular-mesh
+  requirement.
