@@ -967,7 +967,7 @@ def test_nnkp_mesh_graph_round_trips_against_synthetic_mmn_blocks():
             f"{link.reciprocal_shift[0]} {link.reciprocal_shift[1]} {link.reciprocal_shift[2]}"
         )
         records.append("1.0 0.0")
-    mmn = parse_wannier_mmn("\\n".join(records) + "\\n")
+    mmn = parse_wannier_mmn("\n".join(records) + "\n")
     validate_mmn_neighbor_graph(mmn, links)
 
 
