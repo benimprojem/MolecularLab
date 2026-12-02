@@ -1118,3 +1118,15 @@ CI passed on run
 [46806598215](https://github.com/benimprojem/MolecularLab/actions/runs/46806598215):
 **404 passed, 1 skipped** with RDKit and **399 passed, 6 skipped** without.
 WOV-21 is closed; WOV-22 is next.
+
+
+**WOV-22 implementation (2026-12-02):** Added and exported
+`validate_wannier_kpoint_order(saved_kpoints, wannier_kpoints, tolerance=1e-8)`.
+The validator compares the Wannier input list against the ordered QE XML
+`crystal_kpoints` sequence at each exact ordinal. It checks point count,
+finite fractional coordinates and tolerance; reciprocal-lattice-equivalent
+coordinates are accepted. A missing/extra point or order/coordinate mismatch
+raises a position-specific error and does not automatically reorder data.
+Synthetic tests cover exact match, periodic equivalence, reordered points,
+count mismatch, tolerance pass/fail and invalid input. CI pending; WOV-22
+remains ACTIVE until the workflow passes.
