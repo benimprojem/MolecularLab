@@ -1149,3 +1149,12 @@ coordinates. The parsed coordinates can be passed directly to
 `validate_wannier_kpoint_order(saved_xml, parsed_win_kpoints)`.
 Synthetic parser and file-reader tests are added. CI pending; WOV-23 remains
 ACTIVE until both test jobs pass.
+
+
+**WOV-23 completion (2026-12-02):** The explicit Wannier90 `.win`
+k-point parser and file reader are complete and exported. CI passed on run
+[46817201152](https://github.com/benimprojem/MolecularLab/actions/runs/46817201152):
+**414 passed, 1 skipped** with RDKit and **409 passed, 6 skipped** without.
+WOV-23 is closed; WOV-24 will add a direct parsed-`.win` to QE-XML
+validation entry point, using the WOV-22 validator rather than duplicating
+its coordinate/order logic.
