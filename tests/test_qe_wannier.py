@@ -1065,3 +1065,33 @@ def test_wannier_eig_parser_and_reader_are_public_calculation_exports(tmp_path):
     path.write_text(source, encoding="utf-8")
     assert isinstance(parse_wannier_eig(source), QEBandEigenvalueData)
     assert read_wannier_eig(path).energies_by_kpoint_ev == ((-0.25,),)
+
+
+def test_validate_wannier_dataset_compatibility_accepts_matching_eig_and_mmn():
+    from molecular_lab.calculations.qe_wannier import (
+        parse_wannier_eig, parse_wannier_mmn,
+        validate_wannier_dataset_compatibility,
+    )
+
+    eig = parse_wannier_eig("""1 1 -1.0
+2 1 1.0
+1 2 -0.5
+2 2 0.5
+""")
+    mmn = parse_wannier_mmn(mmn_text())
+    validate_wannier_dataset_compatibility(eig, mmn)
+
+
+def test_validate_wannier_dataset_compatibility_rejects_band_and_kpoint_mismatch():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierParseError, parse_wannier_eig, parse_wannier_mmn,
+        validate_wannier_dataset_compatibility,
+    )
+
+    mmn = parse_wannier_mmn(mmn_text())
+    wrong_bands = parse_wannier_eig("1 1 0.0\n1 2 0.1")
+    wrong_kpoints = parse_wannier_eig("1 1 0.0\n2 1 0.1\n")
+    with pytest.raises(QEWannierParseError, match="band-count mismatch"):
+        validate_wannier_dataset_compatibility(wrong_bands, mmn)
+    with pytest.raises(QEWannierParseError, match="k-point-count mismatch"):
+        validate_wannier_dataset_compatibility(wrong_kpoints, mmn)
