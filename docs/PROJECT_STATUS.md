@@ -655,4 +655,4 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   7f914f3d8f3b7e2824efb62e903cbfacde45ede7,
   5987d133fe8f3c9a8c072de7df9f7c0900238711,
   324bcbc11d82ad1721e7645b869aec906cccc048.
-- CI pending.
+- CI passed on final test commit 814708531a63dffdc01c4bc49791796fd2b5104c:\n  - RDKit enabled: **345 passed, 1 skipped**.\n  - Without RDKit: **340 passed, 6 skipped**.\n  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46783683234.
