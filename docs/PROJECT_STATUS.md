@@ -516,3 +516,40 @@ stdout values or silently compare incompatible coordinate representations.
   [Wannier90 .mmn format and QE interface](https://wannier90.readthedocs.io/en/latest/user_guide/wannier90/postproc/),
   [QE pw2wannier90 source](https://github.com/QEF/q-e/blob/develop/PP/src/pw2wannier90.f90),
   [QE interface example README](https://github.com/QEF/q-e/blob/develop/PP/examples/WAN90_example/README).
+
+### QE path / regular-mesh compatibility finding (2026-12-02)
+
+A source-level check changes the earlier assumption that a normal QE
+K_POINTS crystal_b path can be passed directly to pw2wannier90.x:
+
+- Current QE PP/src/pw2wannier90.f90 calls find_mp_grid() unconditionally
+  in the standalone setup path. That routine infers three mesh dimensions
+  from the unique fractional coordinates and checks that their product equals
+  the total number of saved k-points.
+- A general high-symmetry line path is not a regular three-dimensional
+  Monkhorst-Pack mesh, so this check can fail before the requested path
+  neighbor graph is useful. A custom Wannier90 nnkpts block does not bypass
+  this QE-side mesh inference.
+- Wannier90 itself does support explicit nnkpts links for non-regular
+  k-point lists during postproc_setup; this is a Wannier90 capability, not
+  proof that the current QE interface accepts an arbitrary BANDS path.
+- Therefore the proposed direct two/three-point .nnkp path prototype is
+  paused. Do not implement or advertise it as a working standard-QE route.
+
+Revised next step: evaluate a regular NSCF mesh that contains the requested
+BandPath samples exactly (or within an explicit tolerance), then construct
+neighbor links on that regular mesh and extract the path-relevant overlap
+blocks. If the required mesh is impractically large or the path is
+incommensurate, keep direct path tracking as unsupported unless a
+version-specific QE patch or another wavefunction-overlap backend is validated.
+
+Source checked: current QE PP/src/pw2wannier90.f90, especially the
+unconditional CALL find_mp_grid() and the product check in find_mp_grid.
+Wannier90 explicit-neighbor documentation:
+https://wannier90.readthedocs.io/en/stable/user_guide/wannier90/parameters/
+(nnkpts is allowed with postproc_setup=.true. and non-regular k-points).
+
+CI follow-up: status update commit 80c08eec4df479f9d9e017054c70267746be003d
+passed (run https://github.com/benimprojem/MolecularLab/actions/runs/46771904860);
+the overlap parser documentation commit 4e810d940546ff3938c61b72959713edd36bc602
+also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/46771862762).
