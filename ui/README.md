@@ -62,3 +62,14 @@ provenance side by side, and reports an energy range only when the recorded
 backend, task, input structure, exchange-correlation, cutoff, k-mesh and energy
 unit match. It never treats cross-backend absolute energies as directly
 comparable.
+
+
+## Material discovery (UI-06A)
+
+The Material Discovery dock imports a versioned local candidate catalog,
+filters by formula and required elements, applies optional numeric property
+ranges with exact units, and displays source/method/evidence details.
+The project catalog is stored at `.molecular-lab/materials.json`. No external
+database is queried and missing properties are never inferred. See
+[Material Catalog Format](../docs/MATERIAL_CATALOG_FORMAT.md) for the schema
+and evidence categories.
