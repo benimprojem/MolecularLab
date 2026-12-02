@@ -354,3 +354,51 @@ def test_qe_schema_parser_rejects_missing_kpoint_record():
     )
     with pytest.raises(QEXMLParseError, match="contains 1 ks_energies"):
         parse_qe_data_file_schema(xml)
+
+
+def test_qe_xml_saved_order_maps_path_points_and_builds_neighbor_graph():
+    from molecular_lab.calculations.qe_wannier import (
+        build_regular_mesh_neighbor_links,
+        map_qe_saved_kpoints_to_regular_mesh,
+        parse_qe_data_file_schema,
+    )
+
+    xml = """<espresso><output>
+      <atomic_structure alat="4.0"><cell>
+        <a1>4.0 0.0 0.0</a1><a2>0.0 6.0 0.0</a2><a3>0.0 0.0 8.0</a3>
+      </cell></atomic_structure>
+      <band_structure><nks>4</nks>
+        <ks_energies><k_point>0.5 0.3333333333333333 0.0</k_point></ks_energies>
+        <ks_energies><k_point>0.0 0.0 0.0</k_point></ks_energies>
+        <ks_energies><k_point>0.5 0.0 0.0</k_point></ks_energies>
+        <ks_energies><k_point>0.0 0.3333333333333333 0.0</k_point></ks_energies>
+      </band_structure>
+    </output></espresso>"""
+    saved = parse_qe_data_file_schema(xml)
+    path = ((0.0, 0.0, 0.0), (0.5, 0.0, 0.0), (0.5, 0.5, 0.0))
+
+    # XML order is intentionally non-lexicographic and must remain authoritative.
+    assert saved.crystal_kpoints == pytest.approx((
+        (0.5, 0.5, 0.0), (0.0, 0.0, 0.0),
+        (0.5, 0.0, 0.0), (0.0, 0.5, 0.0),
+    ))
+    assert map_qe_saved_kpoints_to_regular_mesh(saved, path) == (1, 2, 0)
+
+    links = build_regular_mesh_neighbor_links(saved.crystal_kpoints)
+    assert len(links) == 6 * saved.number_of_kpoints
+    assert {link.source_kpoint_index for link in links} == {0, 1, 2, 3}
+    # The link indices still address the original XML sequence, not sorted points.
+    x_positive_from_xml_second = next(
+        link for link in links
+        if link.source_kpoint_index == 1 and link.direction == (1, 0, 0)
+    )
+    assert x_positive_from_xml_second.neighbor_kpoint_index == 2
+
+
+def test_qe_xml_path_mapping_rejects_non_saved_data_input():
+    from molecular_lab.calculations.qe_wannier import map_qe_saved_kpoints_to_regular_mesh
+
+    with pytest.raises(TypeError, match="QESavedKPointData"):
+        map_qe_saved_kpoints_to_regular_mesh(
+            ((0.0, 0.0, 0.0),), ((0.0, 0.0, 0.0),)
+        )
