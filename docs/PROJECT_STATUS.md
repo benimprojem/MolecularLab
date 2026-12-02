@@ -674,3 +674,26 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   - Dependency guide: b743de0ab7210e6bd52724643d5b582066df333e.
 - CI was triggered for both documentation commits; see their workflow runs
   before treating the documentation-only checks as complete.
+
+
+## 28. QE saved k-point XML extraction foundation (2026-12-02)
+
+- Added immutable `QESavedKPointData` and `QEXMLParseError`.
+- Added `parse_qe_data_file_schema()` and `read_qe_data_file_schema()`.
+- Extracts the saved QE k-point sequence in original XML order, lattice
+  vectors, `alat), and optional k-point weights.
+- Preserves raw Cartesian (2\pi/alat) coordinates and converts them to
+  fractional crystal reciprocal coordinates using the cell data from the
+  same XML document.
+- Namespace-independent local-tag matching is used. The declared `nks)
+  value must equal the number of `ks_energies) records.
+- Current QE source was checked in `pw_init_qexsd_input.f90`,
+  `qexsd_init.f90`, and `qes_write_module.f90` for lattice units, raw
+  k-point values, and XML serialization. QE documents distinguish
+  `tpiba) from `crystal) input coordinates.
+- Added synthetic tests for namespaced/unqualified XML, ordering, conversion,
+  D exponents, malformed/missing data, count mismatch, and singular cells.
+- No real QE save directory has yet been parsed.
+- Next: validate this parser against a real/current-version QE XML fixture,
+  then use the extracted ordering with the regular-mesh/path compatibility
+  helper and neighbor graph.
