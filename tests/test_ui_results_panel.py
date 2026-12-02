@@ -60,3 +60,38 @@ def test_results_panel_rejects_unknown_summary_format(tmp_path, app):
     panel = ResultsPanel()
     assert not panel.show_job(job)
     assert "Unsupported result-summary format" in panel.heading.text()
+
+
+def test_results_panel_renders_persisted_dos_artifact(tmp_path, app):
+    from molecular_lab.calculations.result_artifacts import write_electronic_structure_artifact
+    from molecular_lab.materials.electronic_structure import (
+        DensityOfStatesChannel, DensityOfStatesData,
+    )
+    summary_path = tmp_path / "execution-summary.json"
+    summary_path.write_text(json.dumps({
+        "format": "molecular-lab-execution-summary/v1",
+        "task": "dos", "backend": "qe", "status": "succeeded",
+        "total_energy": {"value": None, "unit": "eV"},
+        "forces": {"values": [], "unit": "eV/angstrom"},
+        "stress": {"values": None, "unit": "GPa"},
+        "settings_snapshot": {}, "input_structure_file": "input.json",
+        "converged": True,
+    }), encoding="utf-8")
+    artifact = tmp_path / "dos.electronic-structure.json"
+    write_electronic_structure_artifact(
+        artifact,
+        DensityOfStatesData(
+            (-1.0, 0.0, 1.0),
+            (DensityOfStatesChannel("total", (0.1, 0.3, 0.1)),),
+            fermi_level_ev=0.0,
+        ),
+    )
+    job = SimpleNamespace(
+        name="DOS fixture", job_id="j3", task="dos", backend="qe",
+        status=SimpleNamespace(value="succeeded"),
+        output_files=(str(summary_path), str(artifact)), log_file="",
+    )
+    panel = ResultsPanel()
+    assert panel.show_job(job, tmp_path)
+    assert "DOS ·" in panel.plot_status.text()
+    assert panel.tabs.currentIndex() == 1
