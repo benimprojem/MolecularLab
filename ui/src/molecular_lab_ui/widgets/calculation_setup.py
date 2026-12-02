@@ -18,7 +18,7 @@ from molecular_lab.calculations.gpaw import GPAWInputError, prepare_gpaw_input
 from molecular_lab.calculations.dft_settings import (
     BandPath,BandPathPoint,ConvergenceSettings,DOSSettings,DFTCalculationSettings,
     DFTOutput,DFTTask,EnergyCutoff,EnergyUnit,KPointMesh,PseudopotentialReference,
-    SmearingScheme,SmearingSettings,
+    SmearingScheme,KPointScheme,SmearingSettings,
 )
 from molecular_lab.structures.crystal import CrystalStructure
 
@@ -43,6 +43,9 @@ class CalculationSetupPanel(QWidget):
         for unit in EnergyUnit:
             self.cutoff_unit.addItem(unit.value,unit)
         self.kx=QLineEdit("1");self.ky=QLineEdit("1");self.kz=QLineEdit("1")
+        self.kpoint_scheme=QComboBox()
+        self.kpoint_scheme.addItem("Monkhorst-Pack",KPointScheme.MONKHORST_PACK)
+        self.kpoint_scheme.addItem("Gamma-centered",KPointScheme.GAMMA_CENTERED)
         grid=QGridLayout()
         grid.addWidget(QLabel("Mesh x"),0,0);grid.addWidget(self.kx,0,1)
         grid.addWidget(QLabel("y"),0,2);grid.addWidget(self.ky,0,3)
@@ -68,6 +71,7 @@ class CalculationSetupPanel(QWidget):
         cutoff_row=QGridLayout();cutoff_row.addWidget(self.cutoff,0,0);cutoff_row.addWidget(self.cutoff_unit,0,1)
         form.addRow("Plane-wave cutoff",cutoff_row)
         form.addRow("K-point mesh",grid)
+        form.addRow("K-point scheme",self.kpoint_scheme)
         form.addRow("Spin",self.spin);form.addRow("SOC",self.soc)
         smear_row=QGridLayout();smear_row.addWidget(self.smearing,0,0);smear_row.addWidget(self.smearing_width,0,1)
         form.addRow("Smearing",smear_row)
@@ -191,7 +195,7 @@ class CalculationSetupPanel(QWidget):
         if self._structure is None:raise ValueError("select a structure before configuring a calculation")
         task=DFTTask(self.task.currentData())
         cutoff=EnergyCutoff(self._number(self.cutoff.text(),"Plane-wave cutoff"),self.cutoff_unit.currentData())
-        mesh=KPointMesh((self._number(self.kx.text(),"K-point x",integer=True),self._number(self.ky.text(),"K-point y",integer=True),self._number(self.kz.text(),"K-point z",integer=True)))
+        mesh=KPointMesh((self._number(self.kx.text(),"K-point x",integer=True),self._number(self.ky.text(),"K-point y",integer=True),self._number(self.kz.text(),"K-point z",integer=True)),scheme=self.kpoint_scheme.currentData())
         pseudo={}
         for row in range(self.pseudo_table.rowCount()):
             element=self.pseudo_table.item(row,0).text()
