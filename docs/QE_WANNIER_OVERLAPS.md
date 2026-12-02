@@ -541,3 +541,21 @@ Both CI environments passed on
 https://github.com/benimprojem/MolecularLab/actions/runs/46817022377:
 - RDKit enabled: **408 passed, 1 skipped**.
 - Without RDKit: **403 passed, 6 skipped**.
+
+
+## WOV-23: read k-points directly from Wannier90 .win
+
+`parse_wannier_win_kpoints(text)` extracts the explicit ordered fractional
+coordinate list between `begin kpoints` and `end kpoints`.
+`read_wannier_win_kpoints(path)` reads a UTF-8 `.win` file and returns the
+same tuple of coordinates.
+
+The parser keeps the original record order, accepts blank lines, `#`
+comments and Fortran D-exponent numbers, and requires exactly three finite
+coordinates per record. It rejects absent or repeated blocks, reversed
+markers, empty lists and malformed rows.
+
+To check the parsed list against QE XML, pass the result to
+`validate_wannier_kpoint_order(saved_xml, read_wannier_win_kpoints(win_path))`.
+The parser itself does not claim that the input came from a completed
+Wannier90 run.
