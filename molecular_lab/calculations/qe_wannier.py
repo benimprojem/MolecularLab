@@ -1401,6 +1401,31 @@ def validate_wannier_dataset_compatibility(
         )
 
 
+def analyze_degenerate_band_path_from_data(
+    eigenvalues: QEBandEigenvalueData,
+    overlaps: QEBlochOverlapData,
+    path_neighbor_links: Sequence[QEKPointNeighbor],
+    *,
+    tolerance_ev: float,
+) -> QEDegenerateBandPathAnalysis:
+    """Run degeneracy-aware path analysis directly from parsed .eig/.mmn data.
+
+    The helper validates dataset dimensions, selects exact MMN edge blocks by
+    (source, target, reciprocal G), derives the matching EIG rows from those
+    ordered path indices, and delegates to analyze_degenerate_band_path().
+    """
+    validate_wannier_dataset_compatibility(eigenvalues, overlaps)
+    selected_blocks = extract_path_overlap_blocks(overlaps, path_neighbor_links)
+    first = path_neighbor_links[0]
+    path_indices = (first.source_kpoint_index,) + tuple(
+        link.neighbor_kpoint_index for link in path_neighbor_links
+    )
+    path_energies = eigenvalues.path_energies(path_indices)
+    return analyze_degenerate_band_path(
+        selected_blocks, path_energies, tolerance_ev=tolerance_ev,
+    )
+
+
 def parse_wannier_mmn(text: str) -> QEBlochOverlapData:
     """Parse a Wannier90 .mmn file produced by QE pw2wannier90.x.
 
