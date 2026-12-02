@@ -55,7 +55,7 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget():
     assert settings.energy_cutoff.value_ev == 400.0
 
     setup.backend.setCurrentIndex(setup.backend.findData("qe"))
-    setup.task.setCurrentIndex(setup.task.findData(DFTTask.BANDS))
+    setup.task.setCurrentIndex(setup.task.findData(DFTTask.BANDS.value))
     setup.pseudo_table.item(0,1).setText("C.upf")
     setup.pseudo_table.item(0,2).setText("PBE")
     setup.pseudo_table.item(0,3).setText("local test file")
@@ -64,7 +64,7 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget():
     assert bands.band_path.sample_count == 21
     assert bands.requested_outputs == (DFTOutput.BAND_STRUCTURE,)
 
-    setup.task.setCurrentIndex(setup.task.findData(DFTTask.DOS))
+    setup.task.setCurrentIndex(setup.task.findData(DFTTask.DOS.value))
     setup.dos_min.setText("-10")
     setup.dos_max.setText("10")
     setup.projected_dos.setChecked(True)

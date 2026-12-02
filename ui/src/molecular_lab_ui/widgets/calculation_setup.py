@@ -130,7 +130,7 @@ class CalculationSetupPanel(QWidget):
             tasks.extend((DFTTask.BANDS,DFTTask.DOS))
         previous=self.task.currentData()
         self.task.blockSignals(True);self.task.clear()
-        for task in tasks:self.task.addItem(task.value.upper(),task)
+        for task in tasks:self.task.addItem(task.value.upper(),task.value)
         idx=self.task.findData(previous)
         self.task.setCurrentIndex(idx if idx>=0 else 0)
         self.task.blockSignals(False)
@@ -139,7 +139,8 @@ class CalculationSetupPanel(QWidget):
         self._refresh_backend_status()
 
     def _update_task_sections(self,*_):
-        task=self.task.currentData()
+        raw_task=self.task.currentData()
+        task=DFTTask(raw_task) if raw_task is not None else None
         self.band_group.setVisible(task is DFTTask.BANDS)
         self.dos_group.setVisible(task is DFTTask.DOS)
 
@@ -178,7 +179,7 @@ class CalculationSetupPanel(QWidget):
 
     def build_settings(self):
         if self._structure is None:raise ValueError("select a structure before configuring a calculation")
-        task=self.task.currentData()
+        task=DFTTask(self.task.currentData())
         cutoff=EnergyCutoff(self._number(self.cutoff.text(),"Plane-wave cutoff"),self.cutoff_unit.currentData())
         mesh=KPointMesh((self._number(self.kx.text(),"K-point x",integer=True),self._number(self.ky.text(),"K-point y",integer=True),self._number(self.kz.text(),"K-point z",integer=True)))
         pseudo={}
