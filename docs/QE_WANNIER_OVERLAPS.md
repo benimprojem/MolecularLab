@@ -430,3 +430,25 @@ do not match the MMN dimensions.
 This closes an important synthetic interface check between the graph used to
 render `.nnkp` and the graph read back from `.mmn`. It does not replace
 execution through the installed `pw2wannier90.x`; that remains WOV-12.
+
+
+## Wannier90 eigenvalue (.eig) input
+
+The official `.eig` record format is three columns: one-based band index,
+one-based k-point ordinal in the `.win` k-point list, and the Kohn-Sham
+eigenvalue in eV. The parser is intentionally independent of line ordering:
+it reconstructs a rectangular table indexed as
+`energies_by_kpoint_ev[kpoint][band]`, using zero-based Python indices.
+
+- `parse_wannier_eig(text)` parses text and requires exactly one record for
+  every band/k-point pair.
+- `read_wannier_eig(path)` reads the file as UTF-8 and parses it.
+- `QEBandEigenvalueData.path_energies(kpoint_indices)` selects energy rows
+  for an ordered sequence of zero-based mesh indices. Repeated k-points in
+  a path are retained in the requested order.
+
+Duplicate, missing, non-finite, malformed and non-positive one-based indices
+are rejected. Energies are kept in eV, matching the documented file format.
+This parser enables the existing degeneracy-aware path analysis to consume
+actual `.eig` data once a matching QE/Wannier90 run exists; it does not
+constitute a real-calculation validation.
