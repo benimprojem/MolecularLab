@@ -12,4 +12,4 @@ For the optional Fastmolwidget 3D renderer (Python 3.12+):
 
     python -m pip install -e "./ui[viewer3d]"
 
-The renderer is optional and imported lazily; the site table remains available without it. Use Python 3.12+ for the Fastmolwidget extra. Widgets must call application-layer services; they must not implement scientific algorithms or launch solver processes directly. See [ROADMAP.md](ROADMAP.md) for the approved UI sequence. UI-02 remains active pending a visual Qt/OpenGL smoke test.
+The renderer is optional and imported lazily; the site table remains available without it. Use Python 3.12+ for the Fastmolwidget extra. Widgets must call application-layer services; they must not implement scientific algorithms or launch solver processes directly. See [ROADMAP.md](ROADMAP.md) for the approved UI sequence. A dedicated GitHub Actions job runs the optional Qt/OpenGL widget smoke test on Linux with software rendering.
