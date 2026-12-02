@@ -969,3 +969,12 @@ def test_nnkp_mesh_graph_round_trips_against_synthetic_mmn_blocks():
         records.append("1.0 0.0")
     mmn = parse_wannier_mmn("\\n".join(records) + "\\n")
     validate_mmn_neighbor_graph(mmn, links)
+
+
+def test_qe_wannier_public_api_exports_projection_and_graph_validator():
+    from molecular_lab.calculations import (
+        QEWannierProjection, validate_mmn_neighbor_graph,
+    )
+
+    assert QEWannierProjection((0.0, 0.0, 0.0), 0, 1, 1).radial_index == 1
+    assert callable(validate_mmn_neighbor_graph)
