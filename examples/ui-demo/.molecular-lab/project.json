@@ -1,0 +1,7 @@
+{
+  "format": "molecular-lab-project/v1",
+  "name": "Molecular Lab UI Demo",
+  "structure_files": [
+    "structures/demo-crystal.json"
+  ]
+}

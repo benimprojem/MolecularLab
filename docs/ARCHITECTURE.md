@@ -122,3 +122,15 @@ structure files. Paths are resolved within the project root; traversal and
 missing files are rejected. The Qt viewer currently displays ordered site
 identity and fractional coordinates in a read-only table. This is a data
 inspector, not a 3D renderer or structure editor.
+
+
+## Optional 3D structure renderer
+
+The desktop UI optionally embeds Fastmolwidget 1.5.1 (MIT) for 3D molecule
+and crystal display. It is loaded lazily and receives atom records through a
+UI-only adapter. The adapter converts fractional crystal coordinates to
+Cartesian angstrom coordinates in the original site order and converts row
+lattice vectors to conventional cell lengths and angles. The renderer does
+not own or mutate domain structure records. Python 3.12+ is required by the
+selected Fastmolwidget release; the core and table-only UI remain separately
+usable without this optional dependency.

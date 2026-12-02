@@ -1275,3 +1275,18 @@ https://github.com/dkratzert/Fastmolwidget
 A lazy renderer integration and unit-tested coordinate adapter are now added.
 UI-02 remains ACTIVE until a real Qt/OpenGL visual smoke test is performed;
 the current CI verifies the adapter and core data contracts, not GPU rendering.
+
+
+**UI-02 project ingestion action (2026-12-02):** Added **Project → Add
+Crystal JSON…**. It validates the selected file using the core reader,
+copies external structure files into the project `structures/` directory,
+updates the manifest and selects the new structure. Added tests for
+project-contained copy and manifest registration.
+
+CI passed on run
+[46898324073](https://github.com/benimprojem/MolecularLab/actions/runs/46898324073):
+**432 passed, 1 skipped** with RDKit and **427 passed, 6 skipped** without.
+The latest commit is f2a7e8b9740ceb74fdc27ec0d9bfdd4ea697660e.
+
+The optional Fastmolwidget integration is present, but UI-02 is not yet
+closed: Qt/OpenGL visual smoke testing on a desktop platform remains.

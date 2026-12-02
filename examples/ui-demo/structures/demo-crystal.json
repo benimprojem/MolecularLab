@@ -1,0 +1,18 @@
+{
+  "format": "molecular-lab-crystal/v1",
+  "structure_id": "synthetic-fcc-demo",
+  "lattice_vectors_angstrom": [
+    [4.2, 0.0, 0.0],
+    [0.0, 4.2, 0.0],
+    [0.0, 0.0, 4.2]
+  ],
+  "periodic_boundary_conditions": [true, true, true],
+  "sites": [
+    {"site_id": "X1", "element": "C", "fractional_coordinates": [0.0, 0.0, 0.0], "occupancy": 1.0},
+    {"site_id": "X2", "element": "C", "fractional_coordinates": [0.0, 0.5, 0.5], "occupancy": 1.0},
+    {"site_id": "X3", "element": "C", "fractional_coordinates": [0.5, 0.0, 0.5], "occupancy": 1.0},
+    {"site_id": "X4", "element": "C", "fractional_coordinates": [0.5, 0.5, 0.0], "occupancy": 1.0}
+  ],
+  "source": "Synthetic UI demonstration only; not a calculated or experimentally validated material",
+  "notes": ["Demo coordinates are supplied only to test project loading and visualization."]
+}
