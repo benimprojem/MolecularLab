@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "molecular-lab-core"
+version = "0.1.0"
+description = "Backend-neutral scientific domain and calculation interfaces for Molecular Lab"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["molecular_lab*"]
+exclude = ["tests*"]

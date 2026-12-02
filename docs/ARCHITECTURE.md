@@ -110,3 +110,15 @@ The current parser supports collinear scalar-relativistic s/p/d/f output files. 
 The optional desktop application lives in ui/src/molecular_lab_ui/ and depends on PySide6. It is a presentation package, not a scientific-core dependency. The first shell provides project-folder browsing, a structure-view placeholder and a presentation-only job table.
 
 The UI must not perform chemistry/DFT calculations or launch solver processes from widget code. It should call explicit application-layer services; long-running work must run outside the Qt event loop. A future 3D viewer consumes existing structure records and must preserve atom/site ordering and units. UI-01 does not implement 3D rendering, editing, calculation setup, queue persistence or cancellation.
+
+
+## UI-02 structure-data connection
+
+The crystal domain model now has a standard-library JSON serializer/reader in
+`molecular_lab/structures/io.py`, using the versioned
+`molecular-lab-crystal/v1` format. The optional UI project contract uses
+`.molecular-lab/project.json` (`molecular-lab-project/v1`) to list relative
+structure files. Paths are resolved within the project root; traversal and
+missing files are rejected. The Qt viewer currently displays ordered site
+identity and fractional coordinates in a read-only table. This is a data
+inspector, not a 3D renderer or structure editor.

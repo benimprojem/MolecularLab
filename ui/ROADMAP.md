@@ -17,13 +17,15 @@
 
 The shell is not a production project manager. The viewer does not render structures and the Jobs panel does not submit calculations.
 
-### UI-02 — Structure workspace: NEXT
+### UI-02 — Structure workspace: ACTIVE
 
-- [ ] Define project metadata and project-open contract
-- [ ] Add a structure-selection/list panel
-- [ ] Adapt existing molecule and crystal records without copying or reordering atom/site identity
+- [x] Define versioned project metadata and project-open contract (`.molecular-lab/project.json`)
+- [x] Add a structure-selection/list panel
+- [x] Add a versioned JSON crystal structure serializer/reader in the core, preserving site order and fractional coordinates
+- [x] Connect project structure selection to a read-only site table
+- [ ] Adapt molecular geometry records (no backend-neutral molecular geometry class exists yet)
 - [ ] Integrate a 3D renderer after evaluating compatibility and licensing
-- [ ] Add selection, camera controls and read-only inspection first
+- [ ] Add 3D atom rendering, selection and camera controls after renderer selection
 - [ ] Keep structure editing as a separate, validated operation
 
 ### UI-03 — Calculation setup

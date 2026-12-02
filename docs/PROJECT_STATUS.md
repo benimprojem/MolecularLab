@@ -1242,3 +1242,22 @@ Latest supporting CI: https://github.com/benimprojem/MolecularLab/actions/runs/4
 **Validation:** GitHub Actions run [46845008494](https://github.com/benimprojem/MolecularLab/actions/runs/46845008494) passed: 423 passed, 1 skipped with RDKit; 418 passed, 6 skipped without RDKit. Static UI source compilation is included; Qt itself is not installed by the core CI jobs.
 
 **Next:** UI-02 — define a project metadata/open contract and connect the viewer to existing ordered molecular/crystal structure records. Keep Qt out of the domain/calculation modules. Full sequence: ui/ROADMAP.md.
+
+
+## UI-02 — Project manifest and structure data inspection (2026-12-02)
+
+**Implemented:** Added `molecular_lab/structures/io.py` with the versioned
+`molecular-lab-crystal/v1` JSON reader/writer and public exports. Round-trip
+tests verify that stable site IDs, ordering, fractional coordinates and
+metadata survive serialization.
+
+The optional UI now reads `.molecular-lab/project.json` with format
+`molecular-lab-project/v1`, resolves only project-relative structure paths,
+rejects path traversal, and displays selected crystal-site data in a read-only
+table. Project initialization and structure refresh actions are available.
+
+**Not yet complete:** no 3D renderer, atom selection, camera controls,
+molecular geometry adapter, structure editing or live Qt visual test. UI-02
+remains ACTIVE until the 3D viewing milestone is implemented and validated.
+
+**Validation:** CI run pending for commit 568d7ef280f1448f00cf91e9ad553a0bb2dc14cf.

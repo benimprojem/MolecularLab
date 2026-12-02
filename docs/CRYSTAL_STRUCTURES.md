@@ -37,3 +37,33 @@ The structure may retain a source, space-group label, magnetic-ordering descript
 Implemented: standard-library crystal/site/defect records, lattice-volume validation, fractional-to-Cartesian conversion, fractional-coordinate preservation, periodic-position occupancy validation, occupancy-weighted composition summary, and unit tests.
 
 Not implemented: CIF/POSCAR import/export, symmetry detection, primitive/conventional cell conversion, supercell generation, defect-structure construction, geometry optimization, or DFT execution.
+
+
+## JSON persistence format (v1)
+
+The backend-neutral crystal record can be serialized with
+`molecular_lab.structures.io`. The stable format identifier is
+`molecular-lab-crystal/v1`. It stores the row-vector lattice in angstrom,
+PBC flags, ordered site records (including stable site IDs, element, fractional
+coordinates, occupancy and optional metadata), defect annotations and
+provenance fields. Reading reconstructs the validated `CrystalStructure`
+record; no coordinate wrapping or site sorting occurs.
+
+Example minimal record:
+
+```json
+{
+  "format": "molecular-lab-crystal/v1",
+  "structure_id": "Si-cell",
+  "lattice_vectors_angstrom": [[5.43, 0, 0], [0, 5.43, 0], [0, 0, 5.43]],
+  "periodic_boundary_conditions": [true, true, true],
+  "sites": [
+    {"site_id": "Si-0", "element": "Si", "fractional_coordinates": [0, 0, 0], "occupancy": 1.0}
+  ]
+}
+```
+
+Optional fields omitted from a record use the domain model's documented
+defaults. The reader validates the reconstructed record through
+`CrystalSite`, `CrystalDefect`, and `CrystalStructure`; unknown format
+versions are rejected. This JSON format is not a CIF/POSCAR importer.
