@@ -1313,6 +1313,63 @@ class QEBandEigenvalueData:
         return tuple(self.energies_by_kpoint_ev[index] for index in indices)
 
 
+
+def parse_wannier_win_kpoints(text: str) -> tuple[tuple[float, float, float], ...]:
+    """Parse the explicit fractional k-point list from a Wannier90 .win block."""
+    if not isinstance(text, str):
+        raise TypeError("Wannier .win input must be text")
+    lines = text.splitlines()
+    begin_indices = [
+        index for index, line in enumerate(lines)
+        if line.strip().lower() == "begin kpoints"
+    ]
+    end_indices = [
+        index for index, line in enumerate(lines)
+        if line.strip().lower() == "end kpoints"
+    ]
+    if len(begin_indices) != 1 or len(end_indices) != 1:
+        raise QEWannierParseError(
+            "Wannier .win must contain exactly one begin kpoints/end kpoints block"
+        )
+    begin, end = begin_indices[0], end_indices[0]
+    if end <= begin:
+        raise QEWannierParseError("Wannier .win kpoints block has invalid begin/end order")
+
+    points = []
+    for line_number, line in enumerate(lines[begin + 1:end], start=begin + 2):
+        record = line.split("#", 1)[0].strip()
+        if not record:
+            continue
+        tokens = record.split()
+        if len(tokens) != 3:
+            raise QEWannierParseError(
+                f"Wannier .win kpoints line {line_number} must contain exactly three coordinates"
+            )
+        try:
+            point = tuple(_float_token(token) for token in tokens)
+        except ValueError as exc:
+            raise QEWannierParseError(
+                f"Wannier .win kpoints line {line_number} contains a non-numeric coordinate"
+            ) from exc
+        if any(not isfinite(value) for value in point):
+            raise QEWannierParseError(
+                f"Wannier .win kpoints line {line_number} coordinates must be finite"
+            )
+        points.append(point)
+    if not points:
+        raise QEWannierParseError("Wannier .win kpoints block cannot be empty")
+    return tuple(points)
+
+
+def read_wannier_win_kpoints(path: str | Path) -> tuple[tuple[float, float, float], ...]:
+    """Read an explicit kpoints block from a Wannier90 .win file."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise QEWannierParseError(f"Could not read Wannier .win file {path}: {exc}") from exc
+    return parse_wannier_win_kpoints(text)
+
+
 def parse_wannier_eig(text: str) -> QEBandEigenvalueData:
     """Parse .eig records: 1-based band index, 1-based k-point index, energy eV."""
     if not isinstance(text, str):
