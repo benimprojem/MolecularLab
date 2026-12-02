@@ -40,7 +40,7 @@ CI:
 - [x] Reuse structure-aware and backend-specific validation from the domain/input adapters; do not duplicate it in Qt forms
 - [x] Show declared solver capability separately from actual backend/package availability
 - [x] Preview generated backend input decks/parameters through existing adapters
-- [ ] Add working-directory and file-presence preview before submission
+- [x] Add read-only working-directory and required-file presence preview before submission (does not create directories or certify file contents)
 - [x] Keep setup submission as queue-only; launch only through explicit Jobs-panel action
 
 ## UI-04 — Job manager: ACTIVE
@@ -51,7 +51,7 @@ CI:
 - [x] Create a job from a validated settings snapshot and queue it (UI-04B; queue record only)
 - [x] Execute one selected job in a Qt thread-pool worker, outside the event loop
 - [x] Persist execution log and summary; show stage and log path in job record
-- [ ] Add cancellation only when the execution layer supports safe cancellation
+- [x] Add safe cancellation for queued jobs before any solver process starts; running-job cancellation remains disabled until each backend exposes safe process/cooperative cancellation
 - [ ] Add resource scheduling/restart separately; do not simulate unsupported behavior
 
 **UI-04C (2026-12-02):** Added an explicit Run Selected Job action and a Qt thread-pool worker for SCF/RELAX/VC_RELAX. Queueing does not execute; the worker calls the existing `execute_dft_calculation` API. Mocked tests do not invoke QE/GPAW. BANDS/DOS and cancellation remain unsupported. CI passed for commit `af91fc7` (core and desktop smoke).
@@ -68,7 +68,7 @@ CI:
 - [x] Add dependency-free SVG rendering for band structure, total DOS and atom/wavefunction PDOS
 - [x] Connect persisted band/DOS/PDOS artifacts to the Results UI Plot tab
 - [x] Integrate existing fat-band plot-data + SVG renderer using explicitly persisted BandPath + lattice context
-- [ ] Add synchronized selection and material/result comparison
+- [x] Synchronize selected job with the Results panel; add multi-job persisted-result comparison with energy deltas only when recorded backend/task/structure/method/settings match
 
 ## UI-06 — Material discovery
 
@@ -91,3 +91,6 @@ CI:
 
 
 **UI-05D (2026-12-02):** The persisted-job worker now accepts QE BANDS and DOS tasks (GPAW BANDS/DOS remain explicitly unsupported), writes returned band/DOS/PDOS/fat-band domain records as versioned electronic-structure artifacts, and records artifact references in the execution summary. Fat-band artifacts carry the exact BandPath and input lattice provenance; the Results Plot tab uses that context to render fat bands and refuses to infer missing context. Worker capability regression coverage was updated. Real solver smoke validation subsequently passed for QE 7.6 (SCF → BANDS → bands.x → projwfc.x → fat-band SVG) and GPAW 26.11 (PBE silicon SCF). These validate execution and artifact production only; production cutoff/k-point convergence and scientific cross-checks remain open. See `docs/PROJECT_STATUS.md` section 14 and `docs/QE_REFERENCE_VALIDATION.md`.
+
+
+**UI-03/04/05 completion update (2026-12-03):** Completed the remaining user-facing checklist items: UI-03 now previews the working directory and required QE pseudopotential file presence without creating anything; UI-04 supports cancelling a queued job before execution (running QE/GPAW cancellation is intentionally not exposed until safe interruption is implemented); UI-05 follows job selection into Results and compares selected persisted summaries, suppressing energy deltas when recorded computational setups differ. Added regression tests for preview, queued cancellation and compatible result comparison. Resource scheduling/restart remains explicitly deferred rather than simulated.
