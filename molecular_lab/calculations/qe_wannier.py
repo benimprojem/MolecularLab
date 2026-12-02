@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import isfinite
 from pathlib import Path
+import xml.etree.ElementTree as ET
 from typing import Sequence
 
 
@@ -585,3 +586,201 @@ def read_wannier_mmn(path: str | Path) -> QEBlochOverlapData:
     except OSError as exc:
         raise QEWannierParseError(f"Could not read MMN file {path}: {exc}") from exc
     return parse_wannier_mmn(text)
+
+
+class QEXMLParseError(ValueError):
+    """Raised when QE data-file-schema.xml lacks valid lattice/k-point data."""
+
+
+@dataclass(frozen=True, slots=True)
+class QESavedKPointData:
+    """Ordered k-point and cell data extracted from a QE save XML file.
+
+    Raw k-points retain QE's Cartesian 2*pi/alat coordinates. Crystal
+    coordinates are derived using the cell and alat from the same XML file.
+    Direct lattice vectors are Cartesian rows in Bohr.
+    """
+
+    number_of_kpoints: int
+    alat_bohr: float
+    direct_lattice_vectors_bohr: tuple[tuple[float, float, float], ...]
+    raw_kpoints_2pi_over_alat: tuple[tuple[float, float, float], ...]
+    crystal_kpoints: tuple[tuple[float, float, float], ...]
+    kpoint_weights: tuple[float | None, ...]
+
+    def __post_init__(self) -> None:
+        if (
+            isinstance(self.number_of_kpoints, bool)
+            or not isinstance(self.number_of_kpoints, int)
+            or self.number_of_kpoints < 1
+        ):
+            raise ValueError("number_of_kpoints must be a positive integer")
+        if (
+            isinstance(self.alat_bohr, bool)
+            or not isinstance(self.alat_bohr, (int, float))
+            or not isfinite(float(self.alat_bohr))
+            or self.alat_bohr <= 0.0
+        ):
+            raise ValueError("alat_bohr must be a finite positive number")
+        lattice = tuple(tuple(float(v) for v in row) for row in self.direct_lattice_vectors_bohr)
+        raw = tuple(tuple(float(v) for v in point) for point in self.raw_kpoints_2pi_over_alat)
+        crystal = tuple(tuple(float(v) for v in point) for point in self.crystal_kpoints)
+        weights = tuple(self.kpoint_weights)
+        if len(lattice) != 3 or any(len(row) != 3 for row in lattice):
+            raise ValueError("direct lattice must contain three Cartesian 3-vectors")
+        if len(raw) != self.number_of_kpoints or len(crystal) != self.number_of_kpoints:
+            raise ValueError("k-point coordinate counts must match number_of_kpoints")
+        if len(weights) != self.number_of_kpoints:
+            raise ValueError("k-point weight count must match number_of_kpoints")
+        if any(not isfinite(v) for row in lattice for v in row):
+            raise ValueError("direct lattice values must be finite")
+        if any(not isfinite(v) for point in raw + crystal for v in point):
+            raise ValueError("k-point coordinates must be finite")
+        if any(weight is not None and (
+            isinstance(weight, bool) or not isinstance(weight, (int, float))
+            or not isfinite(float(weight))
+        ) for weight in weights):
+            raise ValueError("k-point weights must be finite numbers or None")
+        object.__setattr__(self, "direct_lattice_vectors_bohr", lattice)
+        object.__setattr__(self, "raw_kpoints_2pi_over_alat", raw)
+        object.__setattr__(self, "crystal_kpoints", crystal)
+        object.__setattr__(self, "kpoint_weights", weights)
+
+
+def _xml_local_name(element: ET.Element) -> str:
+    return element.tag.rsplit("}", 1)[-1]
+
+
+def _xml_children(parent: ET.Element, name: str) -> list[ET.Element]:
+    return [child for child in parent if _xml_local_name(child) == name]
+
+
+def _xml_one_child(parent: ET.Element, name: str, description: str) -> ET.Element:
+    matches = _xml_children(parent, name)
+    if len(matches) != 1:
+        raise QEXMLParseError(
+            f"QE XML must contain exactly one {description}; found {len(matches)}"
+        )
+    return matches[0]
+
+
+def _xml_float_values(element: ET.Element, count: int, description: str) -> tuple[float, ...]:
+    tokens = (element.text or "").split()
+    if len(tokens) != count:
+        raise QEXMLParseError(
+            f"QE XML {description} must contain exactly {count} numeric values"
+        )
+    try:
+        values = tuple(_float_token(token) for token in tokens)
+    except ValueError as exc:
+        raise QEXMLParseError(f"QE XML {description} contains a non-numeric value") from exc
+    if any(not isfinite(value) for value in values):
+        raise QEXMLParseError(f"QE XML {description} values must be finite")
+    return values
+
+
+def parse_qe_data_file_schema(text: str) -> QESavedKPointData:
+    """Parse ordered k-points and cell vectors from QE data-file-schema.xml.
+
+    The current QE writer stores atomic_structure/@alat and cell/a1..a3 in
+    Bohr, while band_structure/ks_energies/k_point contains Cartesian
+    coordinates in units of 2*pi/alat. The returned crystal coordinates are
+    converted using the lattice and alat extracted from this same document.
+    XML namespaces are ignored by matching local tag names.
+    """
+    if not isinstance(text, str):
+        raise TypeError("QE XML input must be text")
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as exc:
+        raise QEXMLParseError(f"QE XML is not well-formed: {exc}") from exc
+
+    output_nodes = [
+        element for element in root.iter() if _xml_local_name(element) == "output"
+    ]
+    if len(output_nodes) != 1:
+        raise QEXMLParseError(
+            f"QE XML must contain exactly one output element; found {len(output_nodes)}"
+        )
+    output = output_nodes[0]
+    atomic_structure = _xml_one_child(output, "atomic_structure", "output/atomic_structure")
+    band_structure = _xml_one_child(output, "band_structure", "output/band_structure")
+
+    alat_token = atomic_structure.get("alat")
+    if alat_token is None:
+        raise QEXMLParseError("QE XML atomic_structure is missing its alat attribute")
+    try:
+        alat_bohr = _float_token(alat_token)
+    except ValueError as exc:
+        raise QEXMLParseError("QE XML alat attribute must be numeric") from exc
+    if not isfinite(alat_bohr) or alat_bohr <= 0.0:
+        raise QEXMLParseError("QE XML alat attribute must be finite and positive")
+
+    cell = _xml_one_child(atomic_structure, "cell", "atomic_structure/cell")
+    lattice = tuple(
+        _xml_float_values(
+            _xml_one_child(cell, name, f"cell/{name}"), 3, f"cell/{name}"
+        )
+        for name in ("a1", "a2", "a3")
+    )
+
+    nks_element = _xml_one_child(band_structure, "nks", "band_structure/nks")
+    nks_text = (nks_element.text or "").strip()
+    try:
+        number_of_kpoints = int(nks_text)
+    except ValueError as exc:
+        raise QEXMLParseError("QE XML band_structure/nks must be an integer") from exc
+    if number_of_kpoints < 1:
+        raise QEXMLParseError("QE XML band_structure/nks must be positive")
+
+    ks_records = _xml_children(band_structure, "ks_energies")
+    if len(ks_records) != number_of_kpoints:
+        raise QEXMLParseError(
+            f"QE XML declares {number_of_kpoints} k-points but contains "
+            f"{len(ks_records)} ks_energies records"
+        )
+
+    raw_kpoints = []
+    weights = []
+    for index, record in enumerate(ks_records):
+        kpoint = _xml_one_child(record, "k_point", f"ks_energies[{index}]/k_point")
+        raw_kpoints.append(
+            _xml_float_values(kpoint, 3, f"ks_energies[{index}]/k_point")
+        )
+        weight_token = kpoint.get("weight")
+        if weight_token is None:
+            weights.append(None)
+        else:
+            try:
+                weight = _float_token(weight_token)
+            except ValueError as exc:
+                raise QEXMLParseError(
+                    f"QE XML k-point {index} weight must be numeric"
+                ) from exc
+            if not isfinite(weight):
+                raise QEXMLParseError(f"QE XML k-point {index} weight must be finite")
+            weights.append(weight)
+
+    try:
+        crystal_kpoints = qe_kpoints_2pi_over_alat_to_crystal(
+            raw_kpoints, lattice, alat_bohr=alat_bohr
+        )
+        return QESavedKPointData(
+            number_of_kpoints=number_of_kpoints,
+            alat_bohr=alat_bohr,
+            direct_lattice_vectors_bohr=lattice,
+            raw_kpoints_2pi_over_alat=tuple(raw_kpoints),
+            crystal_kpoints=crystal_kpoints,
+            kpoint_weights=tuple(weights),
+        )
+    except (QEWannierMeshError, ValueError) as exc:
+        raise QEXMLParseError(f"QE XML lattice/k-point data is invalid: {exc}") from exc
+
+
+def read_qe_data_file_schema(path: str | Path) -> QESavedKPointData:
+    """Read QE data-file-schema.xml and extract ordered reciprocal k-points."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise QEXMLParseError(f"Could not read QE XML file {path}: {exc}") from exc
+    return parse_qe_data_file_schema(text)
