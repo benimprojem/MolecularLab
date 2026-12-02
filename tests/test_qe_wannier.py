@@ -1053,3 +1053,15 @@ def test_wannier_eig_file_reader_and_degeneracy_path_integration(tmp_path):
     assert analysis.energy_groups_by_kpoint == (
         ((0, 1),), ((0,), (1,)),
     )
+
+
+def test_wannier_eig_parser_and_reader_are_public_calculation_exports(tmp_path):
+    from molecular_lab.calculations import (
+        QEBandEigenvalueData, parse_wannier_eig, read_wannier_eig,
+    )
+
+    source = "1 1 -0.25"
+    path = tmp_path / "bands.eig"
+    path.write_text(source, encoding="utf-8")
+    assert isinstance(parse_wannier_eig(source), QEBandEigenvalueData)
+    assert read_wannier_eig(path).energies_by_kpoint_ev == ((-0.25,),)
