@@ -1060,7 +1060,7 @@ confirms the `.amn` structure: comment, dimensions
 `[kpoint][band][wannier]`; record order is not assumed. Tests cover
 out-of-order records, complex and Fortran-D values, duplicates, missing
 entries, invalid indices, malformed rows, file reading and public exports.
-CI pending.
+CI passed for commit `af91fc7` (core and desktop smoke).
 
 
 **WOV-19 completion (2026-12-02):** Added immutable
@@ -1473,5 +1473,6 @@ Added \`tests/test_ui_results_panel.py\` with synthetic persisted-summary cases.
 These tests do not execute QE/GPAW. UI-05A is the first result-browser slice,
 not the band/DOS plotting milestone.
 
-**Next:** Persist band structure, DOS, PDOS and fat-band datasets in explicit
-versioned artifacts, then connect existing data preparation and SVG renderers.
+**UI-05B — Electronic-structure artifact data layer (2026-12-02):** Added `molecular_lab.calculations.result_artifacts` with `molecular-lab-electronic-structure/v1`. Band structure, DOS, PDOS and fat-band records can be serialized and reconstructed through an explicit type whitelist; domain constructors revalidate dimensions and values. The writer rejects non-finite JSON values and uses atomic replacement. Provenance metadata is preserved. Round-trip tests use synthetic datasets only; no QE/GPAW calculation was run.
+
+**Next:** Connect persisted band/DOS/PDOS/fat-band datasets to the Results UI and render them using existing plotting/data preparation APIs.
