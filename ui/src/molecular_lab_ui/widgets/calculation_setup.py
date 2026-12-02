@@ -1,11 +1,13 @@
 """Qt form for constructing validated backend-neutral DFT settings (no execution)."""
 from __future__ import annotations
 import importlib.util
+import os
 import shutil
 from dataclasses import replace
+from pathlib import Path
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
-    QCheckBox,QComboBox,QFormLayout,QGridLayout,QGroupBox,QLabel,QLineEdit,
+    QCheckBox,QComboBox,QFileDialog,QFormLayout,QGridLayout,QGroupBox,QHBoxLayout,QLabel,QLineEdit,
     QMessageBox,QPlainTextEdit,QPushButton,QTableWidget,QTableWidgetItem,
     QVBoxLayout,QWidget,
 )
@@ -35,6 +37,15 @@ class CalculationSetupPanel(QWidget):
         self.task=QComboBox()
         self.task.currentIndexChanged.connect(self._update_task_sections)
         self.backend.currentIndexChanged.connect(self._update_tasks)
+        self._project_root: Path | None = None
+        self.working_directory=QLineEdit()
+        self.working_directory.setPlaceholderText("Choose or enter a calculation directory")
+        self.workdir_browse=QPushButton("Browse…")
+        self.workdir_browse.clicked.connect(self.browse_working_directory)
+        work_row=QHBoxLayout();work_row.addWidget(self.working_directory);work_row.addWidget(self.workdir_browse)
+        self.prefix=QLineEdit("molecular_lab")
+        self.qe_outdir=QLineEdit("./tmp")
+        self.pseudo_directory=QLineEdit("./pseudo")
         self.xc=QLineEdit()
         self.xc.setPlaceholderText("Functional identifier (e.g. PBE; no automatic selection)")
         self.cutoff=QLineEdit()
@@ -67,6 +78,10 @@ class CalculationSetupPanel(QWidget):
         form=QFormLayout()
         form.addRow("Backend",self.backend)
         form.addRow("Task",self.task)
+        form.addRow("Working directory",work_row)
+        form.addRow("QE prefix",self.prefix)
+        form.addRow("QE outdir",self.qe_outdir)
+        form.addRow("QE pseudopotential directory",self.pseudo_directory)
         form.addRow("Exchange-correlation",self.xc)
         cutoff_row=QGridLayout();cutoff_row.addWidget(self.cutoff,0,0);cutoff_row.addWidget(self.cutoff_unit,0,1)
         form.addRow("Plane-wave cutoff",cutoff_row)
@@ -118,12 +133,29 @@ class CalculationSetupPanel(QWidget):
         self.input_preview_button=QPushButton("Preview Backend Input")
         self.input_preview_button.clicked.connect(self.preview_backend_input)
         root.addWidget(self.input_preview_button)
+        self.preflight_button=QPushButton("Run Basic Preflight")
+        self.preflight_button.clicked.connect(self.preflight)
+        root.addWidget(self.preflight_button)
         self.preview=QPlainTextEdit()
         self.preview.setReadOnly(True)
         self.preview.setMaximumHeight(150)
         root.addWidget(self.preview)
         self._update_tasks()
         self._refresh_backend_status()
+
+    def set_project_root(self,root: str | Path | None):
+        self._project_root=Path(root).expanduser().resolve() if root is not None else None
+        if self._project_root is None:
+            self.working_directory.clear()
+            return
+        target=self._project_root/"calculations"/"job-001"
+        self.working_directory.setText(str(target))
+        self.pseudo_directory.setText(os.path.relpath(self._project_root/"pseudo",target))
+
+    def browse_working_directory(self):
+        selected=QFileDialog.getExistingDirectory(self,"Select Calculation Directory",self.working_directory.text())
+        if selected:
+            self.working_directory.setText(selected)
 
     def set_structure(self,structure: CrystalStructure | None):
         self._structure=structure
@@ -240,25 +272,28 @@ class CalculationSetupPanel(QWidget):
         try:
             settings=self.build_settings()
             structure=self._structure
+            prefix=self.prefix.text().strip()
+            outdir=self.qe_outdir.text().strip()
+            pseudo_dir=self.pseudo_directory.text().strip()
             if self.backend.currentData()=="qe":
                 stages=[]
                 if settings.task in (DFTTask.BANDS,DFTTask.DOS):
                     scf_settings=replace(settings,task=DFTTask.SCF,requested_outputs=(DFTOutput.TOTAL_ENERGY,),
                         band_path=None,band_path_ref="",dos=None,qe_band_overlap_tracking=False)
-                    stages.append(("pw.x SCF prerequisite",prepare_pw_input(structure,scf_settings)))
-                stages.append(("pw.x task input",prepare_pw_input(structure,settings)))
+                    stages.append(("pw.x SCF prerequisite",prepare_pw_input(structure,scf_settings,prefix=prefix,outdir=outdir,pseudo_dir=pseudo_dir)))
+                stages.append(("pw.x task input",prepare_pw_input(structure,settings,prefix=prefix,outdir=outdir,pseudo_dir=pseudo_dir)))
                 rendered=[(name,prepared.input_text) for name,prepared in stages]
                 warnings=[warning for _,prepared in stages for warning in prepared.warnings]
                 if settings.task is DFTTask.BANDS:
-                    post=prepare_qe_bands_postprocess_input(settings)
+                    post=prepare_qe_bands_postprocess_input(settings,prefix=prefix,outdir=outdir)
                     rendered.append(("bands.x",post.input_text))
                     warnings.extend(post.warnings)
                 elif settings.task is DFTTask.DOS:
-                    dos=prepare_qe_dos_postprocess_input(settings)
+                    dos=prepare_qe_dos_postprocess_input(settings,prefix=prefix,outdir=outdir)
                     rendered.append(("dos.x",dos.input_text))
                     warnings.extend(dos.warnings)
                     if DFTOutput.PROJECTED_DOS in settings.requested_outputs:
-                        pdos=prepare_qe_projected_dos_postprocess_input(settings)
+                        pdos=prepare_qe_projected_dos_postprocess_input(settings,prefix=prefix,outdir=outdir)
                         rendered.append(("projwfc.x",pdos.input_text))
                         warnings.extend(pdos.warnings)
                 text_parts=["Input preview only — no executable was launched and no output was produced."]
@@ -278,6 +313,76 @@ class CalculationSetupPanel(QWidget):
             return None
         self.preview.setPlainText(preview)
         return preview
+
+    def preflight(self):
+        """Check basic local prerequisites without creating files or launching solvers."""
+        try:
+            settings=self.build_settings()
+            if self.preview_backend_input() is None:
+                return False
+        except (ASEBridgeError,QuantumEspressoInputError,GPAWInputError,TypeError,ValueError) as exc:
+            self.preview.setPlainText("Preflight blocked:\\n"+str(exc))
+            return False
+        issues=[]
+        notes=[]
+        raw_work=self.working_directory.text().strip()
+        if not raw_work:
+            issues.append("Working directory is required.")
+            work=None
+        else:
+            candidate=Path(raw_work).expanduser()
+            if not candidate.is_absolute():
+                candidate=(self._project_root or Path.cwd())/candidate
+            work=candidate.resolve()
+            if work.exists():
+                if not work.is_dir():
+                    issues.append(f"Working path is not a directory: {work}")
+                elif not os.access(work,os.W_OK):
+                    issues.append(f"Working directory is not writable: {work}")
+            else:
+                ancestor=work.parent
+                while not ancestor.exists() and ancestor!=ancestor.parent:
+                    ancestor=ancestor.parent
+                if not ancestor.is_dir() or not os.access(ancestor,os.W_OK):
+                    issues.append(f"No writable existing parent for working directory: {work}")
+                else:
+                    notes.append("Working directory does not exist yet; preflight did not create it.")
+        if not importlib.util.find_spec("ase"):
+            issues.append("ASE is not installed; install the UI input-preview extra.")
+        if self.backend.currentData()=="qe":
+            executables=["pw.x"]
+            if settings.task is DFTTask.BANDS:
+                executables.append("bands.x")
+            if settings.task is DFTTask.DOS:
+                executables.append("dos.x")
+                if DFTOutput.PROJECTED_DOS in settings.requested_outputs:
+                    executables.append("projwfc.x")
+            for executable in executables:
+                if shutil.which(executable) is None:
+                    issues.append(f"Required executable not found on PATH: {executable}")
+            pseudo_raw=Path(self.pseudo_directory.text().strip()).expanduser()
+            pseudo_root=(work/pseudo_raw).resolve() if work is not None and not pseudo_raw.is_absolute() else pseudo_raw.resolve()
+            if not pseudo_root.is_dir():
+                issues.append(f"QE pseudopotential directory does not exist: {pseudo_root}")
+            else:
+                for reference in settings.pseudopotentials.values():
+                    if Path(reference.file_name).name!=reference.file_name:
+                        issues.append(f"Pseudopotential must be a filename, not a path: {reference.file_name}")
+                    elif not (pseudo_root/reference.file_name).is_file():
+                        issues.append(f"Pseudopotential file not found: {pseudo_root/reference.file_name}")
+        else:
+            if not importlib.util.find_spec("gpaw"):
+                issues.append("GPAW Python package is not installed.")
+            notes.append("GPAW PAW setup availability is not checked by this basic preflight.")
+        report=["Basic preflight — no calculation was launched and no directories were created."]
+        if issues:
+            report.append("BLOCKED:")
+            report.extend("- "+item for item in issues)
+        else:
+            report.append("Basic local prerequisites passed; this is not a scientific or convergence approval.")
+        report.extend("- "+item for item in notes)
+        self.preview.setPlainText("\\n".join(report)+"\\n\\n"+self.preview.toPlainText())
+        return not issues
 
     def validate_and_preview(self):
         try:

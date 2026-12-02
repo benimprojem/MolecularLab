@@ -17,7 +17,7 @@ from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
 from molecular_lab_ui.main_window import MainWindow
 from molecular_lab_ui.project import Project
 
-def test_qt_structure_viewer_creates_and_renders_3d_widget():
+def test_qt_structure_viewer_creates_and_renders_3d_widget(tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication([])
     structure = CrystalStructure(
         "ui-smoke",
@@ -81,6 +81,14 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget():
     dos_preview = setup.preview_backend_input()
     assert dos_preview is not None, setup.preview.toPlainText()
     assert "&DOS" in dos_preview and "&PROJWFC" in dos_preview
+    pseudo_root=tmp_path/"pseudo"
+    pseudo_root.mkdir()
+    (pseudo_root/"C.upf").write_text("synthetic placeholder; input preview only",encoding="utf-8")
+    setup.working_directory.setText(str(tmp_path/"calculation"))
+    setup.pseudo_directory.setText(str(pseudo_root))
+    monkeypatch.setattr("molecular_lab_ui.widgets.calculation_setup.shutil.which",lambda executable: "/fake/bin/"+executable)
+    assert setup.preflight(), setup.preview.toPlainText()
+    assert "no directories were created" in setup.preview.toPlainText()
     viewer.close()
 
 def test_main_window_routes_molecular_project_structure_to_viewer(tmp_path):

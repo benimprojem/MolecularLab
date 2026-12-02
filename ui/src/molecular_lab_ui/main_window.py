@@ -119,6 +119,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot open project", str(exc))
             return
         self._project = project
+        self._calculation_setup.set_project_root(project.root)
         self._project_tree.setRootIndex(self._project_model.index(str(project.root)))
         self._project_label.setText(f"Project: {project.name}\n{project.root}")
         self.setWindowTitle(f"Molecular Lab — {project.name}")
@@ -190,6 +191,7 @@ class MainWindow(QMainWindow):
 
     def close_project(self):
         self._project = None
+        self._calculation_setup.set_project_root(None)
         self._loaded_structures = ()
         self._structure_panel.selector.clear()
         self._structure_viewer.clear_structure()
