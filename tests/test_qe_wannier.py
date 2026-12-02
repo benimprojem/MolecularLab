@@ -1390,3 +1390,58 @@ def test_wannier_kpoint_order_validation_rejects_invalid_saved_data():
             parse_qe_data_file_schema(qe_schema_xml()).crystal_kpoints,
             tolerance=0,
         )
+
+
+def test_wannier_win_kpoint_parser_reads_ordered_fractional_coordinates():
+    from molecular_lab.calculations.qe_wannier import parse_wannier_win_kpoints
+
+    points = parse_wannier_win_kpoints("""num_bands = 4
+begin kpoints
+  0.5 0.0 0.0
+  0.0 0.5 0.0 # comment
+  0.0 0.0 0.5
+  0.0D+00 0.0 0.0
+end kpoints
+""")
+    assert points == (
+        (0.5, 0.0, 0.0), (0.0, 0.5, 0.0),
+        (0.0, 0.0, 0.5), (0.0, 0.0, 0.0),
+    )
+
+
+def test_wannier_win_kpoint_parser_rejects_missing_duplicate_and_empty_blocks():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierParseError, parse_wannier_win_kpoints,
+    )
+
+    with pytest.raises(QEWannierParseError, match="exactly one"):
+        parse_wannier_win_kpoints("num_bands = 2")
+    with pytest.raises(QEWannierParseError, match="exactly one"):
+        parse_wannier_win_kpoints(
+            "begin kpoints\n0 0 0\nend kpoints\nbegin kpoints\n1 0 0\nend kpoints"
+        )
+    with pytest.raises(QEWannierParseError, match="cannot be empty"):
+        parse_wannier_win_kpoints("begin kpoints\n# no points\nend kpoints")
+
+
+@pytest.mark.parametrize("row, message", [
+    ("0.0 0.0", "exactly three"),
+    ("0.0 invalid 0.0", "non-numeric"),
+    ("0.0 NaN 0.0", "finite"),
+])
+def test_wannier_win_kpoint_parser_rejects_invalid_coordinate_rows(row, message):
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierParseError, parse_wannier_win_kpoints,
+    )
+
+    text = f"begin kpoints\n{row}\nend kpoints"
+    with pytest.raises(QEWannierParseError, match=message):
+        parse_wannier_win_kpoints(text)
+
+
+def test_wannier_win_kpoint_reader_reads_file(tmp_path):
+    from molecular_lab.calculations.qe_wannier import read_wannier_win_kpoints
+
+    path = tmp_path / "sample.win"
+    path.write_text("begin kpoints\n0.25 0.5 0.75\nend kpoints\n", encoding="utf-8")
+    assert read_wannier_win_kpoints(path) == ((0.25, 0.5, 0.75),)
