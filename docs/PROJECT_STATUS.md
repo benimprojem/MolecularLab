@@ -864,6 +864,7 @@ above; do not rewrite completed history merely to make the board look current.
 - **Last completed item:** WOV-16 — `.eig` parsing, path selection and degeneracy-analysis integration.
 - **Last completed item:** WOV-17 — `.eig`/`.mmn` dimension compatibility guard.
 - **Current active item:** WOV-18 — integrated path analysis from parsed `.eig`, `.mmn` and directed mesh links.
+- **WOV-18 implementation commits:** `192739d271a2a6b61c173bd7a5cc0f9ffc31ac1d` (orchestration helper), `682998f0e67360a36d9738dc29deb6ad51d65f57` (tests), `3a349fea1c817807d308cb43f502daaa80d53fc6` (public export), `0b2359e7d84af81ffe1afdce8c02c1a48158084f` (technical docs).
 - **WOV-16 commits:** `957dad9abe52e3241d20a664912c4b7ec59f029f` (parser/model), `26ad50b48383b000885e7184b0986e051bef1358` (tests), `cd4df3c838ff8028be50773532bcf905ea4c21e7` (fixture correction), `13a3a7219c55bbd7b49bfbb272115119ec8dd47e` (public exports), `93c9dc9796469f2fdd68cb1a1db997a85f32d7a2` (technical docs).
 - **Implementation commits:** `8bc999f2fc7874db1d106a0c82662d14cc1ca5d5`
   (path tracking API), `f2b31e1bde379a6a3367975f3df6f74a6b4cf62c`
@@ -1022,3 +1023,13 @@ CI passed on run
 [46805953298](https://github.com/benimprojem/MolecularLab/actions/runs/46805953298):
 **395 passed, 1 skipped** with RDKit and **390 passed, 6 skipped** without.
 WOV-17 is closed; WOV-18 is active.
+
+
+**WOV-18 implementation note (2026-12-02):** Added
+`analyze_degenerate_band_path_from_data(eigenvalues, overlaps,
+path_neighbor_links, tolerance_ev)`. It validates EIG/MMN dimensions, selects
+MMN matrices by full directed-edge identity including reciprocal G, derives
+the ordered EIG rows from those same path links, and invokes the existing
+degeneracy-aware analysis. Synthetic tests cover a working EIG→MMN→path
+workflow, reciprocal-shift mismatch and incompatible band dimensions. CI
+pending.
