@@ -1268,9 +1268,19 @@ def test_validate_wannier_dataset_compatibility_rejects_amn_dimension_and_projec
 2 1 1 0.0 0.0
 """)
     too_many_wann = parse_wannier_amn("""too many projections
-1 1 2
+2 2 3
 1 1 1 0.0 0.0
 1 2 1 0.0 0.0
+1 3 1 0.0 0.0
+2 1 1 0.0 0.0
+2 2 1 0.0 0.0
+2 3 1 0.0 0.0
+1 1 2 0.0 0.0
+1 2 2 0.0 0.0
+1 3 2 0.0 0.0
+2 1 2 0.0 0.0
+2 2 2 0.0 0.0
+2 3 2 0.0 0.0
 """)
     with pytest.raises(QEWannierParseError, match="AMN/EIG band-count mismatch"):
         validate_wannier_dataset_compatibility(eig, mmn, wrong_bands)
