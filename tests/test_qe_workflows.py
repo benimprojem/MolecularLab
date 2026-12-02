@@ -251,6 +251,8 @@ def test_qe_fatband_workflow_runs_projwfc_and_joins_original_state_weights(tmp_p
     assert result.band_structure is not None
     assert result.fat_band_structure is not None
     assert len(result.fat_band_structure.points) == 4
+    assert result.fat_band_structure.kpoints[1].coordinate_system == "fractional"
+    assert result.fat_band_structure.kpoints[1].coordinates == (0.5, 0.0, 0.0)
     first = next(
         point for point in result.fat_band_structure.points
         if point.kpoint_index == 0 and point.band_index == 1
