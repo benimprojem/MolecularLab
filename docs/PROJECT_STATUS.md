@@ -1520,3 +1520,31 @@ commit \`0e0f4c7d\` (run [46935816807](https://github.com/benimprojem/MolecularL
 - Added `examples/gpaw_silicon_scf.py` and `.github/workflows/gpaw-real-smoke.yml`: installs GPAW + ASE + `gpaw-data`, then runs a real PBE plane-wave SCF for the same two-atom primitive silicon structure at 350 eV and 4x4x4 k-points. It requires a reported converged SCF state and finite negative total energy.
 - These workflows are real solver execution attempts, not yet evidence of success. Their Actions runs must complete, and uploaded logs/manifests must be inspected before backend validation is marked complete.
 - Smoke-test settings are deliberately small and are not cutoff/k-point convergence studies. After the workflows pass, run separate cutoff and k-mesh series and compare physically meaningful quantities; do not compare absolute QE and GPAW total energies as if their different PAW/USPP references were directly interchangeable.
+
+
+## 14. Real QE and GPAW solver validation passed (2026-12-02)
+
+The first real-solver runs exposed three integration/environment defects, all fixed:
+
+- The initial QE Ubuntu package supplied QE 6.7MaX, whose `bands.x` crashed with a buffer-overflow abort in this runner environment. The QE workflow now installs the conda-forge QE 7.6 build.
+- GPAW 26.11 uses its newer DFT-backed ASE calculator interface and does not expose the legacy `calculator.scf` attribute. The execution adapter now recognizes the new interface after a successful energy request, while retaining the legacy explicit SCF flag check.
+- QE `projwfc.x` repeats a shell's `wfc` number for each magnetic component. Projection metadata validation now distinguishes the radial shell from its magnetic components, rejects duplicate orbital states, and keeps angular-momentum metadata consistent.
+- Fat-band plotting now uses the validated fractional `BandPath` coordinates. Without overlap tracking it preserves original `projwfc.x` eigenstate ordering; with overlap tracking it uses the explicit mapping onto `bands.x` ordering.
+
+**Quantum ESPRESSO 7.6 — PASSED**
+- Actions run: [46956352037](https://github.com/benimprojem/MolecularLab/actions/runs/46956352037)
+- Artifact: [QE run outputs, logs, manifest and fat-band SVG](https://github.com/benimprojem/MolecularLab/actions/runs/46956352037/artifacts/15646633349)
+- Silicon primitive cell, PBE, Si PBE USPP from Debian SSSP 1.3.0 / PSlibrary 1.0.0; SHA-256 is recorded in the manifest.
+- `ecutwfc=44 Ry`, `ecutrho=176 Ry`, SCF mesh 4x4x4.
+- SCF converged in 7 iterations; total energy `-310.5629559763869 eV`.
+- BANDS, `bands.x`, `projwfc.x`, projection parsing/join and fat-band SVG generation all completed. Manifest status is `succeeded`, `converged=true`.
+
+**GPAW 26.11 — PASSED**
+- Actions run: [46956352017](https://github.com/benimprojem/MolecularLab/actions/runs/46956352017)
+- Artifact: [GPAW run log and manifest](https://github.com/benimprojem/MolecularLab/actions/runs/46956352017/artifacts/15645507865)
+- Same two-atom primitive Si cell, PBE, plane-wave mode, 350 eV, 4x4x4 k-mesh; GPAW 26.11.0 and PAW setup package 1.2.1.
+- SCF converged in 10 iterations; total energy `-10.601946805603273 eV`. Manifest status is `succeeded`, `converged=true`.
+
+**Code/desktop CI on the latest tested commit:** Python tests passed in [46956359204](https://github.com/benimprojem/MolecularLab/actions/runs/46956359204); desktop Qt/OpenGL smoke passed in [46956359197](https://github.com/benimprojem/MolecularLab/actions/runs/46956359197).
+
+These are real solver smoke tests, not production convergence evidence. QE and GPAW absolute total energies are not directly comparable because their USPP/PAW reference energies differ. Cutoff, charge-density cutoff and k-point convergence series, plus independent lattice/path and physical-property checks, remain outstanding.
