@@ -321,7 +321,7 @@ class CalculationSetupPanel(QWidget):
             if self.preview_backend_input() is None:
                 return False
         except (ASEBridgeError,QuantumEspressoInputError,GPAWInputError,TypeError,ValueError) as exc:
-            self.preview.setPlainText("Preflight blocked:\\n"+str(exc))
+            self.preview.setPlainText("Preflight blocked:\n"+str(exc))
             return False
         issues=[]
         notes=[]
@@ -381,7 +381,7 @@ class CalculationSetupPanel(QWidget):
         else:
             report.append("Basic local prerequisites passed; this is not a scientific or convergence approval.")
         report.extend("- "+item for item in notes)
-        self.preview.setPlainText("\\n".join(report)+"\\n\\n"+self.preview.toPlainText())
+        self.preview.setPlainText("\n".join(report)+"\n\n"+self.preview.toPlainText())
         return not issues
 
     def validate_and_preview(self):
