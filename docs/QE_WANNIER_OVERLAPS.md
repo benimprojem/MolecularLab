@@ -513,3 +513,23 @@ of the chosen projections.
 ## Explicit `.nnkp` projection definitions versus `.amn`
 
 `validate_wannier_projection_definitions(projections, projection_data)` checks that the number of explicit `QEWannierProjection` records used to render `.nnkp` equals the `num_wann` dimension stored in parsed `.amn`. It rejects empty/invalid projection definitions and reports both observed counts when they differ. This checks count consistency only; it does not claim that the selected centres and angular channels are physically optimal.
+
+
+## WOV-22: validating Wannier input k-point order against QE XML
+
+`validate_wannier_kpoint_order(saved_kpoints, wannier_kpoints, tolerance=1e-8)`
+checks the Wannier input k-point sequence against
+`QESavedKPointData.crystal_kpoints` from the same QE XML document.
+
+Both sequences must use fractional reciprocal (crystal) coordinates. The
+validator requires the same number of points and compares each point at the
+same one-based position; it does not sort, renumber or silently repair a
+different order. Coordinate differences up to the specified tolerance are
+accepted, and coordinates differing by an integer reciprocal-lattice vector
+are considered equivalent. The tolerance must be finite and in (0, 0.5).
+
+A mismatch reports the first offending position, the expected QE coordinate
+and the supplied Wannier coordinate. This is an input consistency check,
+not evidence that a real QE/Wannier90 calculation has run. Synthetic tests
+cover reordered and missing points, coordinate tolerance and periodic
+equivalence.
