@@ -1445,3 +1445,31 @@ def test_wannier_win_kpoint_reader_reads_file(tmp_path):
     path = tmp_path / "sample.win"
     path.write_text("begin kpoints\n0.25 0.5 0.75\nend kpoints\n", encoding="utf-8")
     assert read_wannier_win_kpoints(path) == ((0.25, 0.5, 0.75),)
+
+
+def test_wannier_win_to_qe_xml_order_validation_integrates_parser_and_validator():
+    from molecular_lab.calculations.qe_wannier import (
+        parse_qe_data_file_schema, validate_wannier_win_kpoint_order,
+    )
+
+    saved = parse_qe_data_file_schema(qe_schema_xml())
+    win = "begin kpoints\n" + "\n".join(
+        " ".join(str(value) for value in point)
+        for point in saved.crystal_kpoints
+    ) + "\nend kpoints\n"
+    validate_wannier_win_kpoint_order(saved, win)
+
+
+def test_wannier_win_to_qe_xml_order_validation_rejects_reordered_win_block():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, parse_qe_data_file_schema,
+        validate_wannier_win_kpoint_order,
+    )
+
+    saved = parse_qe_data_file_schema(qe_schema_xml())
+    win = "begin kpoints\n" + "\n".join(
+        " ".join(str(value) for value in point)
+        for point in reversed(saved.crystal_kpoints)
+    ) + "\nend kpoints\n"
+    with pytest.raises(QEWannierMeshError, match="order mismatch"):
+        validate_wannier_win_kpoint_order(saved, win)
