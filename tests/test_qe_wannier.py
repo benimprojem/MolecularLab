@@ -1378,7 +1378,8 @@ def test_wannier_kpoint_order_validation_checks_count_and_coordinate_tolerance()
 
 def test_wannier_kpoint_order_validation_rejects_invalid_saved_data():
     from molecular_lab.calculations.qe_wannier import (
-        QEWannierMeshError, validate_wannier_kpoint_order,
+        QEWannierMeshError, parse_qe_data_file_schema,
+        validate_wannier_kpoint_order,
     )
 
     with pytest.raises(TypeError, match="QESavedKPointData"):
