@@ -345,3 +345,8 @@ projections. Non-collinear `spinor_projections` and automatic/SCDM/atomic
 projection modes are not synthesized here. A complete file format render
 does not prove compatibility with every QE release; the installed
 `pw2wannier90.x` must still be exercised against a matching NSCF save.
+
+`write_wannier_nnkp(path, saved_kpoints, neighbor_links, projections,`
+`exclude_bands=())` writes the rendered payload as UTF-8 text and returns
+the destination `Path`. The write helper uses the same validation as the
+in-memory renderer.
