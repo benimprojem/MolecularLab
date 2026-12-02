@@ -6,6 +6,7 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFileDialog, QFileSystemModel, QDockWidget, QLabel, QMainWindow, QMessageBox, QScrollArea, QTreeView, QVBoxLayout, QWidget
 from molecular_lab.structures.io import read_structure
 from molecular_lab.structures.crystal import CrystalStructure
+from molecular_lab.jobs import JobStore
 from molecular_lab_ui.project import Project, initialize_project
 from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
 from molecular_lab_ui.widgets.job_panel import JobPanel
@@ -16,6 +17,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self._project: Project | None = None
+        self._job_store: JobStore | None = None
         self._loaded_structures: tuple[Path, ...] = ()
         self.setWindowTitle("Molecular Lab")
         self.resize(1200, 800)
@@ -79,7 +81,9 @@ class MainWindow(QMainWindow):
     def _build_job_dock(self):
         dock = QDockWidget("Jobs", self)
         dock.setObjectName("jobManagerDock")
-        dock.setWidget(JobPanel())
+        self._job_panel=JobPanel()
+        self._job_panel.refreshRequested.connect(self.refresh_jobs)
+        dock.setWidget(self._job_panel)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
 
     def _build_actions(self):
@@ -119,6 +123,8 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot open project", str(exc))
             return
         self._project = project
+        self._job_store = JobStore(project.root)
+        self._job_panel.set_jobs(self._job_store.list_jobs())
         self._calculation_setup.set_project_root(project.root)
         self._project_tree.setRootIndex(self._project_model.index(str(project.root)))
         self._project_label.setText(f"Project: {project.name}\n{project.root}")
@@ -189,8 +195,13 @@ class MainWindow(QMainWindow):
             return
         self.statusBar().showMessage(f"Loaded structure: {structure.structure_id} · {len(structure.sites)} sites")
 
+    def refresh_jobs(self):
+        self._job_panel.set_jobs(self._job_store.list_jobs() if self._job_store is not None else ())
+
     def close_project(self):
         self._project = None
+        self._job_store = None
+        self._job_panel.set_jobs(())
         self._calculation_setup.set_project_root(None)
         self._loaded_structures = ()
         self._structure_panel.selector.clear()
