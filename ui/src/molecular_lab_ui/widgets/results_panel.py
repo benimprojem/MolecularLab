@@ -177,7 +177,7 @@ class ResultsPanel(QWidget):
                 lines.append(f"Energy range within matching recorded setup: {max(energies)-min(energies):.8g} eV")
             else:
                 lines.append("Energy difference omitted: backend, task, structure, method or numerical settings differ.")
-        self.comparison.setPlainText("\\n".join(lines))
+        self.comparison.setPlainText("\n".join(lines))
         self.tabs.setCurrentIndex(2)
         return len(valid)>=2
 
