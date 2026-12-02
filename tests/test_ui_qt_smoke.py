@@ -195,6 +195,6 @@ def test_cancel_queued_job_without_starting_solver(tmp_path):
     window._job_panel.table.selectRow(0)
     window._job_panel.cancel_button.click()
     assert window._job_store.get(job.job_id).status.value == "cancelled"
-    assert "no solver process was started" in window._job_store.get(job.job_id).error_message
+    assert "no solver was started" in window._job_store.get(job.job_id).error_message
     assert not Path(job.working_directory).exists()
     window.close()
