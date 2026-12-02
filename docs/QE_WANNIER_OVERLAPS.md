@@ -497,3 +497,14 @@ Records may arrive in any order; the parser reconstructs the full rectangular
 tensor and rejects duplicate, missing, out-of-range, malformed or non-finite
 records. This is a format-level parser validated with synthetic fixtures,
 not a claim that a real QE `pw2wannier90.x` run has been completed.
+
+
+## Three-file dataset compatibility
+
+`validate_wannier_dataset_compatibility(eigenvalues, overlaps, projections=None)`
+now accepts the parsed `.amn` tensor as an optional third input. When
+provided, it verifies that `.amn` agrees with `.eig` and `.mmn` on band
+and k-point counts, and checks that the number of Wannier projections does
+not exceed the number of bands. This is a structural dimension check only;
+it cannot establish common file provenance or validate the physical quality
+of the chosen projections.
