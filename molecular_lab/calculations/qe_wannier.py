@@ -1138,6 +1138,90 @@ def compare_band_subspaces(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class QEDegenerateBandPathAnalysis:
+    """Energy groups and pairwise subspace comparisons along a sampled path."""
+
+    kpoint_indices: tuple[int, ...]
+    energy_groups_by_kpoint: tuple[tuple[tuple[int, ...], ...], ...]
+    edge_subspace_comparisons: tuple[tuple[QEBandSubspaceOverlap, ...], ...]
+
+    def __post_init__(self) -> None:
+        kpoints = tuple(self.kpoint_indices)
+        groups = tuple(tuple(tuple(group) for group in point) for point in self.energy_groups_by_kpoint)
+        comparisons = tuple(tuple(edge) for edge in self.edge_subspace_comparisons)
+        if len(kpoints) < 2 or len(groups) != len(kpoints):
+            raise ValueError("degenerate path analysis requires at least two matching k-points")
+        if len(comparisons) != len(kpoints) - 1:
+            raise ValueError("one subspace-comparison set is required per path edge")
+        if any(not group for point in groups for group in point):
+            raise ValueError("energy groups cannot be empty")
+        if any(
+            not isinstance(item, QEBandSubspaceOverlap)
+            for edge in comparisons for item in edge
+        ):
+            raise ValueError("edge comparisons must contain QEBandSubspaceOverlap records")
+        object.__setattr__(self, "kpoint_indices", kpoints)
+        object.__setattr__(self, "energy_groups_by_kpoint", groups)
+        object.__setattr__(self, "edge_subspace_comparisons", comparisons)
+
+
+def analyze_degenerate_band_path(
+    overlap_blocks: Sequence[QEBlochOverlapBlock],
+    energies_by_kpoint_ev: Sequence[Sequence[float]],
+    *,
+    tolerance_ev: float,
+) -> QEDegenerateBandPathAnalysis:
+    """Analyze degeneracy groups and subspace continuity along a connected path.
+
+    For every edge, all group pairs involving at least one multi-band group
+    are compared by principal-overlap singular values. This intentionally
+    allows one group to relate to multiple groups when a degeneracy splits,
+    or multiple groups to relate to one when they merge. It does not impose a
+    one-to-one group assignment. Isolated-to-isolated matching remains the
+    responsibility of track_bands_along_path().
+    """
+    if isinstance(overlap_blocks, (str, bytes)) or not overlap_blocks:
+        raise QEWannierMeshError("overlap_blocks cannot be empty")
+    blocks = tuple(overlap_blocks)
+    if any(not isinstance(block, QEBlochOverlapBlock) for block in blocks):
+        raise QEWannierMeshError("overlap_blocks must contain QEBlochOverlapBlock records")
+    if isinstance(energies_by_kpoint_ev, (str, bytes)):
+        raise QEWannierMeshError("energies_by_kpoint_ev must contain one energy row per path point")
+    energies = tuple(tuple(row) for row in energies_by_kpoint_ev)
+    if len(energies) != len(blocks) + 1:
+        raise QEWannierMeshError("energy rows must match the path k-point count")
+    band_count = blocks[0].number_of_bands
+    for edge_index, block in enumerate(blocks):
+        if block.number_of_bands != band_count:
+            raise QEWannierMeshError(f"overlap matrix dimensions differ at path edge {edge_index}")
+        if edge_index and blocks[edge_index - 1].neighbor_kpoint_index != block.kpoint_index:
+            raise QEWannierMeshError(f"path edges are disconnected at edge {edge_index}")
+        if len(energies[edge_index]) != band_count or len(energies[edge_index + 1]) != band_count:
+            raise QEWannierMeshError("each path energy row must match the overlap band dimension")
+
+    groups = tuple(
+        group_degenerate_bands(row, tolerance_ev=tolerance_ev)
+        for row in energies
+    )
+    comparisons_by_edge = []
+    for edge_index, block in enumerate(blocks):
+        edge_comparisons = []
+        for source_group in groups[edge_index]:
+            for target_group in groups[edge_index + 1]:
+                if len(source_group) > 1 or len(target_group) > 1:
+                    edge_comparisons.append(
+                        compare_band_subspaces(block, source_group, target_group)
+                    )
+        comparisons_by_edge.append(tuple(edge_comparisons))
+
+    return QEDegenerateBandPathAnalysis(
+        (blocks[0].kpoint_index,) + tuple(block.neighbor_kpoint_index for block in blocks),
+        groups,
+        tuple(comparisons_by_edge),
+    )
+
+
 def parse_wannier_mmn(text: str) -> QEBlochOverlapData:
     """Parse a Wannier90 .mmn file produced by QE pw2wannier90.x.
 
