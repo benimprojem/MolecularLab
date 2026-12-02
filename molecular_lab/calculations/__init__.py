@@ -21,7 +21,7 @@ from molecular_lab.calculations.fatband_plot import (
 from molecular_lab.calculations.fatband_svg import render_fatband_svg
 from molecular_lab.calculations.qe_wannier import (
     QEBlochOverlapBlock, QEBlochOverlapData, QEBandOverlapAssignment, QEBandPathTracking, QEBandSubspaceOverlap, QEDegenerateBandPathAnalysis, QEWannierParseError,
-    QEWannierMeshError, QEKPointNeighbor, map_path_kpoints_to_regular_mesh,
+    QEWannierMeshError, QEKPointNeighbor, QEWannierProjection, map_path_kpoints_to_regular_mesh,
     build_regular_mesh_neighbor_links, extract_path_neighbor_links, extract_path_overlap_blocks, validate_mmn_neighbor_graph, render_wannier_nnkpts_block, render_wannier_nnkp, write_wannier_nnkp,
     qe_kpoints_2pi_over_alat_to_crystal,
     QEXMLParseError, QESavedKPointData,
