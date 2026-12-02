@@ -19,6 +19,7 @@ class MainWindow(QMainWindow):
         self.resize(1200, 800)
         self._build_project_explorer()
         self._build_structure_panel()
+        self._build_calculation_dock()
         self._build_central_workspace()
         self._build_job_dock()
         self._build_actions()
@@ -43,7 +44,22 @@ class MainWindow(QMainWindow):
         dock = QDockWidget("Structures", self)
         dock.setObjectName("structureSelectionDock")
         dock.setWidget(self._structure_panel)
+        self._structure_dock = dock
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+
+    def _build_calculation_dock(self):
+        self._calculation_setup = CalculationSetupPanel(self)
+        self._calculation_setup.settingsValidated.connect(self._on_settings_validated)
+        dock = QDockWidget("Calculation Setup", self)
+        dock.setObjectName("calculationSetupDock")
+        dock.setWidget(self._calculation_setup)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+        self.tabifyDockWidget(self._structure_dock, dock)
+
+    def _on_settings_validated(self, settings):
+        self.statusBar().showMessage(
+            f"Validated {settings.task.value} settings; no calculation submitted."
+        )
 
     def _build_central_workspace(self):
         workspace = QWidget()
@@ -161,6 +177,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot load structure", str(exc))
             return
         self._structure_viewer.set_structure(structure)
+        self._calculation_setup.set_structure(structure)
         self.statusBar().showMessage(f"Loaded structure: {structure.structure_id} · {len(structure.sites)} sites")
 
     def close_project(self):
@@ -168,6 +185,7 @@ class MainWindow(QMainWindow):
         self._loaded_structures = ()
         self._structure_panel.selector.clear()
         self._structure_viewer.clear_structure()
+        self._calculation_setup.set_structure(None)
         self._project_tree.setRootIndex(self._project_model.index(""))
         self._project_label.setText("Open a Molecular Lab project to begin.")
         self.setWindowTitle("Molecular Lab")

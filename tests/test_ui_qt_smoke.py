@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QApplication
 from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
 from molecular_lab.structures.molecule import MolecularAtom, MolecularBond, MolecularStructure
 from molecular_lab_ui.widgets.structure_viewer import StructureViewer
+from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
 
 def test_qt_structure_viewer_creates_and_renders_3d_widget():
     app = QApplication.instance() or QApplication([])
@@ -43,4 +44,12 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget():
     app.processEvents()
     assert viewer.table.rowCount() == 3
     assert viewer._render_widget.isValid()
+    setup = CalculationSetupPanel()
+    setup.set_structure(structure)
+    setup.backend.setCurrentIndex(setup.backend.findData("gpaw"))
+    setup.xc.setText("PBE")
+    setup.cutoff.setText("400")
+    settings = setup.build_settings()
+    assert settings.task.value == "scf"
+    assert settings.energy_cutoff.value_ev == 400.0
     viewer.close()
