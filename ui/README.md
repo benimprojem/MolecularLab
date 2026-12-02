@@ -1,6 +1,6 @@
 # Molecular Lab Desktop UI
 
-Optional PySide6 / Qt desktop package. UI-02 provides project metadata, folder browsing, adding validated crystal or molecular JSON files, structure selection and a read-only ordered site table. Fastmolwidget (CI-tested 1.6.1; dependency range starts at 1.5.1) is integrated as an optional 3D crystal/molecule renderer. Structure editing, calculation submission, persistent jobs, cancellation and solver execution are not implemented yet. UI-03 has an initial settings form that builds domain settings objects but does not generate backend input or run calculations.
+Optional PySide6 / Qt desktop package. UI-02 provides project metadata, folder browsing, adding validated crystal or molecular JSON files, structure selection and a read-only ordered site table. Fastmolwidget (CI-tested 1.6.1; dependency range starts at 1.5.1) is integrated as an optional 3D crystal/molecule renderer. Structure editing is not implemented. Calculation setup builds validated settings and previews backend inputs, working directories and required QE file presence. Jobs can be queued, explicitly run in a background worker, safely cancelled while still queued, and linked to persisted results. Running solver processes are not yet safely cancellable.
 
 Install the scientific core and the optional desktop package from the repository root:
 
@@ -44,3 +44,21 @@ writers are not supported.
 **Queue Job (no worker)** stores a versioned settings snapshot and marks the
 record as queued. It does not start QE/GPAW, create a working directory or
 produce results. Worker execution is not connected yet.
+
+
+## Working-directory and file preview
+
+Use **Preview Working Directory & Files** to inspect the resolved target path,
+whether it exists, the nearest existing parent and write access, and QE UPF
+reference presence. This is read-only: it does not create directories or files,
+validate UPF contents, inspect GPAW PAW setup data, or certify scientific
+suitability.
+
+## Results comparison
+
+Select multiple rows in Jobs and choose **Compare Selected Results**. The
+comparison reads versioned execution summaries. It shows settings and result
+provenance side by side, and reports an energy range only when the recorded
+backend, task, input structure, exchange-correlation, cutoff, k-mesh and energy
+unit match. It never treats cross-backend absolute energies as directly
+comparable.
