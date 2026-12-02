@@ -577,3 +577,11 @@ kpoints block with `parse_wannier_win_kpoints()`, then delegates to
 `validate_wannier_kpoint_order()` for exact ordinal and periodic
 coordinate comparison. This keeps the strict comparison logic in one
 place and gives callers a single validation step from raw `.win` text.
+
+
+### WOV-24 CI result
+
+Both CI environments passed on
+https://github.com/benimprojem/MolecularLab/actions/runs/46817334075:
+- RDKit enabled: **416 passed, 1 skipped**.
+- Without RDKit: **411 passed, 6 skipped**.
