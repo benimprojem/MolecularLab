@@ -1095,3 +1095,54 @@ def test_validate_wannier_dataset_compatibility_rejects_band_and_kpoint_mismatch
         validate_wannier_dataset_compatibility(wrong_bands, mmn)
     with pytest.raises(QEWannierParseError, match="k-point-count mismatch"):
         validate_wannier_dataset_compatibility(wrong_kpoints, mmn)
+
+
+def test_integrated_degenerate_path_analysis_uses_eig_rows_and_exact_mmn_edges():
+    from molecular_lab.calculations.qe_wannier import (
+        QEKPointNeighbor, analyze_degenerate_band_path_from_data,
+        parse_wannier_eig, parse_wannier_mmn,
+    )
+
+    eig = parse_wannier_eig("""1 1 0.0
+2 1 0.0001
+1 2 -0.2
+2 2 0.2
+""")
+    mmn = parse_wannier_mmn(mmn_text())
+    path_links = (QEKPointNeighbor(0, 1, (0, 0, 0), (1, 0, 0)),)
+    result = analyze_degenerate_band_path_from_data(
+        eig, mmn, path_links, tolerance_ev=0.001,
+    )
+    assert result.kpoint_indices == (0, 1)
+    assert result.energy_groups_by_kpoint == (
+        ((0, 1),), ((0,), (1,)),
+    )
+    assert len(result.edge_subspace_comparisons[0]) == 2
+
+
+def test_integrated_degenerate_path_analysis_rejects_wrong_edge_and_incompatible_data():
+    from molecular_lab.calculations.qe_wannier import (
+        QEKPointNeighbor, QEWannierParseError, QEWannierMeshError,
+        analyze_degenerate_band_path_from_data, parse_wannier_eig,
+        parse_wannier_mmn,
+    )
+
+    eig = parse_wannier_eig("""1 1 0.0
+2 1 0.1
+1 2 0.2
+2 2 0.3
+""")
+    mmn = parse_wannier_mmn(mmn_text())
+    wrong_g = (QEKPointNeighbor(0, 1, (1, 0, 0), (1, 0, 0)),)
+    with pytest.raises(QEWannierMeshError, match="missing path edge"):
+        analyze_degenerate_band_path_from_data(
+            eig, mmn, wrong_g, tolerance_ev=0.01,
+        )
+
+    wrong_bands = parse_wannier_eig("1 1 0.0\n1 2 0.1")
+    with pytest.raises(QEWannierParseError, match="band-count mismatch"):
+        analyze_degenerate_band_path_from_data(
+            wrong_bands, mmn,
+            (QEKPointNeighbor(0, 1, (0, 0, 0), (1, 0, 0)),),
+            tolerance_ev=0.01,
+        )
