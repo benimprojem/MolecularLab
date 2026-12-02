@@ -309,10 +309,12 @@ def build_regular_mesh_neighbor_links(
     for axis_levels in levels:
         axis_levels.sort()
         count = len(axis_levels)
-        gaps = [
-            ((axis_levels[(index + 1) % count] - axis_levels[index]) % 1.0)
-            for index in range(count)
-        ]
+        gaps = (
+            [1.0] if count == 1 else [
+                ((axis_levels[(index + 1) % count] - axis_levels[index]) % 1.0)
+                for index in range(count)
+            ]
+        )
         expected_gap = 1.0 / count
         if any(abs(gap - expected_gap) > tolerance for gap in gaps):
             raise QEWannierMeshError(
