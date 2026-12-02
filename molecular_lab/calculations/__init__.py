@@ -90,6 +90,7 @@ __all__ = [
     "QEXMLParseError", "QESavedKPointData",
     "parse_qe_data_file_schema", "read_qe_data_file_schema",
     "map_qe_saved_kpoints_to_regular_mesh",
+    "validate_wannier_kpoint_order",
     "FatBandCharacterTrackPoint", "FatBandCharacterTracking",
     "track_fatband_character",
     "BandEdgePDOSAnalysis", "PDOSWindowSummary", "ProjectedDOSAggregate",
