@@ -31,6 +31,9 @@ SUPPORTED_TYPES = {
 
 
 def _tuple_tree(value: Any) -> Any:
+    from dataclasses import fields, is_dataclass
+    if is_dataclass(value):
+        return {field.name: _tuple_tree(getattr(value, field.name)) for field in fields(value)}
     if isinstance(value, tuple):
         return [_tuple_tree(item) for item in value]
     if isinstance(value, list):
