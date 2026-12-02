@@ -74,7 +74,7 @@ The DFT execution API is synchronous and deliberately limited. A persistent job 
 
 ## Open decisions
 
-The UI framework, persistence technology, job scheduler, internal unit convention, and scientific validation policy will be selected during implementation and documented here when decided.
+The desktop UI framework is selected: PySide6 / Qt, packaged independently under ui/. Persistence technology, production job scheduler, internal unit convention, and scientific validation policy remain open decisions.
 
 ## Implementation status
 
@@ -103,3 +103,10 @@ The common execution result now optionally carries BandStructureData, DensityOfS
 The common DFT result can now carry `ProjectedDensityOfStatesData` alongside total DOS. QE PDOS execution reuses the SCF and NSCF prerequisite stages and invokes `projwfc.x` when `DFTOutput.PROJECTED_DOS` is requested. The parser preserves atom index, element symbol, pseudopotential wavefunction index, angular momentum, spin channel, local orbital DOS, and each angular component.
 
 The current parser supports collinear scalar-relativistic s/p/d/f output files. It retains QE's component ordering and maps the documented p and d components to p_z/p_x/p_y and d_z2/d_zx/d_zy/d_x2-y2/d_xy labels. It does not reinterpret projections as unique observables: they depend on the atomic wavefunctions in the selected pseudopotentials. Fully relativistic j-resolved, k-resolved and non-collinear PDOS formats are not parsed. Workflow tests mock QE executables; no physical calculation is claimed.
+
+
+## Desktop UI boundary (UI-01)
+
+The optional desktop application lives in ui/src/molecular_lab_ui/ and depends on PySide6. It is a presentation package, not a scientific-core dependency. The first shell provides project-folder browsing, a structure-view placeholder and a presentation-only job table.
+
+The UI must not perform chemistry/DFT calculations or launch solver processes from widget code. It should call explicit application-layer services; long-running work must run outside the Qt event loop. A future 3D viewer consumes existing structure records and must preserve atom/site ordering and units. UI-01 does not implement 3D rendering, editing, calculation setup, queue persistence or cancellation.

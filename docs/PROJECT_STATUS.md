@@ -1227,3 +1227,16 @@ The user requested that WOV-12 and WOV-13 no longer hold up the implementation r
 - A future real executable/reference-crystal run may be added as optional external evidence, but it does not block the current parser/API work.
 
 Latest supporting CI: https://github.com/benimprojem/MolecularLab/actions/runs/46817638826 (421 passed, 1 skipped with RDKit; 416 passed, 6 skipped without RDKit).
+
+
+## UI-01 — Desktop workspace scaffold (2026-12-02)
+
+**Decision:** PySide6 / Qt is selected for the optional cross-platform desktop UI. The UI is a separate installable package under ui/; the scientific core does not depend on PySide6.
+
+**Created:** ui/pyproject.toml, the molecular_lab_ui package and a runnable shell. UI-01 includes project-folder opening and browsing, a clearly labeled structure-view placeholder, and a presentation-only job table.
+
+**Scope boundary:** No 3D renderer, structure editing, calculation submission, persistent job queue, cancellation, or real solver execution is implemented by this scaffold.
+
+**Launch:** python -m pip install -e ./ui, then python -m molecular_lab_ui.
+
+**Next:** UI-02 — define a project metadata/open contract and connect the viewer to existing ordered molecular/crystal structure records. Keep Qt out of the domain/calculation modules.

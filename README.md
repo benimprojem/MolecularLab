@@ -78,9 +78,9 @@ Dependencies are optional by workflow; importing the core data models does not i
 | QE/Wannier90 Bloch-overlap workflow | **QE `pw2wannier90.x` + Wannier90 `wannier90.x`**, plus the same QE NSCF save; requires a full regular mesh and explicit projection setup |
 | GPAW calculations | **GPAW + ASE**, with the required GPAW PAW setups available locally |
 | Automated tests | **pytest**; **RDKit** is installed only for the RDKit-enabled test job |
-| Desktop UI | Framework not selected yet; no UI dependency is fixed |
+| Desktop UI | Optional **PySide6 / Qt** package in `ui/`; install with `python -m pip install -e ./ui` |
 
-See [the dependency guide](docs/DEPENDENCIES.md) for component boundaries and setup notes.
+See [the dependency guide](docs/DEPENDENCIES.md) for component boundaries and setup notes. The initial desktop workspace is documented in [ui/README.md](ui/README.md).
 
 
 ## 5. Large systems and metamaterials

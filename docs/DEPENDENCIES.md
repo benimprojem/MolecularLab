@@ -23,7 +23,7 @@ Molecular Lab keeps scientific backends optional. Core records and chemistry uti
 | QE/Wannier90 Bloch-state overlaps | QE `pw2wannier90.x` and Wannier90 `wannier90.x` | Optional; requires a compatible full regular-mesh NSCF save, `.nnkp` setup and explicit projection configuration. No real overlap run has yet been validated. |
 | GPAW execution | GPAW and ASE | GPAW must have access to the PAW setups required by the selected elements. QE UPF files are not GPAW setups. |
 | Automated tests | pytest | RDKit is an optional test-matrix dependency; workflow tests mock external QE executables. |
-| Desktop interface | Not selected | The UI framework and its dependencies will be documented after a framework decision. |
+| Desktop interface | Optional **PySide6** (Qt 6) | Install with `python -m pip install -e ./ui`; launch with `python -m molecular_lab_ui`. Core modules do not require PySide6. |
 
 ## Workflow-specific notes
 
