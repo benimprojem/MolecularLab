@@ -247,8 +247,8 @@ class CalculationSetupPanel(QWidget):
                         band_path=None,band_path_ref="",dos=None,qe_band_overlap_tracking=False)
                     stages.append(("pw.x SCF prerequisite",prepare_pw_input(structure,scf_settings)))
                 stages.append(("pw.x task input",prepare_pw_input(structure,settings)))
-                rendered=[("pw.x",item.input_text) for item in stages]
-                warnings=[]
+                rendered=[(name,prepared.input_text) for name,prepared in stages]
+                warnings=[warning for _,prepared in stages for warning in prepared.warnings]
                 if settings.task is DFTTask.BANDS:
                     post=prepare_qe_bands_postprocess_input(settings)
                     rendered.append(("bands.x",post.input_text))
