@@ -1260,9 +1260,7 @@ def test_validate_wannier_dataset_compatibility_rejects_amn_dimension_and_projec
     wrong_bands = parse_wannier_amn("""wrong bands
 1 2 1
 1 1 1 0.0 0.0
-1 2 1 0.0 0.0
 1 1 2 0.0 0.0
-1 2 2 0.0 0.0
 """)
     wrong_kpoints = parse_wannier_amn("""wrong kpoints
 2 1 1
