@@ -1,0 +1,81 @@
+name: Real Quantum ESPRESSO silicon validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/qe-real-smoke.yml"
+      - "examples/qe_silicon_fatbands.py"
+      - "molecular_lab/calculations/**"
+      - "molecular_lab/structures/**"
+
+jobs:
+  qe-silicon-fatbands:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Quantum ESPRESSO
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y quantum-espresso
+          command -v pw.x
+          command -v bands.x
+          command -v projwfc.x
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ase numpy
+
+      - name: Download and validate PBE silicon UPF
+        run: |
+          mkdir -p .test-data
+          curl --fail --location --retry 3 \
+            "https://sources.debian.org/data/main/q/quantum-espresso-data-sssp/1.3.0-3/Si.pbe-n-rrkjus_psl.1.0.0.UPF" \
+            --output .test-data/Si.pbe-n-rrkjus_psl.1.0.0.UPF
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p = Path(".test-data/Si.pbe-n-rrkjus_psl.1.0.0.UPF")
+          raw = p.read_text(encoding="utf-8")
+          required = ("<UPF", 'element="Si"', 'functional="PBE"', 'pseudo_type="USPP"')
+          missing = [item for item in required if item not in raw]
+          if missing:
+              raise SystemExit(f"Downloaded file is not the expected Si PBE USPP UPF: {missing}")
+          print("UPF bytes:", p.stat().st_size)
+          print("UPF SHA256:", hashlib.sha256(p.read_bytes()).hexdigest())
+          print("UPF header validation: PASS")
+          PY
+
+      - name: Run real QE SCF, bands, projections and fat-band pipeline
+        env:
+          OMP_NUM_THREADS: "1"
+        run: |
+          python examples/qe_silicon_fatbands.py \
+            --pseudo .test-data/Si.pbe-n-rrkjus_psl.1.0.0.UPF \
+            --pseudo-family "SSSP 1.3.0 PBE / PSlibrary 1.0.0 USPP" \
+            --pseudo-source "https://sources.debian.org/src/quantum-espresso-data-sssp/1.3.0-3/Si.pbe-n-rrkjus_psl.1.0.0.UPF" \
+            --pseudo-license "GPL-2.0-or-later (PSlibrary 1.0.0)" \
+            --ecutwfc-ry 44 --ecutrho-ry 176 \
+            --kmesh 4 --points-per-segment 6 \
+            --workdir calculations/qe-silicon-fatbands
+
+      - name: Upload real solver outputs and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qe-silicon-real-run
+          path: |
+            calculations/qe-silicon-fatbands/
+            .test-data/Si.pbe-n-rrkjus_psl.1.0.0.UPF
+          if-no-files-found: warn
+          retention-days: 30
