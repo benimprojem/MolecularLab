@@ -92,6 +92,9 @@ class MainWindow(QMainWindow):
         self._job_panel.refreshRequested.connect(self.refresh_jobs)
         self._job_panel.runSelectedRequested.connect(self._run_job)
         self._job_panel.showResultsRequested.connect(self._show_job_results)
+        self._job_panel.selectionChanged.connect(self._show_job_results)
+        self._job_panel.cancelSelectedRequested.connect(self._cancel_queued_job)
+        self._job_panel.compareSelectedRequested.connect(self._compare_selected_jobs)
         dock.setWidget(self._job_panel)
         self._job_dock = dock
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
@@ -261,6 +264,41 @@ class MainWindow(QMainWindow):
         self._thread_pool.start(worker)
         self.statusBar().showMessage(f"Started {job.name} in background.")
 
+
+    def _cancel_queued_job(self,job_id):
+        if self._job_store is None:
+            return
+        try:
+            job=self._job_store.get(job_id)
+            if job.status is not JobStatus.QUEUED:
+                QMessageBox.information(
+                    self,"Cancellation unavailable",
+                    "Only queued jobs can currently be cancelled safely. Running solver processes are not force-stopped.",
+                )
+                return
+            self._job_store.transition(
+                job_id,JobStatus.CANCELLED,stage="Cancelled before execution",
+                error_message="Cancelled by user while queued; no solver was started.",
+            )
+        except (KeyError,ValueError) as exc:
+            QMessageBox.warning(self,"Cannot cancel job",str(exc))
+            return
+        self.refresh_jobs()
+        self.statusBar().showMessage(f"Queued job {job_id} cancelled; no solver process was started.")
+
+    def _compare_selected_jobs(self,job_ids):
+        if self._job_store is None or self._project is None:
+            return
+        jobs=[]
+        for job_id in job_ids:
+            try:
+                jobs.append(self._job_store.get(job_id))
+            except KeyError:
+                continue
+        self._results_panel.compare_jobs(jobs,self._project.root)
+        self._results_dock.show()
+        self._results_dock.raise_()
+
     def _show_job_results(self, job_id):
         if self._job_store is None:
             return
@@ -269,7 +307,7 @@ class MainWindow(QMainWindow):
         except KeyError:
             self._results_panel.clear_result("Selected job record no longer exists.")
             return
-        self._results_panel.show_job(job)
+        self._results_panel.show_job(job,self._project.root if self._project else None)
         self._results_dock.show()
         self._results_dock.raise_()
 
