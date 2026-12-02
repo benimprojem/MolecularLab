@@ -67,7 +67,7 @@ CI:
 - [x] Add versioned JSON persistence/readback for band structure, DOS, PDOS and fat-band domain records (UI-05B data layer)
 - [x] Add dependency-free SVG rendering for band structure, total DOS and atom/wavefunction PDOS
 - [x] Connect persisted band/DOS/PDOS artifacts to the Results UI Plot tab
-- [ ] Integrate existing fat-band plot-data + SVG renderer (requires explicit path + lattice context)
+- [x] Integrate existing fat-band plot-data + SVG renderer using explicitly persisted BandPath + lattice context
 - [ ] Add synchronized selection and material/result comparison
 
 ## UI-06 — Material discovery
@@ -88,3 +88,6 @@ CI:
 **UI-05B (2026-12-02): DONE.** Added `molecular_lab.calculations.result_artifacts` with the versioned `molecular-lab-electronic-structure/v1` JSON format. Supports band structures, DOS, PDOS and fat-band datasets using an explicit type whitelist, domain-record reconstruction/validation, strict JSON (no NaN/Infinity), provenance metadata, and atomic file replacement. Round-trip tests use synthetic data. Python tests and Qt/OpenGL smoke passed on commit `557a6052` (runs [46935518521](https://github.com/benimprojem/MolecularLab/actions/runs/46935518521), [46935518558](https://github.com/benimprojem/MolecularLab/actions/runs/46935518558)). No solver output was generated.
 
 **UI-05C (2026-12-02):** Added `molecular_lab.calculations.electronic_structure_svg` with SVG renderers for band structures, DOS and atom/wavefunction-resolved PDOS. The Results panel now discovers supported versioned artifacts in job output files and renders them in its Plot tab. It keeps energy/DOS units explicit, displays the Fermi reference when supplied, and does not normalize or alter source data. Synthetic SVG and panel integration tests are included. Fat-band plotting remains open because it requires explicit path + lattice context.
+
+
+**UI-05D (2026-12-02):** The persisted-job worker now accepts QE BANDS and DOS tasks (GPAW BANDS/DOS remain explicitly unsupported), writes returned band/DOS/PDOS/fat-band domain records as versioned electronic-structure artifacts, and records artifact references in the execution summary. Fat-band artifacts carry the exact BandPath and input lattice provenance; the Results Plot tab uses that context to render fat bands and refuses to infer missing context. Worker capability regression coverage was updated. This is code integration only: no real QE/GPAW solver calculation has yet been run.
