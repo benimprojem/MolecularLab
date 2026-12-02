@@ -845,24 +845,16 @@ above; do not rewrite completed history merely to make the board look current.
 
 ### Execution order and working rules
 
-1. Complete **WOV-09** first: compose already-tested edge assignments. Do not
-   change the parser, mesh graph, path-edge extraction, MMN selector or
-   `.nnkp` serializer unless a concrete defect is found.
-2. Implement **WOV-10** with an explicit energy input and tolerance. Individual
-   Hungarian assignments remain valid only for isolated bands; unresolved
-   degenerate groups must be represented as subspaces and compared through
-   singular values/principal overlaps.
-3. Complete **WOV-11** with synthetic end-to-end tests and run both CI
-   environments (RDKit enabled and disabled).
-4. Only then proceed to **WOV-12/WOV-13** when the real external calculation
-   environment is available. Synthetic tests must never be described as a
-   real QE/Wannier90 run.
-5. Keep unsupported spinor/automatic projection modes deferred; do not mix
-   them into the scalar-spin path-tracking milestone.
+1. Treat **WOV-01 through WOV-11** as closed. Do not reimplement them unless
+   a reproducible regression or newly discovered interface defect is found.
+2. **WOV-12/WOV-13** require a real QE/Wannier90 installation and a matching
+   full regular-mesh NSCF save. Until those external prerequisites exist,
+   improve only synthetic validation, diagnostics and documented contracts.
+3. Keep unsupported spinor/automatic projection modes deferred under
+   **WOV-14**; do not mix them into the validated scalar-spin API.
 
 ### Session hand-off snapshot
 
-- **Last completed item:** WOV-08 — single-edge maximum-overlap assignment.
 - **Last completed item:** WOV-11 — degeneracy-aware group analysis along a path.
 - **Current active item:** WOV-12 — real QE/Wannier90 interface validation, blocked on external calculation environment.
 - **Implementation commits:** `8bc999f2fc7874db1d106a0c82662d14cc1ca5d5`
@@ -873,11 +865,11 @@ above; do not rewrite completed history merely to make the board look current.
   verify MMN edge identities, band dimensions and ordering. Until then, keep
   external validation explicitly BLOCKED; continue only synthetic hardening.
 - **Last recorded CI for active code:** run
-  [46794598725](https://github.com/benimprojem/MolecularLab/actions/runs/46794598725)
-  — RDKit enabled: 371 passed, 1 skipped; without RDKit: 366 passed, 6 skipped.
+  [46798272306](https://github.com/benimprojem/MolecularLab/actions/runs/46798272306)
+  — RDKit enabled: 383 passed, 1 skipped; without RDKit: 378 passed, 6 skipped.
 - **Real calculation status:** no real QE/Wannier90 calculation has been run.
   Do not request or imply that a real QE XML fixture already exists.
-- **No-repeat rule:** WOV-01 through WOV-08 are closed. Reopen only if a
+- **No-repeat rule:** WOV-01 through WOV-11 are closed. Reopen only if a
   reproducible regression or newly discovered interface incompatibility is
   recorded, and link it to a new issue/task rather than silently restarting it.
 
