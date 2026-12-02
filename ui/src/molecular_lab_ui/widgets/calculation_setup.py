@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QMessageBox,QPlainTextEdit,QPushButton,QTableWidget,QTableWidgetItem,
     QVBoxLayout,QWidget,
 )
-from molecular_lab.calculations.ase_bridge import ASEUnavailableError
+from molecular_lab.calculations.ase_bridge import ASEBridgeError
 from molecular_lab.calculations.quantum_espresso import (
     QuantumEspressoInputError, prepare_pw_input, prepare_qe_bands_postprocess_input,
     prepare_qe_dos_postprocess_input, prepare_qe_projected_dos_postprocess_input,
@@ -269,7 +269,7 @@ class CalculationSetupPanel(QWidget):
                 preview="GPAW input preview only — no calculator was run.\n\nCalculator parameters:\n"+repr(dict(prepared.calculator_parameters))
                 preview+="\n\nAdapter notes:\n"+"\n".join("- "+warning for warning in prepared.warnings)
                 preview+="\n\nPAW setup availability, GPAW runtime, convergence and scientific suitability are not verified by this preview."
-        except (ASEUnavailableError,QuantumEspressoInputError,GPAWInputError,TypeError,ValueError) as exc:
+        except (ASEBridgeError,QuantumEspressoInputError,GPAWInputError,TypeError,ValueError) as exc:
             self.preview.setPlainText("Backend input preview unavailable:\n"+str(exc))
             return None
         self.preview.setPlainText(preview)
