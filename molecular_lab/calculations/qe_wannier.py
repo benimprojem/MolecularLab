@@ -374,6 +374,65 @@ def build_regular_mesh_neighbor_links(
                 ))
     return tuple(links)
 
+
+def render_wannier_nnkpts_block(
+    neighbor_links: Sequence[QEKPointNeighbor],
+    *,
+    number_of_kpoints: int,
+) -> str:
+    """Render a validated Wannier90 .nnkp nnkpts block.
+
+    K-point indices in QEKPointNeighbor are zero-based; the emitted Wannier90
+    block uses one-based indices. All source k-points must have the same
+    positive number of neighbors, as required by the .nnkp format.
+    """
+    if (
+        isinstance(number_of_kpoints, bool)
+        or not isinstance(number_of_kpoints, int)
+        or number_of_kpoints < 1
+    ):
+        raise QEWannierMeshError("number_of_kpoints must be a positive integer")
+    if not neighbor_links:
+        raise QEWannierMeshError("neighbor_links cannot be empty")
+    if any(not isinstance(link, QEKPointNeighbor) for link in neighbor_links):
+        raise QEWannierMeshError("neighbor_links must contain QEKPointNeighbor records")
+
+    grouped: list[list[QEKPointNeighbor]] = [
+        [] for _ in range(number_of_kpoints)
+    ]
+    seen: set[tuple[int, int, tuple[int, int, int]]] = set()
+    for link in neighbor_links:
+        if link.source_kpoint_index >= number_of_kpoints:
+            raise QEWannierMeshError("neighbor source index is outside the k-point list")
+        if link.neighbor_kpoint_index >= number_of_kpoints:
+            raise QEWannierMeshError("neighbor target index is outside the k-point list")
+        key = (
+            link.source_kpoint_index,
+            link.neighbor_kpoint_index,
+            link.reciprocal_shift,
+        )
+        if key in seen:
+            raise QEWannierMeshError("neighbor graph contains a duplicate link")
+        seen.add(key)
+        grouped[link.source_kpoint_index].append(link)
+
+    counts = {len(group) for group in grouped}
+    if 0 in counts or len(counts) != 1:
+        raise QEWannierMeshError(
+            "every k-point must have the same positive number of neighbors"
+        )
+    neighbors_per_kpoint = counts.pop()
+    lines = ["begin nnkpts", str(neighbors_per_kpoint)]
+    for source_index, group in enumerate(grouped):
+        for link in group:
+            gx, gy, gz = link.reciprocal_shift
+            lines.append(
+                f"{source_index + 1} {link.neighbor_kpoint_index + 1} "
+                f"{gx} {gy} {gz}"
+            )
+    lines.append("end nnkpts")
+    return "\n".join(lines)
+
 def _float_token(value: str) -> float:
     return float(value.replace("D", "E").replace("d", "e"))
 
