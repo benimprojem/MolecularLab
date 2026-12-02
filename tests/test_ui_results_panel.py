@@ -95,3 +95,36 @@ def test_results_panel_renders_persisted_dos_artifact(tmp_path, app):
     assert panel.show_job(job, tmp_path)
     assert "DOS ·" in panel.plot_status.text()
     assert panel.tabs.currentIndex() == 1
+
+
+def test_results_panel_compares_persisted_jobs_and_only_deltas_matching_setup(tmp_path, app):
+    summaries=[]
+    jobs=[]
+    settings={
+        "exchange_correlation":"PBE",
+        "energy_cutoff":{"value":40,"unit":"Ry"},
+        "kpoint_mesh":{"mesh":[4,4,4]},
+    }
+    for index,energy in enumerate((-10.0,-9.9),1):
+        path=tmp_path/f"job-{index}"/"execution-summary.json"
+        path.parent.mkdir()
+        path.write_text(json.dumps({
+            "format":"molecular-lab-execution-summary/v1",
+            "job_id":f"j{index}","task":"scf","backend":"qe",
+            "status":"succeeded","converged":True,
+            "total_energy":{"value":energy,"unit":"eV"},
+            "settings_snapshot":settings,
+            "input_structure_file":"structures/si.json",
+            "optimized_structure_file":None,
+        }),encoding="utf-8")
+        summaries.append(path)
+        jobs.append(SimpleNamespace(
+            name=f"Si SCF {index}",job_id=f"j{index}",task="scf",backend="qe",
+            status=SimpleNamespace(value="succeeded"),output_files=(str(path),),
+        ))
+    panel=ResultsPanel()
+    assert panel.compare_jobs(jobs,tmp_path)
+    report=panel.comparison.toPlainText()
+    assert "Si SCF 1" in report and "Si SCF 2" in report
+    assert "Energy range within matching recorded setup: 0.1 eV" in report
+    assert panel.tabs.currentIndex()==2
