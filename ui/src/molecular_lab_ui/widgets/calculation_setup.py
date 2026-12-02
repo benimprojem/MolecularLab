@@ -1,0 +1,238 @@
+"""Qt form for constructing validated backend-neutral DFT settings (no execution)."""
+from __future__ import annotations
+import importlib.util
+import shutil
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QCheckBox,QComboBox,QFormLayout,QGridLayout,QGroupBox,QLabel,QLineEdit,
+    QMessageBox,QPlainTextEdit,QPushButton,QTableWidget,QTableWidgetItem,
+    QVBoxLayout,QWidget,
+)
+from molecular_lab.calculations.dft_settings import (
+    BandPath,BandPathPoint,ConvergenceSettings,DOSSettings,DFTCalculationSettings,
+    DFTOutput,DFTTask,EnergyCutoff,EnergyUnit,KPointMesh,PseudopotentialReference,
+    SmearingScheme,SmearingSettings,
+)
+from molecular_lab.structures.crystal import CrystalStructure
+
+class CalculationSetupPanel(QWidget):
+    settingsValidated=Signal(object)
+
+    def __init__(self,parent=None):
+        super().__init__(parent)
+        self._structure: CrystalStructure | None=None
+        root=QVBoxLayout(self)
+        self.backend=QComboBox()
+        self.backend.addItem("Quantum ESPRESSO","qe")
+        self.backend.addItem("GPAW","gpaw")
+        self.task=QComboBox()
+        self.task.currentIndexChanged.connect(self._update_task_sections)
+        self.backend.currentIndexChanged.connect(self._update_tasks)
+        self.xc=QLineEdit()
+        self.xc.setPlaceholderText("Functional identifier (e.g. PBE; no automatic selection)")
+        self.cutoff=QLineEdit()
+        self.cutoff.setPlaceholderText("Required")
+        self.cutoff_unit=QComboBox()
+        for unit in EnergyUnit:
+            self.cutoff_unit.addItem(unit.value,unit)
+        self.kx=QLineEdit("1");self.ky=QLineEdit("1");self.kz=QLineEdit("1")
+        grid=QGridLayout()
+        grid.addWidget(QLabel("Mesh x"),0,0);grid.addWidget(self.kx,0,1)
+        grid.addWidget(QLabel("y"),0,2);grid.addWidget(self.ky,0,3)
+        grid.addWidget(QLabel("z"),0,4);grid.addWidget(self.kz,0,5)
+        self.spin=QCheckBox("Spin polarized")
+        self.soc=QCheckBox("Spin-orbit coupling")
+        self.smearing=QComboBox()
+        for scheme in SmearingScheme:
+            self.smearing.addItem(scheme.value,scheme)
+        self.smearing_width=QLineEdit()
+        self.smearing_width.setPlaceholderText("Optional width in eV")
+        self.energy_tol=QLineEdit("1e-6")
+        self.force_tol=QLineEdit()
+        self.force_tol.setPlaceholderText("Required by relaxation execution")
+        self.stress_tol=QLineEdit()
+        self.stress_tol.setPlaceholderText("Required by variable-cell execution")
+        self.max_iter=QLineEdit("100")
+        self.density_tol=QLineEdit()
+        form=QFormLayout()
+        form.addRow("Backend",self.backend)
+        form.addRow("Task",self.task)
+        form.addRow("Exchange-correlation",self.xc)
+        cutoff_row=QGridLayout();cutoff_row.addWidget(self.cutoff,0,0);cutoff_row.addWidget(self.cutoff_unit,0,1)
+        form.addRow("Plane-wave cutoff",cutoff_row)
+        form.addRow("K-point mesh",grid)
+        form.addRow("Spin",self.spin);form.addRow("SOC",self.soc)
+        smear_row=QGridLayout();smear_row.addWidget(self.smearing,0,0);smear_row.addWidget(self.smearing_width,0,1)
+        form.addRow("Smearing",smear_row)
+        conv=QFormLayout()
+        conv.addRow("Energy tolerance (eV)",self.energy_tol)
+        conv.addRow("Force tolerance (eV/Å)",self.force_tol)
+        conv.addRow("Stress tolerance (GPa)",self.stress_tol)
+        conv.addRow("Density tolerance",self.density_tol)
+        conv.addRow("Maximum SCF iterations",self.max_iter)
+        form.addRow("Convergence",conv)
+        root.addLayout(form)
+
+        self.pseudo_table=QTableWidget(0,4)
+        self.pseudo_table.setHorizontalHeaderLabels(("Element","UPF file","Family","Source"))
+        self.pseudo_table.horizontalHeader().setStretchLastSection(True)
+        pseudo_box=QGroupBox("QE pseudopotential references (required for QE; not used by GPAW)")
+        pseudo_layout=QVBoxLayout(pseudo_box);pseudo_layout.addWidget(self.pseudo_table)
+        root.addWidget(pseudo_box)
+
+        self.band_path=QPlainTextEdit()
+        self.band_path.setPlaceholderText("For BANDS, one vertex per line: label  kx  ky  kz  points_to_next\nExample: G 0 0 0 20")
+        self.band_path.setMaximumHeight(100)
+        self.dos_min=QLineEdit();self.dos_min.setPlaceholderText("Required, eV")
+        self.dos_max=QLineEdit();self.dos_max.setPlaceholderText("Required, eV")
+        self.dos_points=QLineEdit("2001")
+        self.dos_width=QLineEdit("0.05")
+        self.projected_dos=QCheckBox("Request atom/orbital PDOS (QE supported subset)")
+        dos_grid=QGridLayout()
+        for i,(label,widget) in enumerate((("E min",self.dos_min),("E max",self.dos_max),("Points",self.dos_points),("Broadening eV",self.dos_width))):
+            dos_grid.addWidget(QLabel(label),i//2,(i%2)*2);dos_grid.addWidget(widget,i//2,(i%2)*2+1)
+        self.band_group=QGroupBox("Band path")
+        band_layout=QVBoxLayout(self.band_group);band_layout.addWidget(self.band_path)
+        self.dos_group=QGroupBox("DOS window")
+        dos_layout=QVBoxLayout(self.dos_group);dos_layout.addLayout(dos_grid);dos_layout.addWidget(self.projected_dos)
+        root.addWidget(self.band_group);root.addWidget(self.dos_group)
+
+        self.backend_status=QLabel()
+        self.backend_status.setWordWrap(True)
+        root.addWidget(self.backend_status)
+        self.validate_button=QPushButton("Validate Settings")
+        self.validate_button.clicked.connect(self.validate_and_preview)
+        root.addWidget(self.validate_button)
+        self.preview=QPlainTextEdit()
+        self.preview.setReadOnly(True)
+        self.preview.setMaximumHeight(150)
+        root.addWidget(self.preview)
+        self._update_tasks()
+        self._refresh_backend_status()
+
+    def set_structure(self,structure: CrystalStructure | None):
+        self._structure=structure
+        self.pseudo_table.setRowCount(0)
+        if structure is not None:
+            for element in sorted(structure.composition_by_site):
+                row=self.pseudo_table.rowCount();self.pseudo_table.insertRow(row)
+                self.pseudo_table.setItem(row,0,QTableWidgetItem(element))
+                for col in range(1,4):
+                    self.pseudo_table.setItem(row,col,QTableWidgetItem(""))
+        self.preview.setPlainText("Selected structure: "+(structure.structure_id if structure else "none"))
+        self._refresh_backend_status()
+
+    def _update_tasks(self,*_):
+        backend=self.backend.currentData()
+        tasks=[DFTTask.SCF,DFTTask.RELAX,DFTTask.VC_RELAX]
+        if backend=="qe":
+            tasks.extend((DFTTask.BANDS,DFTTask.DOS))
+        previous=self.task.currentData()
+        self.task.blockSignals(True);self.task.clear()
+        for task in tasks:self.task.addItem(task.value.upper(),task)
+        idx=self.task.findData(previous)
+        self.task.setCurrentIndex(idx if idx>=0 else 0)
+        self.task.blockSignals(False)
+        self._update_task_sections()
+        self._refresh_backend_status()
+
+    def _update_task_sections(self,*_):
+        task=self.task.currentData()
+        self.band_group.setVisible(task is DFTTask.BANDS)
+        self.dos_group.setVisible(task is DFTTask.DOS)
+
+    def _refresh_backend_status(self):
+        ase=importlib.util.find_spec("ase") is not None
+        if self.backend.currentData()=="qe":
+            exe=shutil.which("pw.x") is not None
+            self.backend_status.setText(f"QE capability: SCF/RELAX/VC_RELAX/BANDS/DOS (PDOS subset). pw.x: {'found' if exe else 'not found'}; ASE: {'installed' if ase else 'not installed'}. Availability is not execution approval.")
+        else:
+            gpaw=importlib.util.find_spec("gpaw") is not None
+            self.backend_status.setText(f"GPAW capability: SCF/RELAX/VC_RELAX only. GPAW: {'installed' if gpaw else 'not installed'}; ASE: {'installed' if ase else 'not installed'}. PAW setups and runtime preflight are not checked here.")
+
+    @staticmethod
+    def _number(text,label,*,optional=False,integer=False):
+        value=text.strip()
+        if not value and optional:return None
+        if not value:raise ValueError(f"{label} is required")
+        try:return int(value) if integer else float(value)
+        except ValueError as exc:raise ValueError(f"{label} must be {'an integer' if integer else 'a number'}") from exc
+
+    def _parse_band_path(self):
+        points=[]
+        for line_no,line in enumerate(self.band_path.toPlainText().splitlines(),1):
+            line=line.split("#",1)[0].strip()
+            if not line:continue
+            fields=line.split()
+            if len(fields)!=5:
+                raise ValueError(f"Band path line {line_no}: expected label kx ky kz points_to_next")
+            try:
+                coordinates=tuple(float(x) for x in fields[1:4])
+                count=int(fields[4])
+            except ValueError as exc:
+                raise ValueError(f"Band path line {line_no}: invalid numeric value") from exc
+            points.append(BandPathPoint(coordinates,fields[0],count))
+        return BandPath(tuple(points))
+
+    def build_settings(self):
+        if self._structure is None:raise ValueError("select a structure before configuring a calculation")
+        task=self.task.currentData()
+        cutoff=EnergyCutoff(self._number(self.cutoff.text(),"Plane-wave cutoff"),self.cutoff_unit.currentData())
+        mesh=KPointMesh((self._number(self.kx.text(),"K-point x",integer=True),self._number(self.ky.text(),"K-point y",integer=True),self._number(self.kz.text(),"K-point z",integer=True)))
+        pseudo={}
+        for row in range(self.pseudo_table.rowCount()):
+            element=self.pseudo_table.item(row,0).text()
+            values=[self.pseudo_table.item(row,col).text().strip() for col in range(1,4)]
+            if not any(values):continue
+            if not all(values):raise ValueError(f"pseudopotential row for {element} requires file, family and source")
+            pseudo[element]=PseudopotentialReference(element,values[0],values[1],values[2])
+        width=self._number(self.smearing_width.text(),"Smearing width",optional=True)
+        smearing=SmearingSettings(self.smearing.currentData(),EnergyCutoff(width,EnergyUnit.EV)) if width is not None else None
+        convergence=ConvergenceSettings(
+            energy_tolerance_ev=self._number(self.energy_tol.text(),"Energy tolerance"),
+            force_tolerance_ev_per_angstrom=self._number(self.force_tol.text(),"Force tolerance",optional=True),
+            max_scf_iterations=self._number(self.max_iter.text(),"Maximum SCF iterations",integer=True),
+            density_tolerance=self._number(self.density_tol.text(),"Density tolerance",optional=True),
+            stress_tolerance_gpa=self._number(self.stress_tol.text(),"Stress tolerance",optional=True),
+        )
+        outputs={
+            DFTTask.SCF:(DFTOutput.TOTAL_ENERGY,),
+            DFTTask.RELAX:(DFTOutput.TOTAL_ENERGY,DFTOutput.FORCES),
+            DFTTask.VC_RELAX:(DFTOutput.TOTAL_ENERGY,DFTOutput.FORCES,DFTOutput.STRESS),
+            DFTTask.BANDS:(DFTOutput.BAND_STRUCTURE,),
+            DFTTask.DOS:(DFTOutput.DENSITY_OF_STATES,)+( (DFTOutput.PROJECTED_DOS,) if self.projected_dos.isChecked() else () ),
+        }[task]
+        band_path=self._parse_band_path() if task is DFTTask.BANDS else None
+        dos=None
+        if task is DFTTask.DOS:
+            dos=DOSSettings(self._number(self.dos_min.text(),"DOS minimum"),self._number(self.dos_max.text(),"DOS maximum"),
+                self._number(self.dos_points.text(),"DOS points",integer=True),self._number(self.dos_width.text(),"DOS broadening"))
+        settings=DFTCalculationSettings(
+            task=task,exchange_correlation=self.xc.text().strip(),energy_cutoff=cutoff,kpoint_mesh=mesh,
+            pseudopotentials=pseudo,spin_polarized=self.spin.isChecked(),spin_orbit_coupling=self.soc.isChecked(),
+            smearing=smearing,convergence=convergence,requested_outputs=outputs,band_path=band_path,dos=dos,
+        )
+        if self.backend.currentData()=="qe":
+            settings.validate_for_structure(self._structure)
+        else:
+            mesh.validate_for_structure(self._structure)
+        return settings
+
+    def validate_and_preview(self):
+        try:
+            settings=self.build_settings()
+        except (TypeError,ValueError) as exc:
+            self.preview.setPlainText("Settings validation failed:\n"+str(exc))
+            return None
+        summary=[
+            "Settings object validated; no calculation was submitted.",
+            f"Backend: {self.backend.currentText()}",
+            f"Task: {settings.task.value}",
+            f"XC: {settings.exchange_correlation}",
+            f"Cutoff: {settings.energy_cutoff.value:g} {settings.energy_cutoff.unit.value}",
+            f"K mesh: {settings.kpoint_mesh.grid}",
+            f"Outputs: {', '.join(item.value for item in settings.requested_outputs)}",
+        ]
+        self.preview.setPlainText("\n".join(summary))
+        self.settingsValidated.emit(settings)
+        return settings
