@@ -94,6 +94,7 @@ __all__ = [
     "parse_wannier_win_kpoints", "read_wannier_win_kpoints",
     "validate_wannier_win_kpoint_order",
     "render_wannier_win_kpoints",
+    "validate_qe_neighbor_links",
     "FatBandCharacterTrackPoint", "FatBandCharacterTracking",
     "track_fatband_character",
     "BandEdgePDOSAnalysis", "PDOSWindowSummary", "ProjectedDOSAggregate",
