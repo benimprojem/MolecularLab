@@ -9,6 +9,7 @@ on:
       - "examples/qe_silicon_fatbands.py"
       - "molecular_lab/calculations/**"
       - "molecular_lab/structures/**"
+      - "pyproject.toml"
 
 jobs:
   qe-silicon-fatbands:
@@ -35,6 +36,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install ase numpy
+          python -m pip install --no-deps -e .
 
       - name: Download and validate PBE silicon UPF
         run: |
