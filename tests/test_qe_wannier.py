@@ -195,3 +195,46 @@ def test_regular_mesh_neighbor_links_reject_nonuniform_axis_spacing():
     )
     with pytest.raises(QEWannierMeshError, match="uniformly spaced"):
         build_regular_mesh_neighbor_links(mesh)
+
+
+def test_render_wannier_nnkpts_block_uses_one_based_indices_and_fixed_count():
+    from molecular_lab.calculations.qe_wannier import (
+        build_regular_mesh_neighbor_links, render_wannier_nnkpts_block,
+    )
+
+    mesh = ((0.0, 0.0, 0.0), (0.5, 0.0, 0.0))
+    block = render_wannier_nnkpts_block(
+        build_regular_mesh_neighbor_links(mesh), number_of_kpoints=2
+    )
+    lines = block.splitlines()
+    assert lines[:2] == ["begin nnkpts", "6"]
+    assert lines[-1] == "end nnkpts"
+    assert len(lines) == 2 + 6 * 2 + 1
+    assert lines[2].startswith("1 ")
+    assert lines[8].startswith("2 ")
+
+
+def test_render_wannier_nnkpts_block_rejects_inconsistent_neighbor_counts():
+    from molecular_lab.calculations.qe_wannier import (
+        QEKPointNeighbor, QEWannierMeshError, render_wannier_nnkpts_block,
+    )
+
+    links = (
+        QEKPointNeighbor(0, 1, (0, 0, 0), (1, 0, 0)),
+        QEKPointNeighbor(1, 0, (0, 0, 0), (-1, 0, 0)),
+        QEKPointNeighbor(1, 1, (0, 0, 1), (0, 0, 1)),
+    )
+    with pytest.raises(QEWannierMeshError, match="same positive number"):
+        render_wannier_nnkpts_block(links, number_of_kpoints=2)
+
+
+def test_render_wannier_nnkpts_block_rejects_out_of_range_indices():
+    from molecular_lab.calculations.qe_wannier import (
+        QEKPointNeighbor, QEWannierMeshError, render_wannier_nnkpts_block,
+    )
+
+    with pytest.raises(QEWannierMeshError, match="outside"):
+        render_wannier_nnkpts_block(
+            (QEKPointNeighbor(0, 2, (0, 0, 0), (1, 0, 0)),),
+            number_of_kpoints=2,
+        )
