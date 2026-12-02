@@ -376,6 +376,81 @@ def build_regular_mesh_neighbor_links(
     return tuple(links)
 
 
+def extract_path_neighbor_links(
+    path_indices: Sequence[int],
+    neighbor_links: Sequence[QEKPointNeighbor],
+    *,
+    directions: Sequence[Sequence[int]] | None = None,
+) -> tuple[QEKPointNeighbor, ...]:
+    """Select the exact directed mesh edge for each consecutive path sample.
+
+    Every consecutive pair must be one nearest-neighbor mesh step. Optional
+    signed axis directions disambiguate two-point periodic axes, where + and -
+    steps can share the same source and target indices but have different G
+    shifts. Sparse path vertices and diagonal jumps are rejected; callers must
+    provide the intermediate mesh samples rather than inventing a route.
+    """
+    if isinstance(path_indices, (str, bytes)):
+        raise QEWannierMeshError("path_indices must be a sequence of mesh indices")
+    indices = tuple(path_indices)
+    if not indices:
+        raise QEWannierMeshError("path_indices cannot be empty")
+    if any(
+        isinstance(index, bool) or not isinstance(index, int) or index < 0
+        for index in indices
+    ):
+        raise QEWannierMeshError("path_indices must contain non-negative integers")
+    if isinstance(neighbor_links, (str, bytes)) or not neighbor_links:
+        raise QEWannierMeshError("neighbor_links cannot be empty")
+    if any(not isinstance(link, QEKPointNeighbor) for link in neighbor_links):
+        raise QEWannierMeshError("neighbor_links must contain QEKPointNeighbor records")
+
+    direction_hints = None
+    if directions is not None:
+        if isinstance(directions, (str, bytes)):
+            raise QEWannierMeshError("directions must contain one direction per path segment")
+        direction_hints = tuple(tuple(direction) for direction in directions)
+        if len(direction_hints) != len(indices) - 1:
+            raise QEWannierMeshError(
+                "directions must contain one direction per path segment"
+            )
+        for direction in direction_hints:
+            if (
+                len(direction) != 3
+                or any(isinstance(value, bool) or not isinstance(value, int) for value in direction)
+                or sum(abs(value) for value in direction) != 1
+            ):
+                raise QEWannierMeshError(
+                    "each path direction must be one signed Cartesian axis step"
+                )
+
+    by_pair: dict[tuple[int, int], list[QEKPointNeighbor]] = {}
+    for link in neighbor_links:
+        by_pair.setdefault(
+            (link.source_kpoint_index, link.neighbor_kpoint_index), []
+        ).append(link)
+
+    selected = []
+    for segment_index, (source, target) in enumerate(zip(indices, indices[1:])):
+        candidates = by_pair.get((source, target), [])
+        if direction_hints is not None:
+            candidates = [
+                link for link in candidates
+                if link.direction == direction_hints[segment_index]
+            ]
+        if not candidates:
+            raise QEWannierMeshError(
+                f"path segment {segment_index} ({source} -> {target}) is not "
+                "a matching directed nearest-neighbor mesh link"
+            )
+        if len(candidates) != 1:
+            raise QEWannierMeshError(
+                f"path segment {segment_index} ({source} -> {target}) is ambiguous; "
+                "supply its signed axis direction"
+            )
+        selected.append(candidates[0])
+    return tuple(selected)
+
 def render_wannier_nnkpts_block(
     neighbor_links: Sequence[QEKPointNeighbor],
     *,
