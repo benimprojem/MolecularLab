@@ -661,3 +661,82 @@ def test_qe_xml_path_mapping_rejects_non_saved_data_input():
         map_qe_saved_kpoints_to_regular_mesh(
             ((0.0, 0.0, 0.0),), ((0.0, 0.0, 0.0),)
         )
+
+
+def test_track_bands_along_path_composes_three_edge_permutations():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, track_bands_along_path,
+    )
+
+    def block(source, target, permutation):
+        matrix = tuple(
+            tuple(0.95 + 0j if column == permutation[row] else 0.01 + 0j
+                  for column in range(3))
+            for row in range(3)
+        )
+        return QEBlochOverlapBlock(source, target, (0, 0, 0), 0, matrix)
+
+    result = track_bands_along_path((
+        block(0, 2, (1, 0, 2)),
+        block(2, 1, (2, 0, 1)),
+        block(1, 3, (1, 2, 0)),
+    ))
+    assert result.kpoint_indices == (0, 2, 1, 3)
+    assert result.bands_by_kpoint == (
+        (0, 1, 2), (1, 0, 2), (0, 2, 1), (1, 0, 2),
+    )
+    assert tuple(item.source_to_target for item in result.edge_assignments) == (
+        (1, 0, 2), (2, 0, 1), (1, 2, 0),
+    )
+
+
+def test_track_bands_along_path_can_track_a_selected_initial_subset():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, track_bands_along_path,
+    )
+
+    block = QEBlochOverlapBlock(
+        4, 7, (0, 0, 0), 0,
+        (
+            (0j, 0.9 + 0j, 0j),
+            (0.9 + 0j, 0j, 0j),
+            (0j, 0j, 0.9 + 0j),
+        ),
+    )
+    result = track_bands_along_path((block,), initial_bands=(2, 0))
+    assert result.kpoint_indices == (4, 7)
+    assert result.bands_by_kpoint == ((2, 0), (2, 1))
+
+
+def test_track_bands_along_path_rejects_disconnected_edges_and_dimensions():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, QEWannierMeshError, track_bands_along_path,
+    )
+
+    identity2 = ((1 + 0j, 0j), (0j, 1 + 0j))
+    identity3 = (
+        (1 + 0j, 0j, 0j),
+        (0j, 1 + 0j, 0j),
+        (0j, 0j, 1 + 0j),
+    )
+    first = QEBlochOverlapBlock(0, 1, (0, 0, 0), 0, identity2)
+    disconnected = QEBlochOverlapBlock(2, 3, (0, 0, 0), 0, identity2)
+    wrong_size = QEBlochOverlapBlock(1, 3, (0, 0, 0), 0, identity3)
+    with pytest.raises(QEWannierMeshError, match="disconnected"):
+        track_bands_along_path((first, disconnected))
+    with pytest.raises(QEWannierMeshError, match="dimensions differ"):
+        track_bands_along_path((first, wrong_size))
+
+
+def test_track_bands_along_path_validates_initial_band_selection():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, QEWannierMeshError, track_bands_along_path,
+    )
+
+    block = QEBlochOverlapBlock(
+        0, 1, (0, 0, 0), 0,
+        ((1 + 0j, 0j), (0j, 1 + 0j)),
+    )
+    for selected in ((), (0, 0), (-1,), (2,), (True,)):
+        with pytest.raises(QEWannierMeshError):
+            track_bands_along_path((block,), initial_bands=selected)
