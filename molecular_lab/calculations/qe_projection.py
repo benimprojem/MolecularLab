@@ -114,15 +114,30 @@ class QEAtomicProjectionData:
         if indices != list(range(1, len(wavefunctions) + 1)):
             raise ValueError("atomic wavefunction indices must be contiguous and one-based")
         atom_elements: dict[int, str] = {}
-        atom_wfcs: set[tuple[int, int]] = set()
+        shell_metadata: dict[tuple[int, int], tuple[int, float | None]] = {}
+        orbital_states: set[tuple[int, int, int | None, float | None]] = set()
         for item in wavefunctions:
             previous = atom_elements.setdefault(item.atom_index, item.element)
             if previous != item.element:
                 raise ValueError(f"atom {item.atom_index} has conflicting element metadata")
-            atom_wfc = (item.atom_index, item.wavefunction_index)
-            if atom_wfc in atom_wfcs:
-                raise ValueError(f"duplicate wavefunction index for atom {item.atom_index}")
-            atom_wfcs.add(atom_wfc)
+            # QE's wfc identifies a radial shell, not an individual projector.
+            # A p/d/f shell appears once per magnetic component with the same
+            # wfc number and distinct m labels.
+            shell = (item.atom_index, item.wavefunction_index)
+            shell_signature = (item.angular_momentum, item.total_angular_momentum)
+            previous_shell = shell_metadata.setdefault(shell, shell_signature)
+            if previous_shell != shell_signature:
+                raise ValueError(
+                    f"atomic shell {item.wavefunction_index} for atom {item.atom_index} "
+                    "has conflicting angular-momentum metadata"
+                )
+            orbital_state = (
+                item.atom_index, item.wavefunction_index,
+                item.magnetic_number, item.total_angular_momentum,
+            )
+            if orbital_state in orbital_states:
+                raise ValueError(f"duplicate orbital state for atom {item.atom_index}")
+            orbital_states.add(orbital_state)
         if not atom_elements:
             raise ValueError("atomic wavefunction metadata cannot be empty")
         if sorted(atom_elements) != list(range(1, max(atom_elements) + 1)):
