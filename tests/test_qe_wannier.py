@@ -1495,3 +1495,63 @@ def test_render_wannier_win_kpoints_rejects_non_qe_xml_input():
 
     with pytest.raises(TypeError, match="QESavedKPointData"):
         render_wannier_win_kpoints(((0.0, 0.0, 0.0),))
+
+
+def qe_two_point_mesh_schema_xml():
+    return """<espresso><output>
+      <atomic_structure alat="4.0"><cell>
+        <a1>4.0 0.0 0.0</a1><a2>0.0 4.0 0.0</a2><a3>0.0 0.0 4.0</a3>
+      </cell></atomic_structure>
+      <band_structure><nks>2</nks>
+        <ks_energies><k_point>0.0 0.0 0.0</k_point></ks_energies>
+        <ks_energies><k_point>0.5 0.0 0.0</k_point></ks_energies>
+      </band_structure>
+    </output></espresso>"""
+
+
+def test_qe_neighbor_link_validator_accepts_expected_graph_independent_of_order():
+    from molecular_lab.calculations.qe_wannier import (
+        build_regular_mesh_neighbor_links, parse_qe_data_file_schema,
+        validate_qe_neighbor_links,
+    )
+
+    saved = parse_qe_data_file_schema(qe_two_point_mesh_schema_xml())
+    expected = build_regular_mesh_neighbor_links(saved.crystal_kpoints)
+    validate_qe_neighbor_links(saved, expected)
+    validate_qe_neighbor_links(saved, tuple(reversed(expected)))
+
+
+def test_qe_neighbor_link_validator_rejects_missing_or_wrong_shift_links():
+    from molecular_lab.calculations.qe_wannier import (
+        QEKPointNeighbor, QEWannierMeshError, build_regular_mesh_neighbor_links,
+        parse_qe_data_file_schema, validate_qe_neighbor_links,
+    )
+
+    saved = parse_qe_data_file_schema(qe_two_point_mesh_schema_xml())
+    expected = build_regular_mesh_neighbor_links(saved.crystal_kpoints)
+    with pytest.raises(QEWannierMeshError, match="missing and .*unexpected"):
+        validate_qe_neighbor_links(saved, expected[:-1])
+
+    wrong = list(expected)
+    link = wrong[0]
+    wrong[0] = QEKPointNeighbor(
+        link.source_kpoint_index, link.neighbor_kpoint_index,
+        (link.reciprocal_shift[0] + 1, link.reciprocal_shift[1],
+         link.reciprocal_shift[2]), link.direction,
+    )
+    with pytest.raises(QEWannierMeshError, match="does not match QE XML"):
+        validate_qe_neighbor_links(saved, wrong)
+
+
+def test_qe_neighbor_link_validator_rejects_invalid_saved_data_and_duplicates():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, build_regular_mesh_neighbor_links,
+        parse_qe_data_file_schema, validate_qe_neighbor_links,
+    )
+
+    saved = parse_qe_data_file_schema(qe_two_point_mesh_schema_xml())
+    links = build_regular_mesh_neighbor_links(saved.crystal_kpoints)
+    with pytest.raises(TypeError, match="QESavedKPointData"):
+        validate_qe_neighbor_links(links, links)
+    with pytest.raises(QEWannierMeshError, match="duplicate"):
+        validate_qe_neighbor_links(saved, links + (links[0],))
