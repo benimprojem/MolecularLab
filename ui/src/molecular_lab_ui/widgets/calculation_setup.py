@@ -374,7 +374,7 @@ class CalculationSetupPanel(QWidget):
             if not importlib.util.find_spec("gpaw"):
                 issues.append("GPAW Python package is not installed.")
             notes.append("GPAW PAW setup availability is not checked by this basic preflight.")
-        report=["Basic preflight — no calculation was launched and no directories were created."]
+        report=["Basic preflight — no calculation was launched and no directories were created.",f"Working directory: {work}"]
         if issues:
             report.append("BLOCKED:")
             report.extend("- "+item for item in issues)

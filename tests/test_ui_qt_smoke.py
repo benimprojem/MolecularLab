@@ -89,6 +89,9 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget(tmp_path, monkeypatch
     monkeypatch.setattr("molecular_lab_ui.widgets.calculation_setup.shutil.which",lambda executable: "/fake/bin/"+executable)
     assert setup.preflight(), setup.preview.toPlainText()
     assert "no directories were created" in setup.preview.toPlainText()
+    monkeypatch.setattr("molecular_lab_ui.widgets.calculation_setup.shutil.which",lambda executable: None)
+    assert not setup.preflight()
+    assert "Required executable not found" in setup.preview.toPlainText()
     viewer.close()
 
 def test_main_window_routes_molecular_project_structure_to_viewer(tmp_path):
