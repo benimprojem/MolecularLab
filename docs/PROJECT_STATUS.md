@@ -610,6 +610,6 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   eaf1d770492550e67a9b09617b9faa2e1edf615d,
   54c0c1c693fde962eec9879fb69e27ba32b81285,
   7255f49a78a76487ec652d6b8f659bfb88f10ec2.
-- CI pending.
+- CI passed on final export commit cf450e34f131dd29bc8b27ddaf8feb7c74052fe1:\n  - RDKit enabled: **339 passed, 1 skipped**.\n  - Without RDKit: **334 passed, 6 skipped**.\n  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46783312820.
 - Next: validate the reciprocal-coordinate conversion from current QE XML,
   then create a faithful .nnkp fixture and test the exact QE parser contract.
