@@ -451,6 +451,54 @@ def extract_path_neighbor_links(
         selected.append(candidates[0])
     return tuple(selected)
 
+def extract_path_overlap_blocks(
+    overlap_data: QEBlochOverlapData,
+    path_neighbor_links: Sequence[QEKPointNeighbor],
+) -> tuple[QEBlochOverlapBlock, ...]:
+    """Select MMN overlap blocks matching directed path edges, in path order.
+
+    Matching uses the complete (source, target, reciprocal G) identity.
+    This matters on periodic meshes where the same pair of k-point indices
+    can be connected by distinct directed edges with different G shifts.
+    """
+    if not isinstance(overlap_data, QEBlochOverlapData):
+        raise QEWannierMeshError("overlap_data must be QEBlochOverlapData")
+    if isinstance(path_neighbor_links, (str, bytes)) or not path_neighbor_links:
+        raise QEWannierMeshError("path_neighbor_links cannot be empty")
+    if any(
+        not isinstance(link, QEKPointNeighbor) for link in path_neighbor_links
+    ):
+        raise QEWannierMeshError(
+            "path_neighbor_links must contain QEKPointNeighbor records"
+        )
+
+    blocks_by_edge = {
+        (block.kpoint_index, block.neighbor_kpoint_index, block.reciprocal_shift): block
+        for block in overlap_data.blocks
+    }
+    selected = []
+    for path_position, link in enumerate(path_neighbor_links):
+        if (
+            link.source_kpoint_index >= overlap_data.number_of_kpoints
+            or link.neighbor_kpoint_index >= overlap_data.number_of_kpoints
+        ):
+            raise QEWannierMeshError(
+                f"path edge {path_position} references a k-point outside the MMN data"
+            )
+        key = (
+            link.source_kpoint_index,
+            link.neighbor_kpoint_index,
+            link.reciprocal_shift,
+        )
+        block = blocks_by_edge.get(key)
+        if block is None:
+            raise QEWannierMeshError(
+                f"MMN data is missing path edge {path_position} "
+                f"(source={key[0]}, target={key[1]}, G={key[2]})"
+            )
+        selected.append(block)
+    return tuple(selected)
+
 def render_wannier_nnkpts_block(
     neighbor_links: Sequence[QEKPointNeighbor],
     *,
