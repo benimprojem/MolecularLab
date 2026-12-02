@@ -405,6 +405,20 @@ def test_write_wannier_nnkp_writes_rendered_payload(tmp_path):
     assert destination.read_text(encoding="utf-8") == expected
 
 
+def test_nnkp_renderer_rejects_neighbor_graph_from_different_mesh_order():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, QEWannierProjection, parse_qe_data_file_schema,
+        build_regular_mesh_neighbor_links, render_wannier_nnkp,
+    )
+    saved = parse_qe_data_file_schema(qe_schema_xml().replace("0.25 0.5 0.75", "0.5 0.0 0.0"))
+    wrong_order_mesh = tuple(reversed(saved.crystal_kpoints))
+    wrong_links = build_regular_mesh_neighbor_links(wrong_order_mesh)
+    with pytest.raises(QEWannierMeshError, match="saved QE k-point order"):
+        render_wannier_nnkp(
+            saved, wrong_links, (QEWannierProjection((0, 0, 0), 0, 1, 1),)
+        )
+
+
 def test_render_wannier_nnkpts_block_uses_one_based_indices_and_fixed_count():
     from molecular_lab.calculations.qe_wannier import (
         build_regular_mesh_neighbor_links, render_wannier_nnkpts_block,
