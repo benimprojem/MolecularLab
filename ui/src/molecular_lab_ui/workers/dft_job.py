@@ -5,6 +5,7 @@ from PySide6.QtCore import QObject, QRunnable, Signal
 from molecular_lab.calculations.dft_settings import DFTTask
 from molecular_lab.calculations.execution import execute_dft_calculation, DFTExecutionStatus
 from molecular_lab.calculations.settings_io import dft_settings_from_dict
+from molecular_lab.calculations.result_artifacts import write_electronic_structure_artifact
 from molecular_lab.jobs import JobStatus
 from molecular_lab.structures.crystal import CrystalStructure
 from molecular_lab.structures.io import read_structure, write_crystal_structure
@@ -18,8 +19,10 @@ def execute_persisted_job(job_id, project_root, store, *, executor=execute_dft_c
     store.transition(job_id, JobStatus.PREPARING, stage="Validating snapshot")
     try:
         task = DFTTask(job.task)
-        if task not in (DFTTask.SCF, DFTTask.RELAX, DFTTask.VC_RELAX):
-            raise ValueError("worker supports SCF, RELAX and VC_RELAX only")
+        if task not in (DFTTask.SCF, DFTTask.RELAX, DFTTask.VC_RELAX, DFTTask.BANDS, DFTTask.DOS):
+            raise ValueError("worker does not support this DFT task")
+        if task in (DFTTask.BANDS, DFTTask.DOS) and job.backend.strip().lower() not in ("qe", "quantum_espresso", "quantum-espresso"):
+            raise ValueError(f"{task.value.upper()} execution is currently supported only by Quantum ESPRESSO")
         structure_path = (root / job.structure_file).resolve()
         if not structure_path.is_relative_to(root):
             raise ValueError("structure path escapes project")
@@ -48,6 +51,34 @@ def execute_persisted_job(job_id, project_root, store, *, executor=execute_dft_c
             optimized_path = work / "optimized_structure.json"
             write_crystal_structure(result.optimized_structure, optimized_path)
             outputs.append(str(optimized_path))
+        electronic_artifacts = {}
+        provenance = {
+            "job_id": job_id, "backend": result.backend,
+            "backend_version": result.backend_version, "task": task.value,
+            "exchange_correlation": settings.exchange_correlation,
+            "input_structure_file": job.structure_file,
+        }
+        datasets = (
+            ("band_structure", result.band_structure),
+            ("dos", result.density_of_states),
+            ("pdos", result.projected_density_of_states),
+            ("fatband", result.fat_band_structure),
+        )
+        for artifact_name, dataset in datasets:
+            if dataset is None:
+                continue
+            artifact_path = work / f"{artifact_name}.electronic-structure.json"
+            artifact_provenance = dict(provenance)
+            if artifact_name == "fatband":
+                artifact_provenance["band_path"] = [
+                    {"coordinates": point.coordinates, "label": point.label,
+                     "points_to_next": point.points_to_next}
+                    for point in settings.band_path.points
+                ]
+                artifact_provenance["lattice_vectors_angstrom"] = structure.lattice_vectors_angstrom
+            write_electronic_structure_artifact(artifact_path, dataset, provenance=artifact_provenance)
+            outputs.append(str(artifact_path))
+            electronic_artifacts[artifact_name] = str(artifact_path)
         summary = {
             "format": "molecular-lab-execution-summary/v1",
             "job_id": job_id,
@@ -62,6 +93,7 @@ def execute_persisted_job(job_id, project_root, store, *, executor=execute_dft_c
             "stress": {"values": result.stress_gpa, "unit": "GPa"},
             "return_code": result.return_code,
             "optimized_structure_file": str(optimized_path) if optimized_path else None,
+            "electronic_structure_artifacts": electronic_artifacts,
             "log_file": str(log),
             "settings_snapshot": job.settings_snapshot,
             "input_structure_file": job.structure_file,
