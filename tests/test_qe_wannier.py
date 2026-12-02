@@ -955,7 +955,7 @@ def test_nnkp_mesh_graph_round_trips_against_synthetic_mmn_blocks():
         saved, links, (QEWannierProjection((0.0, 0.0, 0.0), 0, 1, 1),)
     )
     assert "begin nnkpts" in nnkp
-    assert f"\\n{len(links) // saved.number_of_kpoints}\\n" in nnkp
+    assert f"\n{len(links) // saved.number_of_kpoints}\n" in nnkp
 
     records = [
         "synthetic QE/Wannier90 graph round-trip",
