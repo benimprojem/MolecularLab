@@ -452,3 +452,13 @@ are rejected. Energies are kept in eV, matching the documented file format.
 This parser enables the existing degeneracy-aware path analysis to consume
 actual `.eig` data once a matching QE/Wannier90 run exists; it does not
 constitute a real-calculation validation.
+
+
+## Cross-file EIG/MMN compatibility
+
+`validate_wannier_dataset_compatibility(eigenvalues, overlaps)` checks
+that parsed `.eig` and `.mmn` datasets declare the same number of bands
+and k-points before any path analysis. A mismatch raises a descriptive
+`QEWannierParseError` with both observed dimensions. This is a structural
+same-dataset guard; it cannot prove that two files came from the same
+calculation if their dimensions happen to match.
