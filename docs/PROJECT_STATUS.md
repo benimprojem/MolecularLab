@@ -770,3 +770,6 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   reuses the fixed-neighbor-count and index validation for `nnkpts`.
 - Non-collinear spinor projections and auto/SCDM/atomic projection modes
   remain unsupported by this renderer. No real QE execution has been run.
+
+- Added `write_wannier_nnkp()` to write the validated payload to disk
+  as UTF-8 and return the destination path.
