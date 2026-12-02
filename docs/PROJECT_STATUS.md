@@ -1476,3 +1476,16 @@ not the band/DOS plotting milestone.
 **UI-05B — Electronic-structure artifact data layer (2026-12-02):** Added `molecular_lab.calculations.result_artifacts` with `molecular-lab-electronic-structure/v1`. Band structure, DOS, PDOS and fat-band records can be serialized and reconstructed through an explicit type whitelist; domain constructors revalidate dimensions and values. The writer rejects non-finite JSON values and uses atomic replacement. Provenance metadata is preserved. Round-trip tests use synthetic datasets only; no QE/GPA calculation was run. Python tests and Qt/OpenGL smoke passed on commit `557a6052` (runs [46935518521](https://github.com/benimprojem/MolecularLab/actions/runs/46935518521) and [46935518558](https://github.com/benimprojem/MolecularLab/actions/runs/46935518558)).
 
 **Next:** Connect persisted band/DOS/PDOS/fat-band datasets to the Results UI and render them using existing plotting/data preparation APIs.
+
+
+## UI-05C — Electronic-structure SVG renderer slice (2026-12-02)
+
+Added \`molecular_lab.calculations.electronic_structure_svg\`:
+- band energies vs sampled k-point index, with spin channels and optional Fermi reference;
+- total DOS curves;
+- atom/wavefunction-resolved local PDOS curves.
+
+The renderer is dependency-free, emits SVG, preserves source values, and labels
+energy and DOS units. Tests parse generated SVG from synthetic records; these
+are visualization fixtures, not solver results. The Results dock is not yet
+connected to these plots. Fat-band remains on its existing path-aware renderer.
