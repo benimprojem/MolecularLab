@@ -754,3 +754,19 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
 - CI passed on final MMN path-selection test commit
   `d79d56674b93a463c17f9a515049fcdd7611a530`:
   https://github.com/benimprojem/MolecularLab/actions/runs/46792892591
+
+## 32. Complete scalar-spin QE `.nnkp` serialization (2026-12-02)
+
+- Added immutable `QEWannierProjection` records and exported
+  `render_wannier_nnkp()`.
+- Renders `real_lattice`, `recip_lattice`, `kpoints`, `projections`,
+  `nnkpts`, and `exclude_bands` blocks in the documented Wannier90 format.
+- Converts QE XML direct lattice vectors from Bohr to Angstrom and computes
+  reciprocal rows as `2*pi*A^-T` in inverse Angstrom.
+- Preserves the exact XML k-point order and existing directed neighbor G
+  shifts. Requires explicit scalar-spin projections; no guessed orbital
+  assignments are introduced.
+- Validates projection axes/zone, one-based excluded-band indices, and
+  reuses the fixed-neighbor-count and index validation for `nnkpts`.
+- Non-collinear spinor projections and auto/SCDM/atomic projection modes
+  remain unsupported by this renderer. No real QE execution has been run.
