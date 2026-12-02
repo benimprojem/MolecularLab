@@ -10,6 +10,7 @@ on:
       - "molecular_lab/calculations/gpaw.py"
       - "molecular_lab/calculations/execution.py"
       - "molecular_lab/structures/**"
+      - "pyproject.toml"
 
 jobs:
   gpaw-silicon-scf:
@@ -33,6 +34,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install numpy scipy ase gpaw gpaw-data
+          python -m pip install --no-deps -e .
           gpaw info
 
       - name: Run real GPAW PBE silicon SCF
