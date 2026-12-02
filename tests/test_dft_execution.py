@@ -233,6 +233,38 @@ def test_scf_compatibility_wrapper_rejects_relax(tmp_path):
 
 
 
+def test_gpaw_new_ase_interface_confirms_completed_scf(monkeypatch):
+    class FakeAtoms:
+        calc = None
+
+        def get_potential_energy(self):
+            return -10.25
+
+    class FakeCalculator:
+        # GPAW 26.x uses the new DFT-backed ASE calculator interface.
+        dft = object()
+
+    fake_gpaw = types.ModuleType("gpaw")
+    fake_gpaw.__version__ = "26.11.0"
+    fake_gpaw.GPAW = lambda **kwargs: FakeCalculator()
+    fake_gpaw.PW = lambda cutoff: ("PW", cutoff)
+    monkeypatch.setitem(sys.modules, "gpaw", fake_gpaw)
+    monkeypatch.setattr(
+        gpaw_module, "prepare_gpaw_input",
+        lambda structure, settings: types.SimpleNamespace(atoms=FakeAtoms()),
+    )
+    monkeypatch.setattr(
+        gpaw_module, "create_gpaw_calculator",
+        lambda prepared, txt=None: FakeCalculator(),
+    )
+
+    result = execute_gpaw(make_structure(), make_settings())
+    assert result.status is DFTExecutionStatus.SUCCEEDED
+    assert result.converged is True
+    assert result.total_energy_ev == pytest.approx(-10.25)
+    assert "SCF convergence was confirmed" in result.message
+
+
 def test_gpaw_relax_returns_optimized_structure_and_forces(monkeypatch):
     class Cell:
         array = ((5.6, 0.0, 0.0), (0.0, 5.6, 0.0), (0.0, 0.0, 5.6))
