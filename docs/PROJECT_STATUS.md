@@ -1290,3 +1290,22 @@ The latest commit is f2a7e8b9740ceb74fdc27ec0d9bfdd4ea697660e.
 
 The optional Fastmolwidget integration is present, but UI-02 is not yet
 closed: Qt/OpenGL visual smoke testing on a desktop platform remains.
+
+
+## UI-02 — Read-only molecular and crystal structure workspace COMPLETE (2026-12-02)
+
+Implemented:
+- `MolecularAtom`, `MolecularBond`, and `MolecularStructure` domain records with stable IDs, finite Cartesian Å coordinates, explicit bonds, charge and spin metadata.
+- Versioned `molecular-lab-molecule/v1` JSON serialization and crystal/molecule format dispatch.
+- Project action to validate, copy and register either supported JSON structure type.
+- Shared Fastmolwidget adapter: crystal fractional coordinates are converted to Cartesian Å with cell parameters; molecule coordinates are already Cartesian Å. Atom/site ordering is preserved.
+- Read-only atom/site table and atom-click row selection.
+- Optional 3D rendering remains outside core dependencies.
+
+Validation:
+- Core CI run [46899962572](https://github.com/benimprojem/MolecularLab/actions/runs/46899962572): **438 passed, 2 skipped** with RDKit; **433 passed, 7 skipped** without RDKit.
+- Desktop Qt/OpenGL smoke run [46899962694](https://github.com/benimprojem/MolecularLab/actions/runs/46899962694): passed; crystal and molecule records were loaded in the widget and a rendered frame was captured under Linux software OpenGL.
+
+Scope boundary: this is a read-only structure workspace. No atom/cell editing, geometry optimization or chemical validity inference is provided by the viewer. Windows/macOS manual visual smoke remains recommended.
+
+**Next:** UI-03 — calculation setup forms that reuse existing DFT settings and backend capability validation.

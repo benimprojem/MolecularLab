@@ -292,3 +292,15 @@ An initial offline reference-molecule catalogue is implemented under `molecular_
 ## 9. Implementation status
 
 This document specifies the shared domain contract. Initial runtime models now exist for composition, molecular graphs, periodic crystal/site/defect records, material response, and electronic-structure results. A complete versioned persistence serializer, database schema, and broad molecular/crystal structure conversion pipeline remain unimplemented.
+
+
+## Runtime molecular geometry implementation
+
+The finite molecular structure record is now implemented in
+`molecular_lab/structures/molecule.py` as `MolecularAtom`,
+`MolecularBond`, and `MolecularStructure`. The runtime model stores stable
+atom IDs, element identity, Cartesian coordinates in angstrom, explicit
+bond endpoints/order/aromatic flag, and optional net charge/spin
+multiplicity. It validates IDs, coordinate finiteness and bond references;
+it does not infer bonds or certify chemical validity. See
+[MOLECULAR_STRUCTURES.md](MOLECULAR_STRUCTURES.md).

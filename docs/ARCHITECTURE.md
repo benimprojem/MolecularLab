@@ -74,7 +74,7 @@ The DFT execution API is synchronous and deliberately limited. A persistent job 
 
 ## Open decisions
 
-The desktop UI framework is selected: PySide6 / Qt, packaged independently under ui/. Persistence technology, production job scheduler, internal unit convention, and scientific validation policy remain open decisions.
+The desktop UI framework is selected: PySide6 / Qt, packaged independently under ui/. The optional Fastmolwidget renderer is used for read-only molecular/crystal 3D viewing. Persistence technology, production job scheduler, internal unit convention, and scientific validation policy remain open decisions.
 
 ## Implementation status
 
@@ -107,21 +107,21 @@ The current parser supports collinear scalar-relativistic s/p/d/f output files. 
 
 ## Desktop UI boundary (UI-01)
 
-The optional desktop application lives in ui/src/molecular_lab_ui/ and depends on PySide6. It is a presentation package, not a scientific-core dependency. The first shell provides project-folder browsing, a structure-view placeholder and a presentation-only job table.
+The optional desktop application lives in ui/src/molecular_lab_ui/ and depends on PySide6. It is a presentation package, not a scientific-core dependency. It provides project-folder browsing, project metadata, a read-only molecular/crystal viewer and a presentation-only job table.
 
 The UI must not perform chemistry/DFT calculations or launch solver processes from widget code. It should call explicit application-layer services; long-running work must run outside the Qt event loop. A future 3D viewer consumes existing structure records and must preserve atom/site ordering and units. UI-01 does not implement 3D rendering, editing, calculation setup, queue persistence or cancellation.
 
 
 ## UI-02 structure-data connection
 
-The crystal domain model now has a standard-library JSON serializer/reader in
-`molecular_lab/structures/io.py`, using the versioned
-`molecular-lab-crystal/v1` format. The optional UI project contract uses
-`.molecular-lab/project.json` (`molecular-lab-project/v1`) to list relative
-structure files. Paths are resolved within the project root; traversal and
-missing files are rejected. The Qt viewer currently displays ordered site
-identity and fractional coordinates in a read-only table. This is a data
-inspector, not a 3D renderer or structure editor.
+The crystal and finite-molecule domain models have standard-library JSON
+serialization in `molecular_lab/structures/io.py`, using the versioned
+`molecular-lab-crystal/v1` and `molecular-lab-molecule/v1` formats. The UI
+project contract uses `.molecular-lab/project.json`
+(`molecular-lab-project/v1`) to list relative structure files. Paths are
+resolved within the project root; traversal and missing files are rejected.
+The viewer preserves atom/site ordering and displays a read-only table plus
+optional 3D rendering. It does not edit structures or infer chemical bonds.
 
 
 ## Optional 3D structure renderer
