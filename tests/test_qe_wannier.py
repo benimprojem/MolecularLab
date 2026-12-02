@@ -1221,3 +1221,62 @@ def test_wannier_amn_reader_and_public_exports(tmp_path):
     path.write_text(source, encoding="utf-8")
     assert isinstance(parse_wannier_amn(source), QEWannierProjectionData)
     assert read_wannier_amn(path).projections_by_kpoint == (((0.5 - 0.25j,),),)
+
+
+def test_validate_wannier_dataset_compatibility_accepts_matching_amn_eig_mmn():
+    from molecular_lab.calculations.qe_wannier import (
+        parse_wannier_amn, parse_wannier_eig, parse_wannier_mmn,
+        validate_wannier_dataset_compatibility,
+    )
+
+    eig = parse_wannier_eig("""1 1 -1.0
+2 1 1.0
+1 2 -0.5
+2 2 0.5
+""")
+    mmn = parse_wannier_mmn(mmn_text())
+    amn = parse_wannier_amn("""AMN compatibility fixture
+2 2 1
+1 1 1 1.0 0.0
+2 1 1 0.5 0.0
+1 1 2 0.8 0.0
+2 1 2 0.4 0.0
+""")
+    validate_wannier_dataset_compatibility(eig, mmn, amn)
+
+
+def test_validate_wannier_dataset_compatibility_rejects_amn_dimension_and_projection_mismatch():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierParseError, parse_wannier_amn, parse_wannier_eig,
+        parse_wannier_mmn, validate_wannier_dataset_compatibility,
+    )
+
+    eig = parse_wannier_eig("""1 1 0.0
+2 1 0.1
+1 2 0.2
+2 2 0.3
+""")
+    mmn = parse_wannier_mmn(mmn_text())
+    wrong_bands = parse_wannier_amn("""wrong bands
+1 2 1
+1 1 1 0.0 0.0
+1 2 1 0.0 0.0
+1 1 2 0.0 0.0
+1 2 2 0.0 0.0
+""")
+    wrong_kpoints = parse_wannier_amn("""wrong kpoints
+2 1 1
+1 1 1 0.0 0.0
+2 1 1 0.0 0.0
+""")
+    too_many_wann = parse_wannier_amn("""too many projections
+1 1 2
+1 1 1 0.0 0.0
+1 2 1 0.0 0.0
+""")
+    with pytest.raises(QEWannierParseError, match="AMN/EIG band-count mismatch"):
+        validate_wannier_dataset_compatibility(eig, mmn, wrong_bands)
+    with pytest.raises(QEWannierParseError, match="AMN/EIG k-point-count mismatch"):
+        validate_wannier_dataset_compatibility(eig, mmn, wrong_kpoints)
+    with pytest.raises(QEWannierParseError, match="cannot exceed"):
+        validate_wannier_dataset_compatibility(eig, mmn, too_many_wann)
