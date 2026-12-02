@@ -752,6 +752,106 @@ def _float_token(value: str) -> float:
     return float(value.replace("D", "E").replace("d", "e"))
 
 
+@dataclass(frozen=True, slots=True)
+class QEBandOverlapAssignment:
+    """Maximum-overlap one-to-one band mapping for one directed k-point edge."""
+
+    source_to_target: tuple[int, ...]
+    overlap_magnitudes: tuple[float, ...]
+    total_squared_overlap: float
+
+    def __post_init__(self) -> None:
+        mapping = tuple(self.source_to_target)
+        magnitudes = tuple(float(value) for value in self.overlap_magnitudes)
+        if not mapping or len(mapping) != len(magnitudes):
+            raise ValueError("band mapping and overlap magnitudes must have equal non-zero lengths")
+        if set(mapping) != set(range(len(mapping))):
+            raise ValueError("source_to_target must be a permutation of target band indices")
+        if any(not isfinite(value) or value < 0.0 for value in magnitudes):
+            raise ValueError("overlap magnitudes must be finite and non-negative")
+        total = float(self.total_squared_overlap)
+        if not isfinite(total) or total < 0.0:
+            raise ValueError("total_squared_overlap must be finite and non-negative")
+        object.__setattr__(self, "source_to_target", mapping)
+        object.__setattr__(self, "overlap_magnitudes", magnitudes)
+        object.__setattr__(self, "total_squared_overlap", total)
+
+
+def _maximum_weight_assignment(weights: Sequence[Sequence[float]]) -> tuple[int, ...]:
+    """Hungarian assignment maximizing a finite square weight matrix."""
+    size = len(weights)
+    if size < 1 or any(len(row) != size for row in weights):
+        raise QEWannierMeshError("overlap assignment requires a non-empty square matrix")
+    maximum = max(value for row in weights for value in row)
+    costs = [[maximum - value for value in row] for row in weights]
+    u = [0.0] * (size + 1)
+    v = [0.0] * (size + 1)
+    p = [0] * (size + 1)
+    way = [0] * (size + 1)
+    for i in range(1, size + 1):
+        p[0] = i
+        min_values = [float("inf")] * (size + 1)
+        used = [False] * (size + 1)
+        j0 = 0
+        while True:
+            used[j0] = True
+            i0 = p[j0]
+            delta = float("inf")
+            j1 = 0
+            for j in range(1, size + 1):
+                if used[j]:
+                    continue
+                current = costs[i0 - 1][j - 1] - u[i0] - v[j]
+                if current < min_values[j]:
+                    min_values[j] = current
+                    way[j] = j0
+                if min_values[j] < delta:
+                    delta = min_values[j]
+                    j1 = j
+            for j in range(size + 1):
+                if used[j]:
+                    u[p[j]] += delta
+                    v[j] -= delta
+                else:
+                    min_values[j] -= delta
+            j0 = j1
+            if p[j0] == 0:
+                break
+        while True:
+            j1 = way[j0]
+            p[j0] = p[j1]
+            j0 = j1
+            if j0 == 0:
+                break
+    assignment = [0] * size
+    for target in range(1, size + 1):
+        assignment[p[target] - 1] = target - 1
+    return tuple(assignment)
+
+
+def assign_bands_by_overlap(
+    overlap_block: QEBlochOverlapBlock,
+) -> QEBandOverlapAssignment:
+    """Find the global one-to-one band mapping maximizing summed |M_mn|^2.
+
+    The returned mapping is source-band index -> target-band index. This
+    deterministic assignment is intended for isolated, non-degenerate bands;
+    it does not identify unique states inside degenerate subspaces.
+    """
+    if not isinstance(overlap_block, QEBlochOverlapBlock):
+        raise QEWannierMeshError("overlap_block must be QEBlochOverlapBlock")
+    magnitudes = tuple(
+        tuple(abs(value) for value in row) for row in overlap_block.matrix
+    )
+    weights = tuple(
+        tuple(value * value for value in row) for row in magnitudes
+    )
+    mapping = _maximum_weight_assignment(weights)
+    scores = tuple(magnitudes[source][target] for source, target in enumerate(mapping))
+    total = sum(weights[source][target] for source, target in enumerate(mapping))
+    return QEBandOverlapAssignment(mapping, scores, total)
+
+
 def parse_wannier_mmn(text: str) -> QEBlochOverlapData:
     """Parse a Wannier90 .mmn file produced by QE pw2wannier90.x.
 
