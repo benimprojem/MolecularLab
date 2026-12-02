@@ -248,6 +248,9 @@ def test_gpaw_new_ase_interface_confirms_completed_scf(monkeypatch):
     fake_gpaw.__version__ = "26.11.0"
     fake_gpaw.GPAW = lambda **kwargs: FakeCalculator()
     fake_gpaw.PW = lambda cutoff: ("PW", cutoff)
+    fake_ase_optimize = types.ModuleType("ase.optimize")
+    fake_ase_optimize.BFGS = object
+    monkeypatch.setitem(sys.modules, "ase.optimize", fake_ase_optimize)
     monkeypatch.setitem(sys.modules, "gpaw", fake_gpaw)
     monkeypatch.setattr(
         gpaw_module, "prepare_gpaw_input",
