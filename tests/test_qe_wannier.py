@@ -277,3 +277,80 @@ def test_qe_kpoint_cartesian_to_crystal_rejects_singular_lattice():
             ((1.0, 0.0, 0.0), (2.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
             alat_bohr=1.0,
         )
+
+
+def qe_schema_xml(namespace=True):
+    ns = ' xmlns="http://www.quantum-espresso.org/ns/qes/qes-1.0"' if namespace else ""
+    return f"""<?xml version="1.0"?>
+<espresso{ns}>
+  <output>
+    <atomic_structure nat="2" alat="4.0">
+      <cell>
+        <a1>4.0 0.0 0.0</a1>
+        <a2>0.0 6.0 0.0</a2>
+        <a3>0.0 0.0 8.0</a3>
+      </cell>
+    </atomic_structure>
+    <band_structure>
+      <nks>2</nks>
+      <ks_energies><k_point weight="0.5">0.0 0.0 0.0</k_point></ks_energies>
+      <ks_energies><k_point weight="5.0D-1">0.25 0.5 0.75</k_point></ks_energies>
+    </band_structure>
+  </output>
+</espresso>
+"""
+
+
+def test_qe_schema_parser_extracts_ordered_kpoints_and_converts_coordinates():
+    from molecular_lab.calculations.qe_wannier import parse_qe_data_file_schema
+
+    data = parse_qe_data_file_schema(qe_schema_xml())
+    assert data.number_of_kpoints == 2
+    assert data.alat_bohr == pytest.approx(4.0)
+    assert data.direct_lattice_vectors_bohr == (
+        (4.0, 0.0, 0.0), (0.0, 6.0, 0.0), (0.0, 0.0, 8.0),
+    )
+    assert data.raw_kpoints_2pi_over_alat == (
+        (0.0, 0.0, 0.0), (0.25, 0.5, 0.75),
+    )
+    assert data.crystal_kpoints[0] == pytest.approx((0.0, 0.0, 0.0))
+    assert data.crystal_kpoints[1] == pytest.approx((0.25, 0.75, 1.5))
+    assert data.kpoint_weights == pytest.approx((0.5, 0.5))
+
+
+def test_qe_schema_parser_supports_xml_without_namespace():
+    from molecular_lab.calculations.qe_wannier import parse_qe_data_file_schema
+
+    data = parse_qe_data_file_schema(qe_schema_xml(namespace=False))
+    assert data.number_of_kpoints == 2
+    assert data.crystal_kpoints[1] == pytest.approx((0.25, 0.75, 1.5))
+
+
+@pytest.mark.parametrize("xml, message", [
+    ("<espresso><output>", "well-formed"),
+    ("<espresso><output><band_structure/></output></espresso>", "atomic_structure"),
+    (qe_schema_xml().replace('alat="4.0"', ''), "alat"),
+    (qe_schema_xml().replace("<nks>2</nks>", "<nks>3</nks>"), "declares 3"),
+    (qe_schema_xml().replace("<a3>0.0 0.0 8.0</a3>", "<a3>0.0 0.0 0.0</a3>"), "nonsingular"),
+    (qe_schema_xml().replace("0.25 0.5 0.75", "0.25 bad 0.75"), "non-numeric"),
+])
+def test_qe_schema_parser_rejects_invalid_or_incomplete_xml(xml, message):
+    from molecular_lab.calculations.qe_wannier import (
+        QEXMLParseError, parse_qe_data_file_schema,
+    )
+
+    with pytest.raises(QEXMLParseError, match=message):
+        parse_qe_data_file_schema(xml)
+
+
+def test_qe_schema_parser_rejects_missing_kpoint_record():
+    from molecular_lab.calculations.qe_wannier import (
+        QEXMLParseError, parse_qe_data_file_schema,
+    )
+
+    xml = qe_schema_xml().replace(
+        '      <ks_energies><k_point weight="5.0D-1">0.25 0.5 0.75</k_point></ks_energies>\n',
+        "",
+    )
+    with pytest.raises(QEXMLParseError, match="contains 1 ks_energies"):
+        parse_qe_data_file_schema(xml)
