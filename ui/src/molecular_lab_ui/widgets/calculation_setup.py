@@ -377,7 +377,7 @@ class CalculationSetupPanel(QWidget):
                 lines.append(f"[{'FOUND' if path.is_file() else 'MISSING'}] {element}: {path}")
         else:
             lines.append("GPAW: runtime PAW setup data are not inspected by this file preview.")
-        self.preview.setPlainText("\\n".join(lines))
+        self.preview.setPlainText("\n".join(lines))
         return lines
 
     def preflight(self):
