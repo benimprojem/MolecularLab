@@ -1511,3 +1511,12 @@ commit \`0e0f4c7d\` (run [46935816807](https://github.com/benimprojem/MolecularL
 - Real QE validation remains the silicon primitive-cell SCF -> BANDS -> bands.x -> projwfc.x flow in docs/QE_REFERENCE_VALIDATION.md and examples/qe_silicon_fatbands.py. It requires a compatible, licensed PBE Si UPF plus its exact recommended cutoffs.
 - GPAW currently supports SCF/RELAX/VC_RELAX only. A real GPAW SCF/relax validation should use its installed PAW setup data and record GPAW/ASE versions, setup release, cutoff, k-mesh, convergence and log output.
 - Do not mark either backend validated until the solver processes actually execute and their outputs are inspected. Then perform cutoff/k-point convergence checks separately from smoke tests.
+
+
+## 13. Real solver smoke-test automation (2026-12-02)
+
+- Added `.github/workflows/qe-real-smoke.yml`: installs Quantum ESPRESSO, downloads the pinned Debian SSSP 1.3.0 PBE silicon USPP, validates the UPF header and records SHA-256, then runs the real SCF -> BANDS -> bands.x -> projwfc.x -> fat-band SVG example. Run artifacts/logs are uploaded by Actions.
+- Pinned QE input file: `Si.pbe-n-rrkjus_psl.1.0.0.UPF`; its own header says Si/PBE/USPP and suggests 44 Ry wavefunction and 175 Ry charge-density minimums. The smoke workflow uses 44/176 Ry. The source file and licensing/citation notes are in `docs/QE_REFERENCE_VALIDATION.md`.
+- Added `examples/gpaw_silicon_scf.py` and `.github/workflows/gpaw-real-smoke.yml`: installs GPAW + ASE + `gpaw-data`, then runs a real PBE plane-wave SCF for the same two-atom primitive silicon structure at 350 eV and 4x4x4 k-points. It requires a reported converged SCF state and finite negative total energy.
+- These workflows are real solver execution attempts, not yet evidence of success. Their Actions runs must complete, and uploaded logs/manifests must be inspected before backend validation is marked complete.
+- Smoke-test settings are deliberately small and are not cutoff/k-point convergence studies. After the workflows pass, run separate cutoff and k-mesh series and compare physically meaningful quantities; do not compare absolute QE and GPAW total energies as if their different PAW/USPP references were directly interchangeable.
