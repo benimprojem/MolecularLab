@@ -118,3 +118,29 @@ Synthetic tests cover reciprocal-boundary equivalence, a complete 2x2x1
 mesh, incomplete Cartesian products, missing path points, duplicate points,
 and invalid tolerances. This preflight narrows the next implementation step
 but is not yet an end-to-end overlap workflow.
+
+## Fixed six-neighbor graph for a regular mesh
+
+The module now exports
+`build_regular_mesh_neighbor_links(mesh_kpoints, tolerance=1e-8)`
+and the immutable `QEKPointNeighbor` record.
+
+For every saved mesh point, the helper emits six directed links in this order:
+`+x, -x, +y, -y, +z, -z`. It preserves the caller's original k-point order.
+A link records source and target indices, its signed axis direction, and the
+integer reciprocal shift G using:
+
+`k_source + direction / mesh_size = k_target + G`
+
+This explicitly represents Brillouin-zone boundary crossings. A dimension
+containing only one coordinate level still contributes its +G and -G
+self-links, so every point has the same six-neighbor count. The helper rejects
+coordinate levels that are not uniformly spaced around the reciprocal torus.
+
+Input coordinates must already be fractional reciprocal coordinates. Do not
+feed raw `ks_energies/k_point` XML values into this function until their QE
+coordinate convention has been converted and verified. A full regular mesh
+must also be saved; symmetry-reduced irreducible meshes are not accepted.
+
+This helper creates an in-memory neighbor graph only. It does not yet serialize
+a Wannier90 `.nnkp` file or invoke `pw2wannier90.x`.
