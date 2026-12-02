@@ -1029,3 +1029,26 @@ def test_wannier_eig_path_selection_rejects_empty_and_out_of_range_indices():
         data.path_energies(())
     with pytest.raises(QEWannierParseError, match="out-of-range"):
         data.path_energies((1,))
+
+
+def test_wannier_eig_file_reader_and_degeneracy_path_integration(tmp_path):
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, analyze_degenerate_band_path, read_wannier_eig,
+    )
+
+    eig_path = tmp_path / "seed.eig"
+    eig_path.write_text(
+        "1 1 0.0\\n2 1 0.0001\\n1 2 -0.2\\n2 2 0.2\\n",
+        encoding="utf-8",
+    )
+    data = read_wannier_eig(eig_path)
+    overlap = QEBlochOverlapBlock(
+        0, 1, (0, 0, 0), 0,
+        ((1 + 0j, 0j), (0j, 1 + 0j)),
+    )
+    analysis = analyze_degenerate_band_path(
+        (overlap,), data.path_energies((0, 1)), tolerance_ev=0.001,
+    )
+    assert analysis.energy_groups_by_kpoint == (
+        ((0, 1),), ((0,), (1,)),
+    )
