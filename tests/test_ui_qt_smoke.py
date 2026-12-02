@@ -10,6 +10,7 @@ pytest.importorskip("fastmolwidget")
 
 from PySide6.QtWidgets import QApplication
 from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
+from molecular_lab.structures.molecule import MolecularAtom, MolecularBond, MolecularStructure
 from molecular_lab_ui.widgets.structure_viewer import StructureViewer
 
 def test_qt_structure_viewer_creates_and_renders_3d_widget():
@@ -33,4 +34,13 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget():
     assert viewer.table.rowCount() == 4
     assert viewer._render_widget.isValid(), "OpenGL widget did not create a valid context"
     assert not viewer._render_widget.grab().isNull(), "3D widget did not produce a frame"
+    molecule = MolecularStructure(
+        "water-demo",
+        (MolecularAtom("O1","O",(0.0,0.0,0.0)), MolecularAtom("H1","H",(0.96,0.0,0.0)), MolecularAtom("H2","H",(-0.24,0.93,0.0))),
+        (MolecularBond("O1","H1"), MolecularBond("O1","H2")),
+    )
+    viewer.set_structure(molecule)
+    app.processEvents()
+    assert viewer.table.rowCount() == 3
+    assert viewer._render_widget.isValid()
     viewer.close()

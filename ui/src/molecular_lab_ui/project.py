@@ -5,7 +5,7 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from molecular_lab.structures.io import read_crystal_structure
+from molecular_lab.structures.io import read_structure
 
 PROJECT_FILE = ".molecular-lab/project.json"
 PROJECT_FORMAT = "molecular-lab-project/v1"
@@ -55,7 +55,7 @@ class Project:
     def add_structure_file(self, source: str | Path) -> "Project":
         """Validate and register a crystal JSON file, copying external files into the project."""
         source_path = Path(source).expanduser().resolve()
-        read_crystal_structure(source_path)
+        read_structure(source_path)
         try:
             relative = source_path.relative_to(self.root)
             destination = source_path

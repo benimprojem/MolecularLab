@@ -33,3 +33,7 @@ def crystal_cell_parameters(structure: CrystalStructure) -> tuple[float, float, 
     beta = angle(vectors[0], vectors[2], a, c)
     gamma = angle(vectors[0], vectors[1], a, b)
     return a, b, c, alpha, beta, gamma
+
+def molecule_to_render_atoms(structure):
+    """Convert Cartesian molecular atom records without changing their order."""
+    return tuple(RenderAtom(atom.atom_id, atom.element, *atom.cartesian_coordinates_angstrom, 0) for atom in structure.atoms)

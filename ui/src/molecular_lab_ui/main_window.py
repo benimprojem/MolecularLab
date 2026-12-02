@@ -79,7 +79,7 @@ class MainWindow(QMainWindow):
         init_action = QAction("&Initialize Project Metadata…", self)
         init_action.triggered.connect(self.initialize_current_folder)
         project_menu.addAction(init_action)
-        add_structure_action = QAction("&Add Crystal JSON…", self)
+        add_structure_action = QAction("&Add Structure JSON…", self)
         add_structure_action.triggered.connect(self.add_structure_file)
         project_menu.addAction(add_structure_action)
         refresh_action = QAction("&Refresh Structures", self)
@@ -118,7 +118,7 @@ class MainWindow(QMainWindow):
         if self._project is None:
             QMessageBox.information(self, "No project open", "Open or initialize a project first.")
             return
-        filename, _ = QFileDialog.getOpenFileName(self, "Add Crystal Structure", "", "Molecular Lab crystal JSON (*.json)")
+        filename, _ = QFileDialog.getOpenFileName(self, "Add Molecular Lab Structure", "", "Molecular Lab structure JSON (*.json)")
         if not filename:
             return
         try:
@@ -147,7 +147,7 @@ class MainWindow(QMainWindow):
             self._structure_panel.note.setText(f"{len(self._loaded_structures)} structure file(s) listed in project metadata.")
         else:
             self._structure_viewer.clear_structure()
-            self._structure_panel.note.setText("No structures listed. Use Project → Add Crystal JSON.")
+            self._structure_panel.note.setText("No structures listed. Use Project → Add Structure JSON.")
 
     def _load_selected_structure(self, index: int):
         if index < 0 or self._project is None:

@@ -21,3 +21,12 @@ def test_orthogonal_cell_parameters_are_degrees_and_angstrom():
     a,b,c,alpha,beta,gamma = crystal_cell_parameters(structure)
     assert (a,b,c) == (2.,3.,4.)
     assert all(isclose(x,90.,abs_tol=1e-10) for x in (alpha,beta,gamma))
+
+def test_molecular_render_adapter_preserves_order_and_coordinates():
+    from molecular_lab.structures.molecule import MolecularAtom,MolecularStructure
+    from molecular_lab_ui.structure_adapter import molecule_to_render_atoms
+    structure=MolecularStructure("mol",(MolecularAtom("O1","O",(0.,0.,0.)),MolecularAtom("H2","H",(0.,0.9,0.))))
+    atoms=molecule_to_render_atoms(structure)
+    assert [a.label for a in atoms]==["O1","H2"]
+    assert [a.element for a in atoms]==["O","H"]
+    assert (atoms[1].x_angstrom,atoms[1].y_angstrom,atoms[1].z_angstrom)==(0.,0.9,0.)
