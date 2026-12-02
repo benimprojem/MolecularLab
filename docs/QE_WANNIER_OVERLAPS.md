@@ -559,3 +559,11 @@ To check the parsed list against QE XML, pass the result to
 `validate_wannier_kpoint_order(saved_xml, read_wannier_win_kpoints(win_path))`.
 The parser itself does not claim that the input came from a completed
 Wannier90 run.
+
+
+### WOV-23 CI result
+
+Both CI environments passed on
+https://github.com/benimprojem/MolecularLab/actions/runs/46817201152:
+- RDKit enabled: **414 passed, 1 skipped**.
+- Without RDKit: **409 passed, 6 skipped**.
