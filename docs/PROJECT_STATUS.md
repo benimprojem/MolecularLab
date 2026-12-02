@@ -738,3 +738,16 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
 - CI passed on implementation/test commit
   `293eacedabff905d0117c4ea3ce430de0ee0c611`:
   https://github.com/benimprojem/MolecularLab/actions/runs/46792707703
+## 31. QE path-to-MMN overlap block selection (2026-12-02)
+
+- Added and exported `extract_path_overlap_blocks()`.
+- Selects parsed MMN blocks using the complete directed edge identity:
+  source k-point index, target k-point index, and reciprocal G shift.
+- Preserves path order and complex overlap matrices; does not reorder bands
+  or infer state correspondence.
+- Missing path edges, out-of-range indices, and wrong input types fail
+  explicitly.
+- Synthetic tests verify both directions on a two-point periodic axis,
+  including distinct G shifts for the same source/target pair.
+- This remains parser/graph integration only; no real QE/Wannier90 overlap
+  calculation has been executed.
