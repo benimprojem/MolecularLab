@@ -27,7 +27,7 @@ The project manifest and ordered crystal-site table are implemented. The optiona
 - [ ] Adapt molecular geometry records (no backend-neutral molecular geometry class exists yet)
 - [x] Select Fastmolwidget 1.5.1 (MIT) as the optional crystal/molecule renderer; its 3D OpenGL widget can accept ordered Cartesian atom records directly
 - [x] Add a lazy UI adapter converting fractional crystal sites to Cartesian Å and cell vectors to (a,b,c,α,β,γ)
-- [x] Add a Linux CI smoke test that creates a Qt/OpenGL context and captures a rendered frame (Windows/macOS manual smoke remains recommended)
+- [ ] Pass the Linux CI smoke test that creates a Qt/OpenGL context and captures a rendered frame (Windows/macOS manual smoke remains recommended)
 - [ ] Add 3D atom rendering, selection and camera controls after renderer selection
 - [ ] Keep structure editing as a separate, validated operation
 
