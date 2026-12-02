@@ -45,14 +45,18 @@ and ket-band index `n` as the column.
 
 ## Remaining work
 
-1. Generate a minimal `.nnkp` for an explicit two/three-point BANDS path,
-   including the required projection block and directed neighbor links.
-2. Run `pw2wannier90.x` against the same saved QE calculation and verify
-   that the emitted `.mmn` block order matches the requested path graph.
-3. Implement overlap-based band assignment from the complex matrices.
-4. Treat exact/near-degenerate bands as subspaces; do not invent a unique
+1. Prepare a real full-regular-mesh QE NSCF save whose saved k-point list
+   contains the requested path samples. An arbitrary BANDS-only path is not
+   accepted by the currently inspected standalone QE interface.
+2. Supply physically meaningful explicit projection records (or add a
+   separately validated SCDM/atomic-projection mode), write `.nnkp`, and run
+   `pw2wannier90.x` against that same save.
+3. Verify the emitted real/reciprocal lattice checks, k-point order, neighbor
+   G shifts, and MMN block identity against the generated graph.
+4. Implement overlap-based band assignment from the complex matrices.
+5. Treat exact/near-degenerate bands as subspaces; do not invent a unique
    eigenstate identity where the overlap matrix only determines a subspace.
-5. Validate ultrasoft and PAW pseudopotential behavior against the installed
+6. Validate ultrasoft and PAW pseudopotential behavior against the installed
    QE version before advertising support.
 
 No real QE or Wannier90 overlap calculation has yet been run. Current tests
