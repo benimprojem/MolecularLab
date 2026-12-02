@@ -48,6 +48,7 @@ CI:
 - [x] Define persistent job records and explicit lifecycle states (CREATED → QUEUED → PREPARING → RUNNING → terminal)
 - [x] Persist job metadata to `.molecular-lab/jobs.json` with atomic replacement
 - [x] Load persisted records into the Jobs panel and add a refresh action
+- [ ] Create a job from a validated settings snapshot and queue it (UI-04B)
 - [ ] Execute work outside the Qt event loop
 - [ ] Display progress, logs, working directory and provenance
 - [ ] Add cancellation only when the execution layer supports safe cancellation

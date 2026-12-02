@@ -35,6 +35,6 @@ preflight certifies convergence or scientific suitability.
 ## Job persistence
 
 The Jobs panel reads `.molecular-lab/jobs.json` from the active project.
-Records are persisted, but this milestone does not submit or execute jobs.
+Records are persisted and can be refreshed, but this milestone does not submit or execute jobs.
 The lifecycle store is currently single-process; concurrent multi-process
 writers are not supported.

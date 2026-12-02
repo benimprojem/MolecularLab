@@ -1406,3 +1406,23 @@ No job submission, worker thread, subprocess, cancellation signal or
 calculation execution is connected yet. The next slice will snapshot validated
 settings into a job record and queue it; worker execution follows only after
 that contract is tested.
+
+## UI-04A — Persistent job records and lifecycle COMPLETE (2026-12-02)
+
+Added backend-neutral `CalculationJob` and `JobStatus` records in
+`molecular_lab/jobs.py`, including guarded transitions and progress metadata.
+`JobStore` persists `.molecular-lab/jobs.json` with atomic file replacement
+and a single-process lock. The active project's Jobs panel loads records and
+provides a refresh action.
+
+No job submission, worker thread, subprocess, cancellation signal or
+calculation execution is connected. Next UI-04B will serialize the validated
+DFT settings snapshot and create/queue a job record only; process execution
+will remain a later step.
+
+CI on commit 3a10ed6b5465bfed0d3aeb99d8f183957064148d:
+core **441 passed, 2 skipped** with RDKit and **436 passed, 7 skipped**
+without RDKit in run
+[46906159455](https://github.com/benimprojem/MolecularLab/actions/runs/46906159455).
+Desktop UI smoke **2 passed** in run
+[46906159451](https://github.com/benimprojem/MolecularLab/actions/runs/46906159451).
