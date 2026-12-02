@@ -837,8 +837,8 @@ above; do not rewrite completed history merely to make the board look current.
 | WOV-07 | Render and write complete scalar-spin `.nnkp` | DONE | All required blocks rendered; explicit projections required; saved-order graph validation and file-writing tests pass |
 | WOV-08 | Assign isolated bands on one overlap edge | DONE | Pure-Python Hungarian assignment maximizes global squared-overlap score; greedy counterexample and complex 3-band tests pass |
 | WOV-09 | Compose edge assignments along a sampled k-path | DONE | `QEBandPathTracking` and `track_bands_along_path()`; multi-edge composition, subset tracking and invalid-path tests; CI run 46797860283 passed (375/1 with RDKit; 370/6 without) |
-| WOV-10 | Handle near-degenerate bands as subspaces | ACTIVE | Next implementation: define energy-grouping input/contract and singular-value subspace comparison without assigning arbitrary identities inside unresolved degenerate groups |
-| WOV-11 | Add end-to-end synthetic path-tracking tests | NEXT | Multi-edge permutations, crossings, degeneracy cases, reciprocal-boundary links and malformed/disconnected paths covered |
+| WOV-10 | Handle near-degenerate bands as subspaces | DONE | `group_degenerate_bands()` and `compare_band_subspaces()` report energy groups and principal-overlap singular values; dependency-free Jacobi solver; CI run 46798070419 passed (380/1 with RDKit; 375/6 without) |
+| WOV-11 | Integrate degeneracy-aware groups into path tracking | ACTIVE | Next: evaluate source/target energy groups on consecutive path edges, compare candidate subspaces and preserve group-level ambiguity when degeneracy splits/merges; no arbitrary per-band identity |
 | WOV-12 | Verify QE/Wannier90 interface compatibility | BLOCKED | Requires an actual installed QE/Wannier90 toolchain and a matching full regular-mesh NSCF save; validate generated `.nnkp`, `.mmn`, band count and ordering |
 | WOV-13 | Real scientific/reference validation | BLOCKED | Requires an actual small reference-crystal calculation, captured versions/inputs/pseudopotential provenance and convergence checks |
 | WOV-14 | Non-collinear/spinor and automatic projection modes | DEFERRED | Separate design and tests after scalar-spin explicit-projection path is validated |
@@ -863,13 +863,14 @@ above; do not rewrite completed history merely to make the board look current.
 ### Session hand-off snapshot
 
 - **Last completed item:** WOV-08 — single-edge maximum-overlap assignment.
-- **Last completed item:** WOV-09 — compose assignments along an ordered path.
-- **Current active item:** WOV-10 — degeneracy-aware subspace tracking.
+- **Last completed item:** WOV-10 — energy grouping and subspace overlap analysis.
+- **Current active item:** WOV-11 — integrate degeneracy-aware groups into path tracking.
 - **Implementation commits:** `8bc999f2fc7874db1d106a0c82662d14cc1ca5d5`
   (path tracking API), `f2b31e1bde379a6a3367975f3df6f74a6b4cf62c`
   (public exports), `7a3c38d6c66943b16d7182aca029e5a054edfab5` (tests).
-- **Next concrete action:** inspect available QE eigenvalue data contracts, then
-  define energy-tolerance grouping and subspace-overlap analysis for WOV-10.
+- **Next concrete action:** define a group-level path result for adjacent k-points;
+  compare source/target energy groups with subspace singular values and retain
+  ambiguity where a degenerate group splits or merges.
 - **Last recorded CI for active code:** run
   [46794598725](https://github.com/benimprojem/MolecularLab/actions/runs/46794598725)
   — RDKit enabled: 371 passed, 1 skipped; without RDKit: 366 passed, 6 skipped.
@@ -904,3 +905,19 @@ commit `7a3c38d6c66943b16d7182aca029e5a054edfab5`. RDKit-enabled suite:
 375 passed, 1 skipped. Without RDKit: 370 passed, 6 skipped. Run:
 https://github.com/benimprojem/MolecularLab/actions/runs/46797860283.
 WOV-09 is closed; WOV-10 is now active.
+
+
+**WOV-10 completion (2026-12-02):** Added and exported
+`group_degenerate_bands(energies_ev, tolerance_ev)` and
+`compare_band_subspaces(overlap_block, source_bands, target_bands)`.
+Energy groups are bounded by their full energy spread (not transitive
+neighbor chaining). Subspace comparison returns principal-overlap singular
+values and a squared-overlap score without creating individual band identities.
+A dependency-free Jacobi eigensolver is used; no NumPy/SciPy dependency was
+added. Tests cover unsorted energies, tolerance boundaries, complex unitary
+mixing, rectangular group comparisons and invalid selections.
+CI passed on run
+[46798070419](https://github.com/benimprojem/MolecularLab/actions/runs/46798070419):
+**380 passed, 1 skipped** with RDKit and **375 passed, 6 skipped** without.
+WOV-10 is closed. WOV-11 now covers group-level continuity across the path,
+including degeneracy splitting/merging.
