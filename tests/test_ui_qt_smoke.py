@@ -11,6 +11,7 @@ pytest.importorskip("fastmolwidget")
 from PySide6.QtWidgets import QApplication
 from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
 from molecular_lab.structures.molecule import MolecularAtom, MolecularBond, MolecularStructure
+from molecular_lab.calculations.dft_settings import DFTTask, DFTOutput
 from molecular_lab_ui.widgets.structure_viewer import StructureViewer
 from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
 
@@ -52,4 +53,22 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget():
     settings = setup.build_settings()
     assert settings.task.value == "scf"
     assert settings.energy_cutoff.value_ev == 400.0
+
+    setup.backend.setCurrentIndex(setup.backend.findData("qe"))
+    setup.task.setCurrentIndex(setup.task.findData(DFTTask.BANDS))
+    setup.pseudo_table.item(0,1).setText("C.upf")
+    setup.pseudo_table.item(0,2).setText("PBE")
+    setup.pseudo_table.item(0,3).setText("local test file")
+    setup.band_path.setPlainText("G 0 0 0 20\nX 0.5 0 0 0")
+    bands = setup.build_settings()
+    assert bands.band_path.sample_count == 21
+    assert bands.requested_outputs == (DFTOutput.BAND_STRUCTURE,)
+
+    setup.task.setCurrentIndex(setup.task.findData(DFTTask.DOS))
+    setup.dos_min.setText("-10")
+    setup.dos_max.setText("10")
+    setup.projected_dos.setChecked(True)
+    dos = setup.build_settings()
+    assert dos.dos.energy_min_ev == -10.0
+    assert DFTOutput.PROJECTED_DOS in dos.requested_outputs
     viewer.close()
