@@ -26,6 +26,7 @@ from molecular_lab.calculations.qe_wannier import (
     qe_kpoints_2pi_over_alat_to_crystal,
     QEXMLParseError, QESavedKPointData,
     parse_qe_data_file_schema, read_qe_data_file_schema,
+    map_qe_saved_kpoints_to_regular_mesh,
     parse_wannier_mmn, read_wannier_mmn,
 )
 
@@ -88,6 +89,7 @@ __all__ = [
     "qe_kpoints_2pi_over_alat_to_crystal",
     "QEXMLParseError", "QESavedKPointData",
     "parse_qe_data_file_schema", "read_qe_data_file_schema",
+    "map_qe_saved_kpoints_to_regular_mesh",
     "FatBandCharacterTrackPoint", "FatBandCharacterTracking",
     "track_fatband_character",
     "BandEdgePDOSAnalysis", "PDOSWindowSummary", "ProjectedDOSAggregate",
