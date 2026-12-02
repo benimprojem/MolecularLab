@@ -1,5 +1,10 @@
-<!-- Project: Molecular Lab | Version: 0.1 | Rev.: 00 -->
+# Molecular Lab Desktop UI
 
-# Desktop UI
+Optional PySide6 / Qt desktop package. UI-01 provides a project folder browser, a labeled structure-view placeholder and a presentation-only job table. It does not implement 3D rendering/editing, calculation submission, persistent jobs, cancellation or solver execution.
 
-The Windows desktop interface will be developed here. The UI framework has not yet been selected. No application window is implemented in this revision.
+Install and launch from the repository root:
+
+    python -m pip install -e ./ui
+    python -m molecular_lab_ui
+
+Widgets must call application-layer services; they must not implement scientific algorithms or launch solver processes directly. Next: define project metadata/open contracts and connect existing ordered structure records to a real viewer.
