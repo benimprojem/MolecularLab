@@ -629,3 +629,12 @@ Both CI environments passed on
 https://github.com/benimprojem/MolecularLab/actions/runs/46817638826:
 - RDKit enabled: **421 passed, 1 skipped**.
 - Without RDKit: **416 passed, 6 skipped**.
+
+
+## WOV-12 / WOV-13 closure boundary
+
+WOV-12 is closed for the code/API milestone based on synthetic end-to-end acceptance tests across QE XML k-point ordering, `.win` generation and validation, `.nnkp` graph checks, synthetic `.mmn` graph round-trip, `.amn`/`.eig`/`.mmn` dimension compatibility and path analysis.
+
+WOV-13 is closed as an external validation gate only. This repository has not claimed a real QE/Wannier90 crystal calculation, real pseudopotential provenance, captured executable versions or a convergence study. Those can be performed later as optional scientific evidence without blocking ongoing implementation.
+
+Latest graph/interface CI: https://github.com/benimprojem/MolecularLab/actions/runs/46817638826 (421 passed, 1 skipped with RDKit; 416 passed, 6 skipped without RDKit).
