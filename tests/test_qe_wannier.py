@@ -886,3 +886,55 @@ def test_analyze_degenerate_band_path_rejects_mismatched_energy_rows_and_edges()
             ((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
             tolerance_ev=0.01,
         )
+
+
+def test_validate_mmn_neighbor_graph_matches_source_target_and_reciprocal_shift():
+    from molecular_lab.calculations.qe_wannier import (
+        QEKPointNeighbor, parse_wannier_mmn, validate_mmn_neighbor_graph,
+    )
+
+    data = parse_wannier_mmn(mmn_text())
+    expected = (
+        QEKPointNeighbor(0, 1, (0, 0, 0), (1, 0, 0)),
+        QEKPointNeighbor(1, 0, (0, 0, 0), (-1, 0, 0)),
+    )
+    validate_mmn_neighbor_graph(data, tuple(reversed(expected)))
+
+
+def test_validate_mmn_neighbor_graph_rejects_reciprocal_shift_mismatch():
+    from molecular_lab.calculations.qe_wannier import (
+        QEKPointNeighbor, QEWannierMeshError, parse_wannier_mmn,
+        validate_mmn_neighbor_graph,
+    )
+
+    data = parse_wannier_mmn(mmn_text())
+    expected = (
+        QEKPointNeighbor(0, 1, (1, 0, 0), (1, 0, 0)),
+        QEKPointNeighbor(1, 0, (-1, 0, 0), (-1, 0, 0)),
+    )
+    with pytest.raises(QEWannierMeshError, match="does not match expected mesh"):
+        validate_mmn_neighbor_graph(data, expected)
+
+
+def test_validate_mmn_neighbor_graph_rejects_incomplete_duplicate_and_out_of_range_graphs():
+    from molecular_lab.calculations.qe_wannier import (
+        QEKPointNeighbor, QEWannierMeshError, parse_wannier_mmn,
+        validate_mmn_neighbor_graph,
+    )
+
+    data = parse_wannier_mmn(mmn_text())
+    one_edge = (QEKPointNeighbor(0, 1, (0, 0, 0), (1, 0, 0)),)
+    duplicate = (
+        QEKPointNeighbor(0, 1, (0, 0, 0), (1, 0, 0)),
+        QEKPointNeighbor(0, 1, (0, 0, 0), (-1, 0, 0)),
+    )
+    out_of_range = (
+        QEKPointNeighbor(0, 2, (0, 0, 0), (1, 0, 0)),
+        QEKPointNeighbor(1, 0, (0, 0, 0), (-1, 0, 0)),
+    )
+    with pytest.raises(QEWannierMeshError, match="size"):
+        validate_mmn_neighbor_graph(data, one_edge)
+    with pytest.raises(QEWannierMeshError, match="duplicate"):
+        validate_mmn_neighbor_graph(data, duplicate)
+    with pytest.raises(QEWannierMeshError, match="out-of-range"):
+        validate_mmn_neighbor_graph(data, out_of_range)
