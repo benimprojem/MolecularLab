@@ -1,26 +1,30 @@
-"""Initial project workspace shell."""
-
+"""Project workspace with manifest-driven structure inspection."""
 from __future__ import annotations
 from pathlib import Path
 from PySide6.QtCore import QDir, Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QFileDialog, QFileSystemModel, QDockWidget, QLabel, QMainWindow, QTreeView, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFileDialog, QFileSystemModel, QDockWidget, QLabel, QMainWindow, QMessageBox, QTreeView, QVBoxLayout, QWidget
+from molecular_lab.structures.io import read_crystal_structure
+from molecular_lab_ui.project import Project, initialize_project
 from molecular_lab_ui.widgets.job_panel import JobPanel
+from molecular_lab_ui.widgets.structure_panel import StructurePanel
 from molecular_lab_ui.widgets.structure_viewer import StructureViewer
 
 class MainWindow(QMainWindow):
-    def __init__(self) -> None:
+    def __init__(self):
         super().__init__()
-        self._project_path: Path | None = None
+        self._project: Project | None = None
+        self._loaded_structures: tuple[Path, ...] = ()
         self.setWindowTitle("Molecular Lab")
         self.resize(1200, 800)
         self._build_project_explorer()
+        self._build_structure_panel()
         self._build_central_workspace()
         self._build_job_dock()
         self._build_actions()
         self.statusBar().showMessage("No project open")
 
-    def _build_project_explorer(self) -> None:
+    def _build_project_explorer(self):
         self._project_model = QFileSystemModel(self)
         self._project_model.setFilter(QDir.Filter.AllEntries | QDir.Filter.NoDotAndDotDot)
         self._project_model.setRootPath("")
@@ -33,50 +37,116 @@ class MainWindow(QMainWindow):
         dock.setWidget(self._project_tree)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
 
-    def _build_central_workspace(self) -> None:
+    def _build_structure_panel(self):
+        self._structure_panel = StructurePanel()
+        self._structure_panel.selector.currentIndexChanged.connect(self._load_selected_structure)
+        dock = QDockWidget("Structures", self)
+        dock.setObjectName("structureSelectionDock")
+        dock.setWidget(self._structure_panel)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+
+    def _build_central_workspace(self):
         workspace = QWidget()
         layout = QVBoxLayout(workspace)
-        self._project_label = QLabel("Open a project folder to begin.")
+        self._project_label = QLabel("Open a Molecular Lab project to begin.")
         self._project_label.setObjectName("projectPathLabel")
         layout.addWidget(self._project_label)
         self._structure_viewer = StructureViewer()
         layout.addWidget(self._structure_viewer, stretch=1)
         self.setCentralWidget(workspace)
 
-    def _build_job_dock(self) -> None:
+    def _build_job_dock(self):
         dock = QDockWidget("Jobs", self)
         dock.setObjectName("jobManagerDock")
         dock.setWidget(JobPanel())
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
 
-    def _build_actions(self) -> None:
-        menu = self.menuBar().addMenu("&File")
+    def _build_actions(self):
+        file_menu = self.menuBar().addMenu("&File")
         open_action = QAction("&Open Project…", self)
         open_action.setShortcut("Ctrl+O")
         open_action.triggered.connect(self.open_project)
-        menu.addAction(open_action)
+        file_menu.addAction(open_action)
         close_action = QAction("&Close Project", self)
         close_action.triggered.connect(self.close_project)
-        menu.addAction(close_action)
-        menu.addSeparator()
+        file_menu.addAction(close_action)
+        file_menu.addSeparator()
         exit_action = QAction("E&xit", self)
         exit_action.setShortcut("Ctrl+Q")
         exit_action.triggered.connect(self.close)
-        menu.addAction(exit_action)
+        file_menu.addAction(exit_action)
+        project_menu = self.menuBar().addMenu("&Project")
+        init_action = QAction("&Initialize Project Metadata…", self)
+        init_action.triggered.connect(self.initialize_current_folder)
+        project_menu.addAction(init_action)
+        refresh_action = QAction("&Refresh Structures", self)
+        refresh_action.triggered.connect(self.refresh_structures)
+        project_menu.addAction(refresh_action)
 
-    def open_project(self) -> None:
-        selected = QFileDialog.getExistingDirectory(self, "Open Molecular Lab Project")
+    def open_project(self):
+        folder = QFileDialog.getExistingDirectory(self, "Open Molecular Lab Project")
+        if folder:
+            self._activate_project(folder)
+
+    def _activate_project(self, folder: str | Path):
+        try:
+            project = Project.open(folder)
+        except (ValueError, FileNotFoundError) as exc:
+            QMessageBox.warning(self, "Cannot open project", str(exc))
+            return
+        self._project = project
+        self._project_tree.setRootIndex(self._project_model.index(str(project.root)))
+        self._project_label.setText(f"Project: {project.name}\n{project.root}")
+        self.setWindowTitle(f"Molecular Lab — {project.name}")
+        self.statusBar().showMessage(f"Opened project: {project.name}")
+        self.refresh_structures()
+
+    def initialize_current_folder(self):
+        folder = QFileDialog.getExistingDirectory(self, "Select folder to initialize as a project")
+        if not folder:
+            return
+        try:
+            initialize_project(folder)
+            self._activate_project(folder)
+        except (ValueError, FileExistsError, OSError) as exc:
+            QMessageBox.warning(self, "Cannot initialize project", str(exc))
+
+    def refresh_structures(self):
+        selector = self._structure_panel.selector
+        selector.blockSignals(True)
+        selector.clear()
+        self._loaded_structures = self._project.structure_files if self._project else ()
+        for path in self._loaded_structures:
+            selector.addItem(path.name, str(path))
+        selector.blockSignals(False)
+        if self._loaded_structures:
+            selector.setCurrentIndex(0)
+            self._load_selected_structure(0)
+            self._structure_panel.note.setText(f"{len(self._loaded_structures)} structure file(s) listed in project metadata.")
+        else:
+            self._structure_viewer.clear_structure()
+            self._structure_panel.note.setText("No structures listed. Add relative paths to .molecular-lab/project.json.")
+
+    def _load_selected_structure(self, index: int):
+        if index < 0 or self._project is None:
+            return
+        selected = self._structure_panel.selector.itemData(index)
         if not selected:
             return
-        self._project_path = Path(selected)
-        self._project_tree.setRootIndex(self._project_model.index(str(self._project_path)))
-        self._project_label.setText(f"Project: {self._project_path}")
-        self.setWindowTitle(f"Molecular Lab — {self._project_path.name}")
-        self.statusBar().showMessage(f"Opened project folder: {self._project_path}")
+        try:
+            structure = read_crystal_structure(Path(selected))
+        except (ValueError, OSError) as exc:
+            QMessageBox.warning(self, "Cannot load structure", str(exc))
+            return
+        self._structure_viewer.set_structure(structure)
+        self.statusBar().showMessage(f"Loaded structure: {structure.structure_id} · {len(structure.sites)} sites")
 
-    def close_project(self) -> None:
-        self._project_path = None
+    def close_project(self):
+        self._project = None
+        self._loaded_structures = ()
+        self._structure_panel.selector.clear()
+        self._structure_viewer.clear_structure()
         self._project_tree.setRootIndex(self._project_model.index(""))
-        self._project_label.setText("Open a project folder to begin.")
+        self._project_label.setText("Open a Molecular Lab project to begin.")
         self.setWindowTitle("Molecular Lab")
         self.statusBar().showMessage("No project open")
