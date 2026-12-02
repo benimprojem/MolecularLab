@@ -4,7 +4,7 @@
 **Repository:** [benimprojem/MolecularLab](https://github.com/benimprojem/MolecularLab)  
 **Status date:** 2026-12-02  
 **Document role:** Canonical cross-chat progress record  
-**Current workstream:** Periodic electronic structure → Quantum ESPRESSO fat bands
+**Current workstream:** Periodic electronic structure → QE/Wannier90 Bloch overlaps and overlap-based band tracking
 
 > This file is the hand-off point between separate Molecular Lab conversation areas. Before starting work in a new conversation, read this document and inspect the latest repository state. Update this file whenever a meaningful feature, limitation, test result, or next milestone changes.
 
@@ -806,3 +806,80 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   - RDKit enabled: **371 passed, 1 skipped**.
   - Without RDKit: **366 passed, 6 skipped**.
   - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46794598725
+
+
+## 34. Active implementation plan and progress tracker (2026-12-02)
+
+This section is the live execution board for the active QE/Wannier90 overlap
+and band-tracking workstream. Update the status here after each meaningful
+implementation/test step. Keep historical details in the numbered sections
+above; do not rewrite completed history merely to make the board look current.
+
+### Status definitions
+
+- **DONE** — implementation and required automated tests are complete; CI
+  evidence is recorded.
+- **ACTIVE** — currently being implemented or reviewed.
+- **NEXT** — the next bounded task, not started yet.
+- **BLOCKED** — cannot be completed until an external prerequisite is available.
+- **DEFERRED** — intentionally postponed; not part of the current sequence.
+
+### Active progress table
+
+| ID | Work item | Status | Completion evidence / acceptance condition |
+|---|---|---|---|
+| WOV-01 | Parse Wannier90 `.mmn` overlap matrices | DONE | Parser preserves complex values, dimensions, block order and reciprocal G shifts; synthetic tests pass |
+| WOV-02 | Build regular-mesh six-neighbor graph | DONE | Directed links include reciprocal-boundary G shifts; one-/two-point and regular-axis cases tested |
+| WOV-03 | Parse QE saved k-point order and lattice from XML | DONE | Namespace-independent parser preserves exact XML order and converts QE coordinates using same-save lattice/`alat`; synthetic XML tests pass |
+| WOV-04 | Map sampled path points to saved regular-mesh indices | DONE | Exact-order mapping tested with deliberately shuffled synthetic XML |
+| WOV-05 | Extract directed path edges from mesh graph | DONE | Consecutive nearest-neighbor edges extracted in path order; ambiguity and sparse/diagonal jumps fail safely |
+| WOV-06 | Select path overlap blocks from MMN | DONE | Matching uses source index, target index **and** reciprocal G shift; synthetic tests pass |
+| WOV-07 | Render and write complete scalar-spin `.nnkp` | DONE | All required blocks rendered; explicit projections required; saved-order graph validation and file-writing tests pass |
+| WOV-08 | Assign isolated bands on one overlap edge | DONE | Pure-Python Hungarian assignment maximizes global squared-overlap score; greedy counterexample and complex 3-band tests pass |
+| WOV-09 | Compose edge assignments along a sampled k-path | NEXT | A band identity at the first point is propagated through ordered edge permutations; edge connectivity and dimensions validated |
+| WOV-10 | Handle near-degenerate bands as subspaces | NEXT | Energy-tolerance grouping plus subspace singular-value/principal-overlap analysis; never fabricate unique identities inside unresolved degenerate groups |
+| WOV-11 | Add end-to-end synthetic path-tracking tests | NEXT | Multi-edge permutations, crossings, degeneracy cases, reciprocal-boundary links and malformed/disconnected paths covered |
+| WOV-12 | Verify QE/Wannier90 interface compatibility | BLOCKED | Requires an actual installed QE/Wannier90 toolchain and a matching full regular-mesh NSCF save; validate generated `.nnkp`, `.mmn`, band count and ordering |
+| WOV-13 | Real scientific/reference validation | BLOCKED | Requires an actual small reference-crystal calculation, captured versions/inputs/pseudopotential provenance and convergence checks |
+| WOV-14 | Non-collinear/spinor and automatic projection modes | DEFERRED | Separate design and tests after scalar-spin explicit-projection path is validated |
+
+### Execution order and working rules
+
+1. Complete **WOV-09** first: compose already-tested edge assignments. Do not
+   change the parser, mesh graph, path-edge extraction, MMN selector or
+   `.nnkp` serializer unless a concrete defect is found.
+2. Implement **WOV-10** with an explicit energy input and tolerance. Individual
+   Hungarian assignments remain valid only for isolated bands; unresolved
+   degenerate groups must be represented as subspaces and compared through
+   singular values/principal overlaps.
+3. Complete **WOV-11** with synthetic end-to-end tests and run both CI
+   environments (RDKit enabled and disabled).
+4. Only then proceed to **WOV-12/WOV-13** when the real external calculation
+   environment is available. Synthetic tests must never be described as a
+   real QE/Wannier90 run.
+5. Keep unsupported spinor/automatic projection modes deferred; do not mix
+   them into the scalar-spin path-tracking milestone.
+
+### Session hand-off snapshot
+
+- **Last completed item:** WOV-08 — single-edge maximum-overlap assignment.
+- **Current active item:** WOV-09 — compose assignments along an ordered path.
+- **Next concrete action:** inspect the existing overlap block and assignment
+  record APIs, then implement a path-tracking result/helper with strict edge
+  connectivity and square-matrix validation.
+- **Last recorded CI for active code:** run
+  [46794598725](https://github.com/benimprojem/MolecularLab/actions/runs/46794598725)
+  — RDKit enabled: 371 passed, 1 skipped; without RDKit: 366 passed, 6 skipped.
+- **Real calculation status:** no real QE/Wannier90 calculation has been run.
+  Do not request or imply that a real QE XML fixture already exists.
+- **No-repeat rule:** WOV-01 through WOV-08 are closed. Reopen only if a
+  reproducible regression or newly discovered interface incompatibility is
+  recorded, and link it to a new issue/task rather than silently restarting it.
+
+### Update protocol
+
+After every completed item, update its status and evidence in this table,
+append concise historical detail to the next numbered section, record the
+source/test files and commit, and record both CI job counts plus the run URL.
+When a task is split, give each child a stable ID. Never delete completed rows;
+mark a genuinely superseded item as superseded and link its replacement.
