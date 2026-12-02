@@ -49,12 +49,12 @@ CI:
 - [x] Persist job metadata to `.molecular-lab/jobs.json` with atomic replacement
 - [x] Load persisted records into the Jobs panel and add a refresh action
 - [x] Create a job from a validated settings snapshot and queue it (UI-04B; queue record only)
-- [ ] Execute work outside the Qt event loop
-- [ ] Display progress, logs, working directory and provenance
+- [x] Execute one selected job in a Qt thread-pool worker, outside the event loop
+- [x] Persist execution log and summary; show stage and log path in job record
 - [ ] Add cancellation only when the execution layer supports safe cancellation
 - [ ] Add resource scheduling/restart separately; do not simulate unsupported behavior
 
-## UI-05 — Results workspace
+**UI-04C (2026-12-02):** Added an explicit Run Selected Job action. The worker supports SCF/RELAX/VC_RELAX, calls the existing `execute_dft_calculation` API, validates the project-relative structure and settings snapshot, and writes `logs/execution.log` plus `execution-summary.json`. Queueing still does not execute. Mocked tests do not invoke QE/GPAW. BANDS/DOS and cancellation remain unsupported.\n\n## UI-05 — Results workspace
 
 - [ ] Display band structure, DOS, PDOS and fat-band results
 - [ ] Reuse existing fat-band plot-data and SVG renderer
