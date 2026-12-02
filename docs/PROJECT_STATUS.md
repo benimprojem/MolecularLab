@@ -656,3 +656,21 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   5987d133fe8f3c9a8c072de7df9f7c0900238711,
   324bcbc11d82ad1721e7645b869aec906cccc048.
 - CI passed on final test commit 814708531a63dffdc01c4bc49791796fd2b5104c:\n  - RDKit enabled: **345 passed, 1 skipped**.\n  - Without RDKit: **340 passed, 6 skipped**.\n  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46783683234.
+
+## 27. README and dependency documentation cleanup (2026-12-02)
+
+- Removed the chronological "DFT execution update (Rev. 23)" note from the
+  root README so the README remains a project overview rather than a revision
+  log. The underlying execution behavior and limitations remain documented in
+  docs/DFT_EXECUTION.md.
+- Added a concise application/workflow dependency summary to the README.
+- Added docs/DEPENDENCIES.md with the component matrix and workflow-specific
+  requirements for the core package, optional RDKit adapter, ASE bridge,
+  Quantum ESPRESSO executables and UPF files, GPAW/PAW setups, tests, and the
+  not-yet-selected desktop UI framework.
+- No runtime code or scientific calculation behavior changed.
+- Documentation commits:
+  - README cleanup: d89f0fd48926ce6bb347d66fe8f33e499a06bdf1.
+  - Dependency guide: b743de0ab7210e6bd52724643d5b582066df333e.
+- CI was triggered for both documentation commits; see their workflow runs
+  before treating the documentation-only checks as complete.
