@@ -836,7 +836,7 @@ above; do not rewrite completed history merely to make the board look current.
 | WOV-06 | Select path overlap blocks from MMN | DONE | Matching uses source index, target index **and** reciprocal G shift; synthetic tests pass |
 | WOV-07 | Render and write complete scalar-spin `.nnkp` | DONE | All required blocks rendered; explicit projections required; saved-order graph validation and file-writing tests pass |
 | WOV-08 | Assign isolated bands on one overlap edge | DONE | Pure-Python Hungarian assignment maximizes global squared-overlap score; greedy counterexample and complex 3-band tests pass |
-| WOV-09 | Compose edge assignments along a sampled k-path | NEXT | A band identity at the first point is propagated through ordered edge permutations; edge connectivity and dimensions validated |
+| WOV-09 | Compose edge assignments along a sampled k-path | ACTIVE | `QEBandPathTracking` and `track_bands_along_path()` implemented; multi-edge composition, subset tracking and invalid-path tests added; CI pending |
 | WOV-10 | Handle near-degenerate bands as subspaces | NEXT | Energy-tolerance grouping plus subspace singular-value/principal-overlap analysis; never fabricate unique identities inside unresolved degenerate groups |
 | WOV-11 | Add end-to-end synthetic path-tracking tests | NEXT | Multi-edge permutations, crossings, degeneracy cases, reciprocal-boundary links and malformed/disconnected paths covered |
 | WOV-12 | Verify QE/Wannier90 interface compatibility | BLOCKED | Requires an actual installed QE/Wannier90 toolchain and a matching full regular-mesh NSCF save; validate generated `.nnkp`, `.mmn`, band count and ordering |
@@ -864,9 +864,12 @@ above; do not rewrite completed history merely to make the board look current.
 
 - **Last completed item:** WOV-08 — single-edge maximum-overlap assignment.
 - **Current active item:** WOV-09 — compose assignments along an ordered path.
-- **Next concrete action:** inspect the existing overlap block and assignment
-  record APIs, then implement a path-tracking result/helper with strict edge
-  connectivity and square-matrix validation.
+- **Implementation commits:** `8bc999f2fc7874db1d106a0c82662d14cc1ca5d5`
+  (path tracking API), `f2b31e1bde379a6a3367975f3df6f74a6b4cf62c`
+  (public exports), `7a3c38d6c66943b16d7182aca029e5a054edfab5` (tests).
+- **Next concrete action:** verify CI for run
+  [46797860283](https://github.com/benimprojem/MolecularLab/actions/runs/46797860283),
+  fix any failures, then mark WOV-09 complete only after both test jobs pass.
 - **Last recorded CI for active code:** run
   [46794598725](https://github.com/benimprojem/MolecularLab/actions/runs/46794598725)
   — RDKit enabled: 371 passed, 1 skipped; without RDKit: 366 passed, 6 skipped.
@@ -883,3 +886,13 @@ append concise historical detail to the next numbered section, record the
 source/test files and commit, and record both CI job counts plus the run URL.
 When a task is split, give each child a stable ID. Never delete completed rows;
 mark a genuinely superseded item as superseded and link its replacement.
+
+
+**WOV-09 implementation note (2026-12-02):** Added immutable
+`QEBandPathTracking` and `track_bands_along_path()`. The helper composes
+source-to-target permutations in path order, supports an optional unique
+subset of initial bands, and rejects disconnected edges, inconsistent matrix
+dimensions, invalid band selections and empty paths. Tests cover a three-edge
+permutation composition, subset tracking, disconnected paths, dimension
+mismatch and invalid selections. CI run 46797860283 is pending; WOV-09 remains
+ACTIVE until both RDKit-enabled and no-RDKit jobs pass.
