@@ -219,3 +219,44 @@ https://www.quantum-espresso.org/Doc/INPUT_PW.html
 - RDKit enabled: **345 passed, 1 skipped**.
 - Without RDKit: **340 passed, 6 skipped**.
 - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46783683234
+
+
+## Reading the QE saved k-point order from XML
+
+The module now exports `parse_qe_data_file_schema(text)` and
+`read_qe_data_file_schema(path)`, returning an immutable
+`QESavedKPointData` record. The parser reads:
+
+- `output/atomic_structure/@alat` and `output/atomic_structure/cell/a1..a3`;
+- `output/band_structure/nks`;
+- each ordered `output/band_structure/ks_energies/k_point` record and its
+  optional `weight` attribute.
+
+The current QE writer stores `alat` and the direct cell vectors in Bohr.
+It stores the internal `xk(:,ik)) vector directly in each `k_point` record;
+these values use QE's Cartesian (2\pi/alat) convention, not fractional
+crystal coordinates. The parser preserves these raw values and converts them
+using the lattice and `alat` from the same XML document. XML namespaces are
+handled by matching local element names.
+
+The parser validates the declared `nks` count against the number of
+`ks_energies` records, checks lattice and coordinate dimensions, and rejects
+malformed, non-finite, or singular data. It preserves the exact saved
+k-point ordering and does not sort or wrap coordinates.
+
+Current source references checked for this contract:
+
+- QE `PW/src/pw_init_qexsd_input.f90`: constructs `a1..a3) in Bohr and
+  supplies `alat` to the atomic-structure writer.
+- QE `Modules/qexsd_init.f90`: writes `xk(:,ik)) into each `k_point`.
+- QE `Modules/qes_write_module.f90`: serializes `alat), `cell/a1..a3),
+  and the `k_point` text/weight attribute.
+- QE input documentation distinguishes Cartesian `tpiba) coordinates in
+  (2\pi/alat) units from fractional `crystal) coordinates:
+  https://www.quantum-espresso.org/Doc/INPUT_PW.html
+
+Tests use small synthetic XML documents with and without namespaces. They
+validate ordering, unit conversion, D exponents, missing fields, malformed
+XML, k-point count mismatches, and singular cells. This parser is not yet
+validated against a real QE save directory; a version-specific fixture or
+real QE run remains necessary.
