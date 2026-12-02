@@ -607,3 +607,17 @@ Both CI environments passed on
 https://github.com/benimprojem/MolecularLab/actions/runs/46817462855:
 - RDKit enabled: **418 passed, 1 skipped**.
 - Without RDKit: **413 passed, 6 skipped**.
+
+
+## WOV-26: validate the .nnkp mesh graph against QE XML
+
+`validate_qe_neighbor_links(saved_kpoints, neighbor_links, tolerance=1e-8)`
+rebuilds the expected regular six-neighbor graph from the QE XML
+`crystal_kpoints` and compares it with the supplied graph. The edge identity
+includes source index, target index, reciprocal G shift and signed axis
+direction. Link serialization order is irrelevant.
+
+The validator reports missing and unexpected edges and rejects duplicates.
+Use it before rendering `.nnkp` when the neighbor graph was assembled or
+modified outside `build_regular_mesh_neighbor_links()`. This is a structural
+mesh check and does not substitute for running `pw2wannier90.x`.
