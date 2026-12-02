@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QFileDialog, QFileSystemModel, QDockWidget, QLabel
 from molecular_lab.structures.io import read_structure
 from molecular_lab.structures.crystal import CrystalStructure
 from molecular_lab_ui.project import Project, initialize_project
+from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
 from molecular_lab_ui.widgets.job_panel import JobPanel
 from molecular_lab_ui.widgets.structure_panel import StructurePanel
 from molecular_lab_ui.widgets.structure_viewer import StructureViewer
