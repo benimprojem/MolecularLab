@@ -482,7 +482,9 @@ The official `.amn` format starts with a comment line and a dimensions line
 containing `num_bands num_kpts num_wann`. Each subsequent record contains
 five fields: one-based band index, one-based Wannier projection index,
 one-based k-point ordinal, and the real and imaginary parts of
-(A_{mn}(k)). <Cite refs={["turn924854search1","turn924854search3"]}/>
+$A_{mn}(k)$. Official format references:
+https://wannier90.readthedocs.io/en/latest/user_guide/wannier90/postproc/
+https://wannier90.readthedocs.io/en/stable/user_guide/wannier90/files/
 
 The parser exposes:
 
