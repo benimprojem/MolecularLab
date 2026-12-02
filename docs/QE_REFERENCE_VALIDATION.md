@@ -99,3 +99,26 @@ If any prerequisite is missing, the workflow returns
 start SCF. Plain BANDS requests do not require `projwfc.x`.
 This is an environment/file preflight, not a guarantee that the executables
 will run successfully or that the pseudopotential is scientifically suitable.
+
+
+## 7. Reproducible reference input supplied by the project
+
+A real-solver CI workflow is available at `.github/workflows/qe-real-smoke.yml`.
+It downloads the silicon UPF at run time (the large pseudopotential is not
+committed to the source repository) and validates the UPF header before QE is
+started.
+
+Pinned reference file:
+
+- Filename: `Si.pbe-n-rrkjus_psl.1.0.0.UPF`
+- Source package: Debian `quantum-espresso-data-sssp 1.3.0-3`
+- Direct file: https://sources.debian.org/data/main/q/quantum-espresso-data-sssp/1.3.0-3/Si.pbe-n-rrkjus_psl.1.0.0.UPF
+- Element / XC / type: Si / PBE / ultrasoft (USPP)
+- UPF header suggested minimums: `ecutwfc=44 Ry`, `ecutrho=175 Ry`
+- CI smoke-test values: `ecutwfc=44 Ry`, `ecutrho=176 Ry` (rounded upward)
+- PSlibrary 1.0.0 license: GPL-2.0-or-later; cite A. Dal Corso, Comput. Mater. Sci. 95, 337 (2014).
+
+The workflow records the downloaded file's SHA-256 in its log and in the
+calculation manifest. The short 4x4x4 SCF mesh and Γ-X-L-Γ path are deliberately
+smoke-test settings, not converged production parameters. The run must still
+be followed by cutoff and k-point convergence tests before scientific use.
