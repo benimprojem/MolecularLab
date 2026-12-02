@@ -1,8 +1,9 @@
 # Real QE reference validation: silicon fat bands
 
-This procedure is the next validation level after the synthetic/mocked tests.
-It is intentionally separate from CI: the GitHub test jobs do not install QE,
-download pseudopotentials, or claim that a solver calculation has completed.
+This procedure documents the real-solver validation path beyond synthetic/mocked
+tests. The dedicated GitHub Actions workflow now installs QE 7.6, downloads
+the pinned UPF and runs the complete smoke pipeline. Passing this smoke test
+does not replace cutoff/k-point convergence or independent scientific checks.
 
 ## 1. Requirements
 
@@ -122,3 +123,29 @@ The workflow records the downloaded file's SHA-256 in its log and in the
 calculation manifest. The short 4x4x4 SCF mesh and Γ-X-L-Γ path are deliberately
 smoke-test settings, not converged production parameters. The run must still
 be followed by cutoff and k-point convergence tests before scientific use.
+
+
+## 8. Completed real-solver smoke test (2026-12-02)
+
+The project completed the real silicon fat-band pipeline with Quantum ESPRESSO
+7.6 using the pinned Debian SSSP/PSlibrary Si PBE USPP.
+
+- Actions run: https://github.com/benimprojem/MolecularLab/actions/runs/46956352037
+- Uploaded artifact: https://github.com/benimprojem/MolecularLab/actions/runs/46956352037/artifacts/15646633349
+- Manifest: `calculations/qe-silicon-fatbands/results/run_manifest.json`
+- SCF converged in 7 iterations; total energy: `-310.5629559763869 eV`.
+- The BANDS, `bands.x`, `projwfc.x`, original-state projection join and
+  fat-band SVG stages all completed successfully.
+- The workflow records the UPF SHA-256 and complete calculation settings.
+
+Two issues were corrected during this validation: the Ubuntu apt-provided
+QE 6.7MaX binary crashed in `bands.x`, so CI now installs QE 7.6 from
+conda-forge; and the projection parser now treats repeated `wfc` shell
+numbers with different magnetic components as valid distinct orbitals.
+Fat-band plot coordinates are reconstructed from the exact fractional
+`BandPath`.
+
+The smoke run uses 44/176 Ry and a 4x4x4 mesh. These settings are not
+converged production settings. Perform separate wavefunction-cutoff,
+charge-density-cutoff and k-point convergence series before interpreting
+small energy differences or presenting results as scientifically converged.
