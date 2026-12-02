@@ -1380,6 +1380,132 @@ def read_wannier_eig(path: str | Path) -> QEBandEigenvalueData:
     return parse_wannier_eig(text)
 
 
+@dataclass(frozen=True, slots=True)
+class QEWannierProjectionData:
+    """Complete Wannier90 .amn projection tensor in complex form.
+
+    projections_by_kpoint_ev[k][band][wannier] stores A_mn(k).
+    Indices are zero-based in memory; source .amn indices are one-based.
+    """
+
+    number_of_bands: int
+    number_of_kpoints: int
+    number_of_wannier_functions: int
+    projections_by_kpoint: tuple[tuple[tuple[complex, ...], ...], ...]
+    comment: str = ""
+
+    def __post_init__(self) -> None:
+        for name, value in (
+            ("number_of_bands", self.number_of_bands),
+            ("number_of_kpoints", self.number_of_kpoints),
+            ("number_of_wannier_functions", self.number_of_wannier_functions),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        tensor = tuple(
+            tuple(tuple(complex(value) for value in row) for row in point)
+            for point in self.projections_by_kpoint
+        )
+        if len(tensor) != self.number_of_kpoints or any(
+            len(point) != self.number_of_bands for point in tensor
+        ) or any(
+            len(row) != self.number_of_wannier_functions
+            for point in tensor for row in point
+        ):
+            raise ValueError("AMN projection tensor dimensions do not match its declared shape")
+        if any(
+            not isfinite(value.real) or not isfinite(value.imag)
+            for point in tensor for row in point for value in row
+        ):
+            raise ValueError("AMN projection values must be finite")
+        object.__setattr__(self, "projections_by_kpoint", tensor)
+
+
+def parse_wannier_amn(text: str) -> QEWannierProjectionData:
+    """Parse .amn records: band, Wannier projection, k-point, real, imaginary."""
+    if not isinstance(text, str):
+        raise TypeError("AMN input must be text")
+    lines = text.splitlines()
+    if len(lines) < 2:
+        raise QEWannierParseError("AMN file is missing its comment or dimensions line")
+    comment = lines[0].strip()
+    dimensions_line = 1
+    while dimensions_line < len(lines) and not lines[dimensions_line].strip():
+        dimensions_line += 1
+    if dimensions_line >= len(lines):
+        raise QEWannierParseError("AMN file is missing its dimensions line")
+    fields = lines[dimensions_line].split()
+    if len(fields) != 3:
+        raise QEWannierParseError("AMN dimensions line must contain three integers")
+    try:
+        number_of_bands, number_of_kpoints, number_of_wann = (
+            int(value) for value in fields
+        )
+    except ValueError as exc:
+        raise QEWannierParseError("AMN dimensions must be integers") from exc
+    if min(number_of_bands, number_of_kpoints, number_of_wann) < 1:
+        raise QEWannierParseError("AMN dimensions must all be positive")
+
+    tensor = [
+        [[None] * number_of_wann for _ in range(number_of_bands)]
+        for _ in range(number_of_kpoints)
+    ]
+    for line_number, line in enumerate(lines[dimensions_line + 1:], start=dimensions_line + 2):
+        if not line.strip():
+            continue
+        record = line.split()
+        if len(record) != 5:
+            raise QEWannierParseError(
+                f"AMN line {line_number} must contain three indices and two real values"
+            )
+        try:
+            band, wannier, kpoint = (int(value) for value in record[:3])
+            real, imaginary = (_float_token(value) for value in record[3:])
+        except ValueError as exc:
+            raise QEWannierParseError(
+                f"AMN line {line_number} contains an invalid numeric field"
+            ) from exc
+        if not (1 <= band <= number_of_bands
+                and 1 <= wannier <= number_of_wann
+                and 1 <= kpoint <= number_of_kpoints):
+            raise QEWannierParseError(
+                f"AMN line {line_number} contains an out-of-range one-based index"
+            )
+        if not isfinite(real) or not isfinite(imaginary):
+            raise QEWannierParseError(f"AMN line {line_number} values must be finite")
+        slot = tensor[kpoint - 1][band - 1]
+        if slot[wannier - 1] is not None:
+            raise QEWannierParseError(
+                f"AMN line {line_number} duplicates band {band}, Wannier {wannier}, k-point {kpoint}"
+            )
+        slot[wannier - 1] = complex(real, imaginary)
+
+    missing = [
+        (band + 1, wannier + 1, kpoint + 1)
+        for kpoint, point in enumerate(tensor)
+        for band, row in enumerate(point)
+        for wannier, value in enumerate(row) if value is None
+    ]
+    if missing:
+        raise QEWannierParseError(
+            f"AMN file is incomplete; missing band/Wannier/k-point records {missing[:5]}"
+        )
+    return QEWannierProjectionData(
+        number_of_bands, number_of_kpoints, number_of_wann,
+        tuple(tuple(tuple(value for value in row) for row in point) for point in tensor),
+        comment,
+    )
+
+
+def read_wannier_amn(path: str | Path) -> QEWannierProjectionData:
+    """Read and parse a Wannier90 .amn file."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise QEWannierParseError(f"Could not read AMN file {path}: {exc}") from exc
+    return parse_wannier_amn(text)
+
+
 def validate_wannier_dataset_compatibility(
     eigenvalues: QEBandEigenvalueData,
     overlaps: QEBlochOverlapData,
