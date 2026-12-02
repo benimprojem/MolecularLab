@@ -954,6 +954,190 @@ def track_bands_along_path(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class QEBandSubspaceOverlap:
+    """Principal-overlap singular values for two selected band subspaces."""
+
+    source_bands: tuple[int, ...]
+    target_bands: tuple[int, ...]
+    singular_values: tuple[float, ...]
+    total_squared_overlap: float
+
+    def __post_init__(self) -> None:
+        source = tuple(self.source_bands)
+        target = tuple(self.target_bands)
+        values = tuple(float(value) for value in self.singular_values)
+        if not source or not target or len(values) != min(len(source), len(target)):
+            raise ValueError("subspace bands and singular-value dimensions are inconsistent")
+        if len(set(source)) != len(source) or len(set(target)) != len(target):
+            raise ValueError("subspace band indices must be unique")
+        if any(index < 0 for index in source + target):
+            raise ValueError("subspace band indices must be non-negative")
+        if any(not isfinite(value) or value < 0.0 for value in values):
+            raise ValueError("singular values must be finite and non-negative")
+        total = float(self.total_squared_overlap)
+        if not isfinite(total) or total < 0.0:
+            raise ValueError("total_squared_overlap must be finite and non-negative")
+        object.__setattr__(self, "source_bands", source)
+        object.__setattr__(self, "target_bands", target)
+        object.__setattr__(self, "singular_values", values)
+        object.__setattr__(self, "total_squared_overlap", total)
+
+
+def group_degenerate_bands(
+    energies_ev: Sequence[float],
+    *,
+    tolerance_ev: float,
+) -> tuple[tuple[int, ...], ...]:
+    """Group bands whose energy spread is within tolerance, preserving indices.
+
+    Each group is formed against its lowest-energy member (not by transitive
+    adjacent chaining), so a group never spans more than tolerance_ev.
+    Energies are in eV and returned band indices are zero-based.
+    """
+    if isinstance(tolerance_ev, bool) or not isinstance(tolerance_ev, (int, float)):
+        raise QEWannierMeshError("tolerance_ev must be a finite non-negative number")
+    tolerance = float(tolerance_ev)
+    if not isfinite(tolerance) or tolerance < 0.0:
+        raise QEWannierMeshError("tolerance_ev must be a finite non-negative number")
+    if isinstance(energies_ev, (str, bytes)) or not energies_ev:
+        raise QEWannierMeshError("energies_ev cannot be empty")
+    energies = tuple(energies_ev)
+    if any(
+        isinstance(value, bool) or not isinstance(value, (int, float))
+        or not isfinite(float(value))
+        for value in energies
+    ):
+        raise QEWannierMeshError("band energies must be finite numbers")
+    ordered = sorted(range(len(energies)), key=lambda index: (float(energies[index]), index))
+    groups = []
+    current = []
+    group_minimum = None
+    for band_index in ordered:
+        energy = float(energies[band_index])
+        if group_minimum is None or energy - group_minimum <= tolerance:
+            current.append(band_index)
+            if group_minimum is None:
+                group_minimum = energy
+        else:
+            groups.append(tuple(current))
+            current = [band_index]
+            group_minimum = energy
+    if current:
+        groups.append(tuple(current))
+    return tuple(groups)
+
+
+def _symmetric_eigenvalues_jacobi(matrix: Sequence[Sequence[float]]) -> tuple[float, ...]:
+    """Eigenvalues of a real symmetric matrix using Jacobi rotations."""
+    size = len(matrix)
+    values = [[float(value) for value in row] for row in matrix]
+    if size == 1:
+        return (values[0][0],)
+    for _ in range(100 * size * size):
+        p, q = 0, 1
+        largest = 0.0
+        for row in range(size):
+            for column in range(row + 1, size):
+                candidate = abs(values[row][column])
+                if candidate > largest:
+                    largest = candidate
+                    p, q = row, column
+        scale = max(1.0, max(abs(values[i][i]) for i in range(size)))
+        if largest <= 1e-14 * scale:
+            break
+        apq = values[p][q]
+        tau = (values[q][q] - values[p][p]) / (2.0 * apq)
+        sign = 1.0 if tau >= 0.0 else -1.0
+        tangent = sign / (abs(tau) + (1.0 + tau * tau) ** 0.5)
+        cosine = 1.0 / (1.0 + tangent * tangent) ** 0.5
+        sine = tangent * cosine
+        app, aqq = values[p][p], values[q][q]
+        values[p][p] = app - tangent * apq
+        values[q][q] = aqq + tangent * apq
+        values[p][q] = values[q][p] = 0.0
+        for index in range(size):
+            if index in (p, q):
+                continue
+            aip, aiq = values[index][p], values[index][q]
+            values[index][p] = values[p][index] = cosine * aip - sine * aiq
+            values[index][q] = values[q][index] = sine * aip + cosine * aiq
+    return tuple(sorted(values[index][index] for index in range(size)))
+
+
+def _complex_matrix_singular_values(
+    matrix: Sequence[Sequence[complex]],
+) -> tuple[float, ...]:
+    """Compute singular values without adding a NumPy/SciPy dependency."""
+    row_count = len(matrix)
+    column_count = len(matrix[0])
+    gram = [
+        [
+            sum(matrix[row][left].conjugate() * matrix[row][right]
+                for row in range(row_count))
+            for right in range(column_count)
+        ]
+        for left in range(column_count)
+    ]
+    # Real symmetric representation of a complex Hermitian matrix. Every
+    # Hermitian eigenvalue occurs twice in this 2n x 2n representation.
+    size = 2 * column_count
+    real_form = [[0.0] * size for _ in range(size)]
+    for row in range(column_count):
+        for column in range(column_count):
+            value = gram[row][column]
+            real_form[row][column] = value.real
+            real_form[row][column_count + column] = -value.imag
+            real_form[column_count + row][column] = value.imag
+            real_form[column_count + row][column_count + column] = value.real
+    eigenvalues = _symmetric_eigenvalues_jacobi(real_form)
+    paired = [
+        max(0.0, (eigenvalues[2 * index] + eigenvalues[2 * index + 1]) / 2.0)
+        for index in range(column_count)
+    ]
+    singular = sorted((value ** 0.5 for value in paired), reverse=True)
+    return tuple(singular[:min(row_count, column_count)])
+
+
+def compare_band_subspaces(
+    overlap_block: QEBlochOverlapBlock,
+    source_bands: Sequence[int],
+    target_bands: Sequence[int],
+) -> QEBandSubspaceOverlap:
+    """Compare two band groups through principal-overlap singular values.
+
+    This reports subspace similarity only. It deliberately does not choose a
+    one-to-one identity mapping within either group, including degenerate
+    groups where individual eigenvectors are not uniquely defined.
+    """
+    if not isinstance(overlap_block, QEBlochOverlapBlock):
+        raise QEWannierMeshError("overlap_block must be QEBlochOverlapBlock")
+    groups = []
+    for name, indices in (("source_bands", source_bands), ("target_bands", target_bands)):
+        if isinstance(indices, (str, bytes)) or not indices:
+            raise QEWannierMeshError(f"{name} cannot be empty")
+        selected = tuple(indices)
+        if any(
+            isinstance(index, bool) or not isinstance(index, int)
+            or index < 0 or index >= overlap_block.number_of_bands
+            for index in selected
+        ):
+            raise QEWannierMeshError(f"{name} contains an out-of-range band index")
+        if len(set(selected)) != len(selected):
+            raise QEWannierMeshError(f"{name} must not contain duplicate indices")
+        groups.append(selected)
+    source, target = groups
+    submatrix = tuple(
+        tuple(overlap_block.matrix[row][column] for column in target)
+        for row in source
+    )
+    singular_values = _complex_matrix_singular_values(submatrix)
+    return QEBandSubspaceOverlap(
+        source, target, singular_values,
+        sum(value * value for value in singular_values),
+    )
+
+
 def parse_wannier_mmn(text: str) -> QEBlochOverlapData:
     """Parse a Wannier90 .mmn file produced by QE pw2wannier90.x.
 
