@@ -735,3 +735,6 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
 - Added synthetic tests for ordered path extraction, boundary G shifts,
   ambiguous two-point axes, sparse/diagonal rejection, and invalid hints.
 - No real QE calculation or MMN overlap extraction has been run.
+- CI passed on implementation/test commit
+  `293eacedabff905d0117c4ea3ce430de0ee0c611`:
+  https://github.com/benimprojem/MolecularLab/actions/runs/46792707703
