@@ -2012,6 +2012,20 @@ def validate_wannier_kpoint_order(
             )
 
 
+
+def validate_wannier_win_kpoint_order(
+    saved_kpoints: QESavedKPointData,
+    win_text: str,
+    *,
+    tolerance: float = 1e-8,
+) -> None:
+    """Parse a .win kpoints block and validate it directly against QE XML order."""
+    win_kpoints = parse_wannier_win_kpoints(win_text)
+    validate_wannier_kpoint_order(
+        saved_kpoints, win_kpoints, tolerance=tolerance
+    )
+
+
 def read_qe_data_file_schema(path: str | Path) -> QESavedKPointData:
     """Read QE data-file-schema.xml and extract ordered reciprocal k-points."""
     try:
