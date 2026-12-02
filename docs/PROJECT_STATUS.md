@@ -1199,3 +1199,14 @@ QE XML record. CI passed on run
 WOV-25 is closed. The explicit QE → `.win` → parser → order-validator
 round-trip is now covered; WOV-12/WOV-13 remain blocked on actual external
 QE/Wannier90 execution.
+
+
+**WOV-26 implementation (2026-12-02):** Added and exported
+`validate_qe_neighbor_links(saved_kpoints, neighbor_links, tolerance=1e-8)`.
+It regenerates the expected six-directed-neighbor graph from the QE XML
+crystal coordinates and compares full edge identities
+(source, target, reciprocal G, signed direction), independent of input
+link order. Missing, extra, duplicate or mismatched links fail. Synthetic
+tests cover valid reordered graphs, missing edges, incorrect G shifts,
+duplicates and invalid saved-data type. CI pending; WOV-26 remains ACTIVE
+until both test jobs pass.
