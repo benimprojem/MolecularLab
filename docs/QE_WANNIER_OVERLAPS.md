@@ -57,3 +57,28 @@ and ket-band index `n` as the column.
 
 No real QE or Wannier90 overlap calculation has yet been run. Current tests
 use synthetic MMN fixtures.
+
+## QE interface constraint: arbitrary BANDS paths
+
+The current QE pw2wannier90.x source has an important limitation for this
+use case. In its standalone path it calls find_mp_grid() unconditionally.
+That routine infers three mesh dimensions from unique fractional coordinates
+and rejects the input if their product does not equal the number of saved
+k-points. A generic high-symmetry K_POINTS crystal_b path is not a regular
+three-dimensional Monkhorst-Pack mesh, so it cannot be assumed to work as
+direct input to pw2wannier90.x.
+
+Wannier90's explicit nnkpts feature does allow a non-regular k-point list
+when generating .nnkp with postproc_setup = .true. However, this does
+not remove QE's separate regular-mesh inference. Consequently, a manually
+generated path-only .nnkp is not yet a validated solution for ordinary QE.
+
+The viable next investigation is to use a regular QE NSCF mesh containing all
+requested path samples, build the required neighbor links on that mesh, and
+extract the path-relevant MMN blocks. This is feasible only when the path is
+commensurate with a reasonably sized mesh. Otherwise, a version-specific QE
+patch or another direct wavefunction-overlap backend is needed.
+
+No .nnkp path generator or end-to-end overlap execution is implemented yet.
+The MMN parser remains a format-level foundation tested with synthetic files;
+no real QE/Wannier90 calculation has been run.
