@@ -378,10 +378,10 @@ def test_qe_xml_saved_order_maps_path_points_and_builds_neighbor_graph():
     path = ((0.0, 0.0, 0.0), (0.5, 0.0, 0.0), (0.5, 0.5, 0.0))
 
     # XML order is intentionally non-lexicographic and must remain authoritative.
-    assert saved.crystal_kpoints == pytest.approx((
+    assert saved.crystal_kpoints == (
         (0.5, 0.5, 0.0), (0.0, 0.0, 0.0),
         (0.5, 0.0, 0.0), (0.0, 0.5, 0.0),
-    ))
+    )
     assert map_qe_saved_kpoints_to_regular_mesh(saved, path) == (1, 2, 0)
 
     links = build_regular_mesh_neighbor_links(saved.crystal_kpoints)
