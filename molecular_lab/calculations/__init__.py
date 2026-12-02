@@ -22,7 +22,7 @@ from molecular_lab.calculations.fatband_svg import render_fatband_svg
 from molecular_lab.calculations.qe_wannier import (
     QEBlochOverlapBlock, QEBlochOverlapData, QEBandOverlapAssignment, QEBandPathTracking, QEBandSubspaceOverlap, QEDegenerateBandPathAnalysis, QEWannierParseError,
     QEWannierMeshError, QEKPointNeighbor, map_path_kpoints_to_regular_mesh,
-    build_regular_mesh_neighbor_links, extract_path_neighbor_links, extract_path_overlap_blocks, render_wannier_nnkpts_block, render_wannier_nnkp, write_wannier_nnkp,
+    build_regular_mesh_neighbor_links, extract_path_neighbor_links, extract_path_overlap_blocks, validate_mmn_neighbor_graph, render_wannier_nnkpts_block, render_wannier_nnkp, write_wannier_nnkp,
     qe_kpoints_2pi_over_alat_to_crystal,
     QEXMLParseError, QESavedKPointData,
     parse_qe_data_file_schema, read_qe_data_file_schema,
@@ -85,7 +85,7 @@ __all__ = [
     "render_fatband_svg",
     "QEBlochOverlapBlock", "QEBlochOverlapData", "QEBandOverlapAssignment", "QEBandPathTracking", "QEBandSubspaceOverlap", "QEDegenerateBandPathAnalysis", "QEWannierParseError", "QEWannierMeshError",
     "parse_wannier_mmn", "read_wannier_mmn", "assign_bands_by_overlap", "track_bands_along_path", "group_degenerate_bands", "compare_band_subspaces", "analyze_degenerate_band_path", "map_path_kpoints_to_regular_mesh",
-    "QEKPointNeighbor", "QEWannierProjection", "build_regular_mesh_neighbor_links", "extract_path_neighbor_links", "extract_path_overlap_blocks", "render_wannier_nnkpts_block", "render_wannier_nnkp", "write_wannier_nnkp",
+    "QEKPointNeighbor", "QEWannierProjection", "build_regular_mesh_neighbor_links", "extract_path_neighbor_links", "extract_path_overlap_blocks", "validate_mmn_neighbor_graph", "render_wannier_nnkpts_block", "render_wannier_nnkp", "write_wannier_nnkp",
     "qe_kpoints_2pi_over_alat_to_crystal",
     "QEXMLParseError", "QESavedKPointData",
     "parse_qe_data_file_schema", "read_qe_data_file_schema",
