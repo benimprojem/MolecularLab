@@ -8,6 +8,10 @@ from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtWidgets import QLabel, QTabWidget, QTextEdit, QVBoxLayout, QWidget
 
 from molecular_lab.calculations.result_artifacts import read_electronic_structure_artifact
+from molecular_lab.calculations.dft_settings import BandPath, BandPathPoint
+from molecular_lab.calculations.fatband_plot import prepare_fatband_plot_data
+from molecular_lab.calculations.fatband_svg import render_fatband_svg
+from molecular_lab.calculations.fatband import FatBandDataset
 from molecular_lab.calculations.electronic_structure_svg import (
     render_band_structure_svg, render_density_of_states_svg, render_projected_dos_svg,
 )
@@ -128,6 +132,23 @@ class ResultsPanel(QWidget):
                     svg, label = render_density_of_states_svg(data), "DOS"
                 elif isinstance(data, ProjectedDensityOfStatesData):
                     svg, label = render_projected_dos_svg(data), "PDOS"
+                elif isinstance(data, FatBandDataset):
+                    document = json.loads(path.read_text(encoding="utf-8"))
+                    provenance = document.get("provenance") or {}
+                    path_records = provenance.get("band_path")
+                    lattice = provenance.get("lattice_vectors_angstrom")
+                    if not path_records or not lattice:
+                        raise ValueError("fat-band artifact is missing explicit BandPath/lattice provenance")
+                    band_path = BandPath(tuple(
+                        BandPathPoint(tuple(item["coordinates"]), item["label"], item["points_to_next"])
+                        for item in path_records
+                    ))
+                    plot_data = prepare_fatband_plot_data(
+                        data, band_path=band_path,
+                        lattice_vectors_angstrom=tuple(tuple(row) for row in lattice),
+                        group_by="element_orbital", normalization="global_max",
+                    )
+                    svg, label = render_fatband_svg(plot_data), "Fat bands"
                 else:
                     continue
                 self.plot.load(svg.encode("utf-8"))
