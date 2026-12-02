@@ -144,3 +144,14 @@ must also be saved; symmetry-reduced irreducible meshes are not accepted.
 
 This helper creates an in-memory neighbor graph only. It does not yet serialize
 a Wannier90 `.nnkp` file or invoke `pw2wannier90.x`.
+
+### CI result for the six-neighbor graph
+
+The graph implementation and public exports pass both CI environments:
+- RDKit enabled: **339 passed, 1 skipped**.
+- Without RDKit: **334 passed, 6 skipped**.
+- Run: https://github.com/benimprojem/MolecularLab/actions/runs/46783312820
+
+A singleton reciprocal axis is treated as one full-period step (gap 1.0),
+which yields the expected distinct +G and -G self-links. The graph is
+therefore covered for one-point, two-point and nontrivial axis dimensions.
