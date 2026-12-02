@@ -1146,3 +1146,63 @@ def test_integrated_degenerate_path_analysis_rejects_wrong_edge_and_incompatible
             (QEKPointNeighbor(0, 1, (0, 0, 0), (1, 0, 0)),),
             tolerance_ev=0.01,
         )
+
+
+def test_wannier_amn_parser_preserves_complex_projection_indices():
+    from molecular_lab.calculations.qe_wannier import parse_wannier_amn
+
+    data = parse_wannier_amn("""Synthetic AMN fixture
+2 2 2
+2 2 2 0.25 -0.5
+1 1 1 1.0 0.0
+2 1 1 0.5 0.25
+1 2 1 -0.5 0.0
+1 1 2 0.75D+00 1.0D-01
+2 1 2 0.0 0.5
+1 2 2 -1.0 0.0
+2 2 1 0.125 0.0
+""")
+    assert data.number_of_bands == 2
+    assert data.number_of_kpoints == 2
+    assert data.number_of_wannier_functions == 2
+    assert data.comment == "Synthetic AMN fixture"
+    assert data.projections_by_kpoint[0][0] == (1 + 0j, -0.5 + 0j)
+    assert data.projections_by_kpoint[1][0] == (0.75 + 0.1j, -1 + 0j)
+    assert data.projections_by_kpoint[1][1] == (0.0 + 0.5j, 0.25 - 0.5j)
+
+
+def test_wannier_amn_parser_rejects_duplicate_missing_and_malformed_records():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierParseError, parse_wannier_amn,
+    )
+
+    with pytest.raises(QEWannierParseError, match="duplicates"):
+        parse_wannier_amn("""comment
+1 1 1
+1 1 1 0.0 0.0
+1 1 1 1.0 0.0
+""")
+    with pytest.raises(QEWannierParseError, match="incomplete"):
+        parse_wannier_amn("""comment
+2 1 1
+1 1 1 0.0 0.0
+""")
+    with pytest.raises(QEWannierParseError, match="out-of-range"):
+        parse_wannier_amn("""comment
+1 1 1
+2 1 1 0.0 0.0
+""")
+    with pytest.raises(QEWannierParseError, match="finite"):
+        parse_wannier_amn("""comment
+1 1 1
+1 1 1 NaN 0.0
+""")
+    with pytest.raises(QEWannierParseError, match="three indices"):
+        parse_wannier_amn("""comment
+1 1 1
+1 1 1 0.0
+""")
+    with pytest.raises(QEWannierParseError, match="three integers"):
+        parse_wannier_amn("""comment
+1 1
+""")
