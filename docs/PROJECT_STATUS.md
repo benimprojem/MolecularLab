@@ -867,6 +867,7 @@ above; do not rewrite completed history merely to make the board look current.
 - **Last completed item:** WOV-19 — `.amn` projection parser and reader.
 - **Last completed item:** WOV-20 — three-file `.amn`/`.eig`/`.mmn` dimension compatibility.
 - **Current active item:** WOV-21 — match `.amn` Wannier projection count to explicit `.nnkp` projection definitions.
+- **WOV-21 commits:** `c431f6cb89a6bd18bcdbd0101a18eebc102705f7` (validator), `951d43c14032436553777362d69ba57f81fdcea7` (tests), `b33044672f6b4830061fd7896d9bd2538c69beea` (export), `93af1a1a74bb2d9bf32b292b979167565cd9ecb1` (docs).
 - **WOV-20 commits:** `4264af12cca66bae7b20d74dc0bdefbc25548c2a` (validator), `05a7cfab47da7155ef9918d16c197e9e3f30b947` (tests), `077c1be8ad439f4b5759f401ac4f6f389d5e1937` (fixture correction), `70206a81d4125ed06aeada271034813e5edfa7e2` (technical docs).
 - **WOV-19 commits:** `abcd09a059494c88417d96368d4ee19d90048ae6` (parser/model), `3fbdb9de05402dfbf24139d3a20ee79bf5852a39` (tests), `82427f0b83b254888c684cd33d5ebff5ee81c0ad` (exports), `0e3a8466635b1fb981c82bcba10ef70841e62e1b` (reader/public API tests), `aa26734469a3d15f3d2b652320c5401f3f745468` and `6a9ee28490e02a0f8b3ceac6d4d8186ba88eb3e3` (docs).
 - **WOV-18 implementation commits:** `192739d271a2a6b61c173bd7a5cc0f9ffc31ac1d` (orchestration helper), `682998f0e67360a36d9738dc29deb6ad51d65f57` (tests), `3a349fea1c817807d308cb43f502daaa80d53fc6` (public export), `0b2359e7d84af81ffe1afdce8c02c1a48158084f` (technical docs).
@@ -1096,3 +1097,11 @@ CI passed on run
 [46806494117](https://github.com/benimprojem/MolecularLab/actions/runs/46806494117):
 **402 passed, 1 skipped** with RDKit and **397 passed, 6 skipped** without.
 WOV-20 is closed; WOV-21 is active.
+
+
+**WOV-21 implementation note (2026-12-02):** Added and exported
+`validate_wannier_projection_definitions(projections, projection_data)`.
+It requires the explicit `.nnkp` `QEWannierProjection` record count to equal
+the parsed `.amn` `num_wann` value, and rejects empty/wrong-type definitions.
+Tests cover matching counts, count mismatch and invalid record types. CI
+pending.
