@@ -66,7 +66,8 @@ CI:
 - [x] Link job selection to the Results dock
 - [x] Add versioned JSON persistence/readback for band structure, DOS, PDOS and fat-band domain records (UI-05B data layer)
 - [x] Add dependency-free SVG rendering for band structure, total DOS and atom/wavefunction PDOS
-- [ ] Connect persisted datasets to the Results UI; integrate existing fat-band plot-data + SVG renderer
+- [x] Connect persisted band/DOS/PDOS artifacts to the Results UI Plot tab
+- [ ] Integrate existing fat-band plot-data + SVG renderer (requires explicit path + lattice context)
 - [ ] Add synchronized selection and material/result comparison
 
 ## UI-06 — Material discovery
@@ -86,4 +87,4 @@ CI:
 
 **UI-05B (2026-12-02): DONE.** Added `molecular_lab.calculations.result_artifacts` with the versioned `molecular-lab-electronic-structure/v1` JSON format. Supports band structures, DOS, PDOS and fat-band datasets using an explicit type whitelist, domain-record reconstruction/validation, strict JSON (no NaN/Infinity), provenance metadata, and atomic file replacement. Round-trip tests use synthetic data. Python tests and Qt/OpenGL smoke passed on commit `557a6052` (runs [46935518521](https://github.com/benimprojem/MolecularLab/actions/runs/46935518521), [46935518558](https://github.com/benimprojem/MolecularLab/actions/runs/46935518558)). No solver output was generated.
 
-**UI-05C (2026-12-02):** Added `molecular_lab.calculations.electronic_structure_svg` with SVG renderers for band structures, DOS and atom/wavefunction-resolved PDOS. It keeps energy/DOS units explicit, displays the Fermi reference when supplied, and does not normalize or alter source data. Synthetic XML-validity tests are included. UI integration and fat-band workflow remain open.
+**UI-05C (2026-12-02):** Added `molecular_lab.calculations.electronic_structure_svg` with SVG renderers for band structures, DOS and atom/wavefunction-resolved PDOS. The Results panel now discovers supported versioned artifacts in job output files and renders them in its Plot tab. It keeps energy/DOS units explicit, displays the Fermi reference when supplied, and does not normalize or alter source data. Synthetic SVG and panel integration tests are included. Fat-band plotting remains open because it requires explicit path + lattice context.
