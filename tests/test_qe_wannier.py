@@ -1330,3 +1330,62 @@ def test_validate_wannier_projection_definitions_rejects_count_and_type_mismatch
         validate_wannier_projection_definitions(one_projection, amn)
     with pytest.raises(QEWannierParseError, match="QEWannierProjection"):
         validate_wannier_projection_definitions((object(), object()), amn)
+
+
+def test_wannier_kpoint_order_validation_accepts_exact_and_reciprocal_equivalent_order():
+    from molecular_lab.calculations.qe_wannier import (
+        parse_qe_data_file_schema, validate_wannier_kpoint_order,
+    )
+
+    saved = parse_qe_data_file_schema(qe_schema_xml())
+    validate_wannier_kpoint_order(saved, saved.crystal_kpoints)
+    equivalent = (
+        saved.crystal_kpoints[0],
+        (saved.crystal_kpoints[1][0], saved.crystal_kpoints[1][1],
+         saved.crystal_kpoints[1][2] - 1.0),
+    )
+    validate_wannier_kpoint_order(saved, equivalent)
+
+
+def test_wannier_kpoint_order_validation_rejects_reordered_points():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, parse_qe_data_file_schema,
+        validate_wannier_kpoint_order,
+    )
+
+    saved = parse_qe_data_file_schema(qe_schema_xml())
+    with pytest.raises(QEWannierMeshError, match="order mismatch at position 1"):
+        validate_wannier_kpoint_order(saved, tuple(reversed(saved.crystal_kpoints)))
+
+
+def test_wannier_kpoint_order_validation_checks_count_and_coordinate_tolerance():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, parse_qe_data_file_schema,
+        validate_wannier_kpoint_order,
+    )
+
+    saved = parse_qe_data_file_schema(qe_schema_xml())
+    with pytest.raises(QEWannierMeshError, match="count"):
+        validate_wannier_kpoint_order(saved, saved.crystal_kpoints[:1])
+
+    point = list(saved.crystal_kpoints[1])
+    point[0] += 5e-7
+    adjusted = (saved.crystal_kpoints[0], tuple(point))
+    validate_wannier_kpoint_order(saved, adjusted, tolerance=1e-6)
+    with pytest.raises(QEWannierMeshError, match="order mismatch"):
+        validate_wannier_kpoint_order(saved, adjusted, tolerance=1e-8)
+
+
+def test_wannier_kpoint_order_validation_rejects_invalid_saved_data():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, validate_wannier_kpoint_order,
+    )
+
+    with pytest.raises(TypeError, match="QESavedKPointData"):
+        validate_wannier_kpoint_order(((0.0, 0.0, 0.0),), ((0.0, 0.0, 0.0),))
+    with pytest.raises(QEWannierMeshError, match="tolerance"):
+        validate_wannier_kpoint_order(
+            parse_qe_data_file_schema(qe_schema_xml()),
+            parse_qe_data_file_schema(qe_schema_xml()).crystal_kpoints,
+            tolerance=0,
+        )
