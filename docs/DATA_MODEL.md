@@ -304,3 +304,7 @@ bond endpoints/order/aromatic flag, and optional net charge/spin
 multiplicity. It validates IDs, coordinate finiteness and bond references;
 it does not infer bonds or certify chemical validity. See
 [MOLECULAR_STRUCTURES.md](MOLECULAR_STRUCTURES.md).
+
+
+The finite molecule runtime records and serialization are described in
+[MOLECULAR_STRUCTURES.md](MOLECULAR_STRUCTURES.md).

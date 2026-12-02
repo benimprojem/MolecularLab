@@ -126,11 +126,10 @@ optional 3D rendering. It does not edit structures or infer chemical bonds.
 
 ## Optional 3D structure renderer
 
-The desktop UI optionally embeds Fastmolwidget 1.5.1 (MIT) for 3D molecule
-and crystal display. It is loaded lazily and receives atom records through a
-UI-only adapter. The adapter converts fractional crystal coordinates to
-Cartesian angstrom coordinates in the original site order and converts row
-lattice vectors to conventional cell lengths and angles. The renderer does
-not own or mutate domain structure records. Python 3.12+ is required by the
-selected Fastmolwidget release; the core and table-only UI remain separately
-usable without this optional dependency.
+The desktop UI optionally embeds Fastmolwidget (MIT; CI currently resolves
+1.6.1) for 3D molecule and crystal display. It is loaded lazily and receives
+atom records through a UI-only adapter. Crystal fractional coordinates are
+converted to Cartesian angstrom coordinates and row lattice vectors to
+conventional cell parameters; molecular Cartesian coordinates pass through
+unchanged. Atom/site order and domain records are preserved. The optional
+renderer requires Python 3.12+; core and table-only UI remain usable without it.

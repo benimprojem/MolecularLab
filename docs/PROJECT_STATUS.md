@@ -1309,3 +1309,26 @@ Validation:
 Scope boundary: this is a read-only structure workspace. No atom/cell editing, geometry optimization or chemical validity inference is provided by the viewer. Windows/macOS manual visual smoke remains recommended.
 
 **Next:** UI-03 — calculation setup forms that reuse existing DFT settings and backend capability validation.
+
+
+## UI-02 final closure (2026-12-02)
+
+UI-02 is closed for the **read-only molecular and crystal viewer**. The finite
+molecule domain model and `molecular-lab-molecule/v1` serialization were
+added; project import now supports both molecular and crystal JSON. The
+shared Fastmolwidget integration converts crystal coordinates to Cartesian Å
+and passes molecular Cartesian Å directly, preserving atom/site order.
+Atom clicks select the matching table row.
+
+The Linux desktop smoke test passed with the optional renderer installed:
+[Qt/OpenGL run 46899962694](https://github.com/benimprojem/MolecularLab/actions/runs/46899962694).
+The core suite passed on
+[run 46899962572](https://github.com/benimprojem/MolecularLab/actions/runs/46899962572):
+438 passed, 2 skipped (RDKit) and 433 passed, 7 skipped (without RDKit).
+
+Editing atoms/cell, automatic bond perception, and geometry optimization
+remain separate future work. Windows/macOS manual visual smoke is recommended
+but does not block UI-02.
+
+**Next:** UI-03 calculation setup, based on existing `DFTCalculationSettings`
+and solver capability/availability contracts.

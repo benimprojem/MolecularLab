@@ -1,45 +1,43 @@
 # Molecular Lab Desktop UI Roadmap
 
 **Framework:** PySide6 / Qt 6  
-**Package:** optional, separately installed under ui/  
-**Architecture rule:** widgets are presentation only; chemistry, structures, calculation orchestration and persistence remain in their own layers.
+**Package:** optional, separately installed under `ui/`  
+**Architecture:** presentation widgets call application/domain APIs; no chemistry or solver process logic belongs in widget code.
 
-## Milestones
+## UI-01 — Project workspace shell: DONE
 
-### UI-01 — Project workspace shell: DONE
+- [x] Optional UI package and launch entry point
+- [x] Project folder browsing and Jobs dock placeholder
+- [x] Core remains importable without PySide6
+- [x] Static UI source checks in core CI
 
-- [x] Separate installable package and launch entry point
-- [x] Open/close project folder and browse its files
-- [x] Structure-view placeholder
-- [x] Jobs panel placeholder
-- [x] Static source compilation test without requiring Qt in the core test environment
-- [x] CI: run 46845008494 — 423 passed, 1 skipped with RDKit; 418 passed, 6 skipped without RDKit
+## UI-02 — Read-only molecular and crystal structure workspace: DONE
 
-The shell includes project browsing, the structure workspace and a presentation-only Jobs panel. The Jobs panel does not submit calculations.
+- [x] Versioned project metadata: `.molecular-lab/project.json`
+- [x] Project action to validate, copy and register supported structure JSON
+- [x] Crystal domain record JSON: `molecular-lab-crystal/v1`
+- [x] Finite molecule atom/bond/structure records and JSON: `molecular-lab-molecule/v1`
+- [x] Ordered atom/site table with units and identity preserved
+- [x] Optional Fastmolwidget 3D renderer; crystal cell and fractional-to-Cartesian adapter
+- [x] Atom click selects the corresponding table row
+- [x] Linux CI Qt/OpenGL smoke test loads crystal and molecule records and captures a frame
 
-### UI-02 — Structure workspace: DONE (read-only molecular/crystal viewer)
+CI:
+- Core tests, run 46899962572: 438 passed, 2 skipped with RDKit; 433 passed, 7 skipped without RDKit
+- Qt/OpenGL smoke, run 46899962694: passed under Xvfb + Mesa software OpenGL
 
-- [x] Define versioned project metadata and project-open contract (`.molecular-lab/project.json`)
-- [x] Add a structure-selection/list panel
-- [x] Add a project action to validate, copy and register crystal or molecular JSON files
-- [x] Add a versioned JSON crystal structure serializer/reader in the core, preserving site order and fractional coordinates
-- [x] Connect project structure selection to a read-only site table
-- [x] Add backend-neutral finite molecular atom/bond/structure records and versioned molecular JSON serialization
-- [x] Adapt molecular Cartesian coordinates to the same renderer without reordering atoms
-- [x] Select Fastmolwidget 1.5.1 (MIT) as the optional crystal/molecule renderer; its 3D OpenGL widget can accept ordered Cartesian atom records directly
-- [x] Add a lazy UI adapter converting fractional crystal sites to Cartesian Å and cell vectors to (a,b,c,α,β,γ)
-- [x] Linux CI smoke test creates a Qt/OpenGL context and captures a rendered frame (run 46899962694)
-- [x] Render molecular and crystal atoms in 3D; atom clicks select the corresponding row; renderer provides rotate/zoom/pan controls
-Structure editing is intentionally deferred to a separate milestone; UI-02 is read-only.
+**Scope:** read-only viewing only. Structure editing, cell editing, bond inference and geometry optimization are not part of UI-02. Windows/macOS manual visual smoke is recommended.
 
-### UI-03 — Calculation setup: NEXT
+## UI-03 — Calculation setup: NEXT
 
-- [ ] Forms for supported SCF, RELAX, VC_RELAX, BANDS, DOS and PDOS settings
-- [ ] Reuse shared settings validation; do not duplicate scientific rules in widgets
-- [ ] Show backend availability and required external executables
-- [ ] Preview input files and working-directory choices before submission
+- [ ] Create calculation setup workspace for supported SCF, RELAX, VC_RELAX, BANDS and DOS/PDOS flows
+- [ ] Bind controls to existing `DFTCalculationSettings`, `BandPath` and `DOSSettings` domain records
+- [ ] Reuse structure-aware and backend-specific validation; do not duplicate it in Qt forms
+- [ ] Show declared solver capability separately from actual backend availability
+- [ ] Preview generated input decks and working directory before submission
+- [ ] Do not launch calculations from setup forms
 
-### UI-04 — Job manager
+## UI-04 — Job manager
 
 - [ ] Define persistent job records and explicit lifecycle states
 - [ ] Execute work outside the Qt event loop
@@ -47,24 +45,24 @@ Structure editing is intentionally deferred to a separate milestone; UI-02 is re
 - [ ] Add cancellation only when the execution layer supports safe cancellation
 - [ ] Add resource scheduling/restart separately; do not simulate unsupported behavior
 
-### UI-05 — Results workspace
+## UI-05 — Results workspace
 
 - [ ] Display band structure, DOS, PDOS and fat-band results
-- [ ] Reuse the existing fat-band plot-data and SVG renderer
+- [ ] Reuse existing fat-band plot-data and SVG renderer
 - [ ] Add synchronized selection and material/result comparison
 - [ ] Preserve units, method, backend, conditions and evidence limitations
 
-### UI-06 — Material discovery
+## UI-06 — Material discovery
 
 - [ ] Formula and element filters
 - [ ] Property/target constraints
 - [ ] Candidate list and details
 - [ ] Clearly distinguish generated, calculated, literature and experimentally validated evidence
 
-## Implementation guardrails
+## Guardrails
 
-- The core package must remain importable without PySide6.
-- UI code must not directly launch QE/GPAW subprocesses.
-- Long-running work must not block the GUI event loop.
-- No numerical result may be presented without units and provenance.
-- A placeholder or mocked result must never be shown as a completed scientific calculation.
+- Core modules do not import PySide6.
+- Widgets do not launch QE/GPAW directly.
+- Long-running work never blocks the Qt event loop.
+- Numerical results require units, method, provenance and convergence status.
+- Placeholder/mock output must never be represented as a completed scientific calculation.
