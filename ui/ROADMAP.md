@@ -41,7 +41,7 @@ CI:
 - [x] Show declared solver capability separately from actual backend/package availability
 - [x] Preview generated backend input decks/parameters through existing adapters
 - [ ] Add working-directory and file-presence preview before submission
-- [ ] Do not launch calculations from setup forms
+- [x] Keep setup submission as queue-only; launch only through explicit Jobs-panel action
 
 ## UI-04 — Job manager: ACTIVE
 
