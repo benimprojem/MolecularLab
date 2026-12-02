@@ -1288,3 +1288,45 @@ def test_validate_wannier_dataset_compatibility_rejects_amn_dimension_and_projec
         validate_wannier_dataset_compatibility(eig, mmn, wrong_kpoints)
     with pytest.raises(QEWannierParseError, match="cannot exceed"):
         validate_wannier_dataset_compatibility(eig, mmn, too_many_wann)
+
+
+def test_validate_wannier_projection_definitions_matches_nnkp_and_amn_counts():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierProjection, parse_wannier_amn,
+        validate_wannier_projection_definitions,
+    )
+
+    amn = parse_wannier_amn("""projection count fixture
+2 1 2
+1 1 1 0.0 0.0
+1 2 1 0.0 0.0
+2 1 1 0.0 0.0
+2 2 1 0.0 0.0
+""")
+    projections = (
+        QEWannierProjection((0.0, 0.0, 0.0), 0, 1, 1),
+        QEWannierProjection((0.5, 0.5, 0.5), 1, 0, 1),
+    )
+    validate_wannier_projection_definitions(projections, amn)
+
+
+def test_validate_wannier_projection_definitions_rejects_count_and_type_mismatch():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierParseError, QEWannierProjection, parse_wannier_amn,
+        validate_wannier_projection_definitions,
+    )
+
+    amn = parse_wannier_amn("""projection count fixture
+1 1 2
+1 1 1 0.0 0.0
+1 2 1 0.0 0.0
+""")
+    one_projection = (QEWannierProjection((0.0, 0.0, 0.0), 0, 0, 1),)
+    two_projections = (
+        one_projection[0],
+        QEWannierProjection((0.5, 0.0, 0.0), 0, 0, 1),
+    )
+    with pytest.raises(QEWannierParseError, match="projection-count mismatch"):
+        validate_wannier_projection_definitions(one_projection, amn)
+    with pytest.raises(QEWannierParseError, match="QEWannierProjection"):
+        validate_wannier_projection_definitions((object(), object()), amn)
