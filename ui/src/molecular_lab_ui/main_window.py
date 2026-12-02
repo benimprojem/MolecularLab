@@ -12,6 +12,7 @@ from molecular_lab_ui.project import Project, initialize_project
 from molecular_lab_ui.workers.dft_job import DFTJobWorker
 from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
 from molecular_lab_ui.widgets.job_panel import JobPanel
+from molecular_lab_ui.widgets.results_panel import ResultsPanel
 from molecular_lab_ui.widgets.structure_panel import StructurePanel
 from molecular_lab_ui.widgets.structure_viewer import StructureViewer
 
@@ -30,6 +31,7 @@ class MainWindow(QMainWindow):
         self._build_calculation_dock()
         self._build_central_workspace()
         self._build_job_dock()
+        self._build_results_dock()
         self._build_actions()
         self.statusBar().showMessage("No project open")
 
@@ -89,8 +91,19 @@ class MainWindow(QMainWindow):
         self._job_panel=JobPanel()
         self._job_panel.refreshRequested.connect(self.refresh_jobs)
         self._job_panel.runSelectedRequested.connect(self._run_job)
+        self._job_panel.showResultsRequested.connect(self._show_job_results)
         dock.setWidget(self._job_panel)
+        self._job_dock = dock
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
+
+    def _build_results_dock(self):
+        dock = QDockWidget("Results", self)
+        dock.setObjectName("resultsWorkspaceDock")
+        self._results_panel = ResultsPanel()
+        dock.setWidget(self._results_panel)
+        self._results_dock = dock
+        self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
+        self.tabifyDockWidget(self._job_dock, dock)
 
     def _build_actions(self):
         file_menu = self.menuBar().addMenu("&File")
@@ -131,6 +144,7 @@ class MainWindow(QMainWindow):
         self._project = project
         self._job_store = JobStore(project.root)
         self._job_panel.set_jobs(self._job_store.list_jobs())
+        self._results_panel.clear_result("Select a job and choose Show Results.")
         self._calculation_setup.set_project_root(project.root)
         self._project_tree.setRootIndex(self._project_model.index(str(project.root)))
         self._project_label.setText(f"Project: {project.name}\n{project.root}")
@@ -247,6 +261,18 @@ class MainWindow(QMainWindow):
         self._thread_pool.start(worker)
         self.statusBar().showMessage(f"Started {job.name} in background.")
 
+    def _show_job_results(self, job_id):
+        if self._job_store is None:
+            return
+        try:
+            job = self._job_store.get(job_id)
+        except KeyError:
+            self._results_panel.clear_result("Selected job record no longer exists.")
+            return
+        self._results_panel.show_job(job)
+        self._results_dock.show()
+        self._results_dock.raise_()
+
     def _on_job_finished(self,job_id,succeeded,message):
         self._active_job_ids.discard(job_id);self._job_panel.run_button.setEnabled(True);self.refresh_jobs()
         self.statusBar().showMessage(f"Job {job_id}: {'succeeded' if succeeded else 'failed'} — {message}")
@@ -258,6 +284,7 @@ class MainWindow(QMainWindow):
         self._project = None
         self._job_store = None
         self._job_panel.set_jobs(())
+        self._results_panel.clear_result("No project open.")
         self._calculation_setup.set_project_root(None)
         self._loaded_structures = ()
         self._structure_panel.selector.clear()
