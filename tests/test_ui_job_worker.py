@@ -21,14 +21,15 @@ def fixture(root):
 
 def test_worker_writes_result_and_marks_success(tmp_path):
     store,job=fixture(tmp_path)
+    fixture_structure=__import__("molecular_lab.structures.io",fromlist=["read_structure"]).read_structure(tmp_path/"structures"/"c.json")
     def fake(*args,working_directory,log_file):
         assert Path(working_directory).is_dir()
-        return DFTExecutionResult("qe",DFTExecutionStatus.SUCCEEDED,"mock success",total_energy_ev=-4.2,converged=True,return_code=0,stdout="mock stdout")
+        return DFTExecutionResult("qe",DFTExecutionStatus.SUCCEEDED,"mock success",total_energy_ev=-4.2,converged=True,return_code=0,stdout="mock stdout",optimized_structure=fixture_structure,forces_ev_per_angstrom=((0.1,0.0,-0.1),),stress_gpa=((1.0,0.0,0.0),(0.0,1.0,0.0),(0.0,0.0,1.0)))
     result=execute_persisted_job("job",tmp_path,store,executor=fake)
     final=store.get("job")
     assert result.succeeded and final.status is JobStatus.SUCCEEDED
     assert "mock stdout" in Path(final.log_file).read_text()
-    assert json.loads(Path(final.output_files[0]).read_text())["total_energy_ev"]==-4.2
+     summary=json.loads(Path(final.output_files[1]).read_text())\n    assert summary["total_energy"]["value"]==-4.2\n    assert summary["total_energy"]["unit"]=="eV"\n    assert summary["forces"]["unit"]=="eV/angstrom"\n    assert summary["stress"]["unit"]=="GPa"\n    assert Path(summary["optimized_structure_file"]).is_file()\n    assert len(final.output_files)==3
 
 def test_worker_rejects_unsupported_task_and_marks_failure(tmp_path):
     store,job=fixture(tmp_path)
