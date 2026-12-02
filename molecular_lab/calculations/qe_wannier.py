@@ -1905,6 +1905,56 @@ def map_qe_saved_kpoints_to_regular_mesh(
         saved_kpoints.crystal_kpoints, path_kpoints, tolerance=tolerance
     )
 
+
+def validate_wannier_kpoint_order(
+    saved_kpoints: QESavedKPointData,
+    wannier_kpoints: Sequence[Sequence[float]],
+    *,
+    tolerance: float = 1e-8,
+) -> None:
+    """Verify Wannier input k-points against the ordered QE XML list.
+
+    Both coordinate lists must use fractional crystal reciprocal coordinates.
+    The QE list is authoritative: points are compared at the same ordinal and
+    are never sorted or silently reindexed. Coordinates differing by an
+    integer reciprocal-lattice vector are considered equivalent.
+    """
+    if not isinstance(saved_kpoints, QESavedKPointData):
+        raise TypeError("saved_kpoints must be QESavedKPointData from the QE XML parser")
+    if isinstance(wannier_kpoints, (str, bytes)):
+        raise QEWannierMeshError("wannier_kpoints must be a sequence of coordinates")
+    try:
+        supplied_count = len(wannier_kpoints)
+    except TypeError as exc:
+        raise QEWannierMeshError("wannier_kpoints must be a sequence of coordinates") from exc
+    if supplied_count != saved_kpoints.number_of_kpoints:
+        raise QEWannierMeshError(
+            f"Wannier k-point count {supplied_count} does not match QE XML count "
+            f"{saved_kpoints.number_of_kpoints}; regenerate the Wannier list from "
+            "the same QE saved k-point sequence"
+        )
+    if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)):
+        raise QEWannierMeshError("tolerance must be a finite positive number below 0.5")
+    tolerance = float(tolerance)
+    if not isfinite(tolerance) or not 0.0 < tolerance < 0.5:
+        raise QEWannierMeshError("tolerance must be a finite positive number below 0.5")
+
+    for index, (qe_point, input_point) in enumerate(
+        zip(saved_kpoints.crystal_kpoints, wannier_kpoints)
+    ):
+        wannier_point = _fractional_kpoint(input_point, f"Wannier k-point {index}")
+        differences = tuple(
+            _periodic_coordinate_distance(qe_coordinate, wannier_coordinate)
+            for qe_coordinate, wannier_coordinate in zip(qe_point, wannier_point)
+        )
+        if any(distance > tolerance for distance in differences):
+            raise QEWannierMeshError(
+                f"Wannier k-point order mismatch at position {index + 1} "
+                f"(QE XML index {index + 1}): expected {qe_point}, "
+                f"got {wannier_point}; do not reorder automatically"
+            )
+
+
 def read_qe_data_file_schema(path: str | Path) -> QESavedKPointData:
     """Read QE data-file-schema.xml and extract ordered reciprocal k-points."""
     try:
