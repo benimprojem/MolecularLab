@@ -842,7 +842,7 @@ above; do not rewrite completed history merely to make the board look current.
 | WOV-12 | Verify QE/Wannier90 interface compatibility | BLOCKED | Requires an actual installed QE/Wannier90 toolchain and a matching full regular-mesh NSCF save; validate generated `.nnkp`, `.mmn`, band count and ordering |
 | WOV-13 | Real scientific/reference validation | BLOCKED | Requires an actual small reference-crystal calculation, captured versions/inputs/pseudopotential provenance and convergence checks |
 | WOV-14 | Non-collinear/spinor and automatic projection modes | DEFERRED | Separate design and tests after scalar-spin explicit-projection path is validated |
-| WOV-16 | Parse Wannier90 `.eig` eigenvalue data | NEXT | Strict parser maps 1-based band/k-point records to zero-based rows in eV; validates complete rectangular coverage and supports degeneracy-aware path inputs |
+| WOV-16 | Parse Wannier90 `.eig` eigenvalue data | ACTIVE | `QEBandEigenvalueData`, `parse_wannier_eig()`, `read_wannier_eig()` and ordered `path_energies()` implemented; parser/path tests added; CI pending |
 | WOV-15 | Cross-check parsed MMN graph against expected QE mesh | DONE | `validate_mmn_neighbor_graph()` compares source, target and reciprocal G; synthetic `.nnkp`→`.mmn` graph round-trip; CI run 46805570782 passed (388/1 with RDKit; 383/6 without) |
 
 ### Execution order and working rules
@@ -861,6 +861,7 @@ above; do not rewrite completed history merely to make the board look current.
 - **External validation:** WOV-12/WOV-13 remain BLOCKED until an actual QE/Wannier90 toolchain and matching NSCF save are available.
 - **Last completed item:** WOV-15 — MMN graph-to-mesh consistency and synthetic `.nnkp`→`.mmn` round-trip.
 - **Current active item:** WOV-16 — parse `.eig` eigenvalue data for direct band-path analysis.
+- **Implementation commits:** `957dad9abe52e3241d20a664912c4b7ec59f029f` (parser/model), `26ad50b48383b000885e7184b0986e051bef1358` (tests), `cd4df3c838ff8028be50773532bcf905ea4c21e7` (fixture correction), `13a3a7219c55bbd7b49bfbb272115119ec8dd47e` (public exports), `93c9dc9796469f2fdd68cb1a1db997a85f32d7a2` (technical docs).
 - **Implementation commits:** `8bc999f2fc7874db1d106a0c82662d14cc1ca5d5`
   (path tracking API), `f2b31e1bde379a6a3367975f3df6f74a6b4cf62c`
   (public exports), `7a3c38d6c66943b16d7182aca029e5a054edfab5` (tests).
@@ -967,3 +968,23 @@ CI passed on run
 [46805570782](https://github.com/benimprojem/MolecularLab/actions/runs/46805570782):
 **388 passed, 1 skipped** with RDKit and **383 passed, 6 skipped** without.
 WOV-15 is closed; WOV-16 is next.
+
+
+## 36. Wannier90 eigenvalue (.eig) ingestion (2026-12-02)
+
+- Official file contract verified: each record has one-based band index,
+  one-based k-point ordinal and eigenvalue in eV.
+- Added immutable `QEBandEigenvalueData`, strict
+  `parse_wannier_eig(text)`, UTF-8 `read_wannier_eig(path)`, and
+  `path_energies(kpoint_indices)` for ordered zero-based path selection.
+- Parser reconstructs a complete rectangular k-point × band table regardless
+  of record order; rejects duplicates, missing cells, malformed rows,
+  non-finite energies and invalid indices.
+- Added synthetic tests for out-of-order records, Fortran D exponents, path
+  selection, incomplete/duplicate data and malformed input.
+- Source: `957dad9abe52e3241d20a664912c4b7ec59f029f`.
+- Tests: `26ad50b48383b000885e7184b0986e051bef1358`,
+  `cd4df3c838ff8028be50773532bcf905ea4c21e7`.
+- Export: `13a3a7219c55bbd7b49bfbb272115119ec8dd47e`.
+- Documentation: `93c9dc9796469f2fdd68cb1a1db997a85f32d7a2`.
+- CI status: pending; WOV-16 remains ACTIVE until both CI jobs pass.
