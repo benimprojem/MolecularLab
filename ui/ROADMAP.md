@@ -54,7 +54,11 @@ CI:
 - [ ] Add cancellation only when the execution layer supports safe cancellation
 - [ ] Add resource scheduling/restart separately; do not simulate unsupported behavior
 
-**UI-04C (2026-12-02):** Added an explicit Run Selected Job action. The worker supports SCF/RELAX/VC_RELAX, calls the existing `execute_dft_calculation` API, validates the project-relative structure and settings snapshot, and writes `logs/execution.log` plus `execution-summary.json`. Queueing still does not execute. Mocked tests do not invoke QE/GPAW. BANDS/DOS and cancellation remain unsupported.\n\n## UI-05 — Results workspace
+**UI-04C (2026-12-02):** Added an explicit Run Selected Job action and a Qt thread-pool worker for SCF/RELAX/VC_RELAX. Queueing does not execute; the worker calls the existing `execute_dft_calculation` API. Mocked tests do not invoke QE/GPAW. BANDS/DOS and cancellation remain unsupported. CI passed for commit `af91fc7` (core and desktop smoke).
+
+**UI-04D (2026-12-02):** The execution summary now stores results with units and settings/input provenance. If a backend returns an optimized crystal, it is saved as `optimized_structure.json` and listed in the job outputs. Mocked tests cover these artifacts; CI is running.
+
+## UI-05 — Results workspace
 
 - [ ] Display band structure, DOS, PDOS and fat-band results
 - [ ] Reuse existing fat-band plot-data and SVG renderer
