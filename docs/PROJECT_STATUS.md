@@ -1138,3 +1138,14 @@ validator and public export are complete. CI passed on run
 **408 passed, 1 skipped** with RDKit and **403 passed, 6 skipped** without.
 WOV-22 is closed. Continue with WOV-23; do not reopen WOV-22 unless a
 reproducible regression is found.
+
+
+**WOV-23 implementation (2026-12-02):** Added and exported
+`parse_wannier_win_kpoints(text)` and `read_wannier_win_kpoints(path)`.
+The parser extracts the explicit ordered `begin kpoints` block from a
+Wannier90 `.win` file, accepts blank/comment lines and Fortran D exponents,
+and rejects missing/multiple/empty blocks, malformed rows and non-finite
+coordinates. The parsed coordinates can be passed directly to
+`validate_wannier_kpoint_order(saved_xml, parsed_win_kpoints)`.
+Synthetic parser and file-reader tests are added. CI pending; WOV-23 remains
+ACTIVE until both test jobs pass.
