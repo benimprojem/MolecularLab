@@ -273,6 +273,62 @@ def test_extract_path_neighbor_links_validates_direction_hints():
     with pytest.raises(QEWannierMeshError, match="signed Cartesian"):
         extract_path_neighbor_links((0, 1), links, directions=((1, 1, 0),))
 
+def test_extract_path_overlap_blocks_matches_full_edge_identity_and_path_order():
+    from molecular_lab.calculations.qe_wannier import (
+        build_regular_mesh_neighbor_links, extract_path_neighbor_links,
+        extract_path_overlap_blocks, parse_wannier_mmn,
+    )
+
+    mesh = ((0.0, 0.0, 0.0), (0.5, 0.0, 0.0))
+    links = build_regular_mesh_neighbor_links(mesh)
+    path_links = extract_path_neighbor_links(
+        (0, 1, 0), links, directions=((1, 0, 0), (-1, 0, 0)),
+    )
+    mmn = parse_wannier_mmn(
+        """two-point periodic axis
+1 2 2
+1 2 0 0 0
+1.0 0.0
+1 2 -1 0 0
+2.0 0.0
+2 1 1 0 0
+3.0 0.0
+2 1 0 0 0
+4.0 0.0
+"""
+    )
+    blocks = extract_path_overlap_blocks(mmn, path_links)
+    assert tuple(block.reciprocal_shift for block in blocks) == (
+        (0, 0, 0), (-1, 0, 0),
+    )
+    assert tuple(block.matrix[0][0] for block in blocks) == (1 + 0j, 2 + 0j)
+
+
+def test_extract_path_overlap_blocks_rejects_missing_edge_and_wrong_input():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, QEKPointNeighbor, extract_path_overlap_blocks,
+        parse_wannier_mmn,
+    )
+
+    mmn = parse_wannier_mmn(
+        """one edge only
+1 2 1
+1 2 0 0 0
+1.0 0.0
+2 1 0 0 0
+2.0 0.0
+"""
+    )
+    with pytest.raises(QEWannierMeshError, match="missing path edge"):
+        extract_path_overlap_blocks(
+            mmn, (QEKPointNeighbor(0, 1, (-1, 0, 0), (-1, 0, 0)),)
+        )
+    with pytest.raises(QEWannierMeshError, match="QEBlochOverlapData"):
+        extract_path_overlap_blocks(
+            object(), (QEKPointNeighbor(0, 1, (0, 0, 0), (1, 0, 0)),)
+        )
+
+
 def test_render_wannier_nnkpts_block_uses_one_based_indices_and_fixed_count():
     from molecular_lab.calculations.qe_wannier import (
         build_regular_mesh_neighbor_links, render_wannier_nnkpts_block,
