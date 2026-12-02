@@ -291,3 +291,24 @@ fixture with deliberately non-lexicographic k-point order. It does not imply
 that a real QE save directory or `pw2wannier90.x` overlap calculation has
 already been tested. The saved list must still be a complete full regular
 mesh, not a symmetry-reduced irreducible mesh.
+
+## Extracting path-required neighbor edges
+
+`extract_path_neighbor_links(path_indices, neighbor_links, directions=None)` selects
+one exact directed `QEKPointNeighbor` record for each consecutive pair in a
+sampled path. It returns the records in path order and retains the reciprocal
+G shifts, so a later MMN lookup can match the full
+(source index, target index, G) identity.
+
+A segment must be one nearest-neighbor step in the six-link mesh graph. The
+optional `directions` argument supplies one signed axis direction per segment.
+It is important on a two-point periodic axis: + and - steps can connect the
+same pair of indices but carry different reciprocal shifts. If the direction
+is not supplied and more than one edge matches, the helper fails as ambiguous
+instead of choosing an arbitrary G vector.
+
+This deliberately does not interpolate sparse high-symmetry vertices or
+invent an axis-aligned route for a diagonal segment. Supply the actual sampled
+mesh points, including intermediate steps, and their signed directions.
+Tests cover ordered extraction, reciprocal-boundary G preservation, ambiguous
+two-point axes, sparse/diagonal rejection, and invalid direction hints.
