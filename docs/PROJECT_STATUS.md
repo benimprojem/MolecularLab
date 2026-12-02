@@ -1158,3 +1158,12 @@ k-point parser and file reader are complete and exported. CI passed on run
 WOV-23 is closed; WOV-24 will add a direct parsed-`.win` to QE-XML
 validation entry point, using the WOV-22 validator rather than duplicating
 its coordinate/order logic.
+
+
+**WOV-24 implementation (2026-12-02):** Added and exported
+`validate_wannier_win_kpoint_order(saved_kpoints, win_text, tolerance=1e-8)`.
+This direct entry point parses the explicit `.win` kpoints block and passes
+the resulting ordered coordinates to the established WOV-22 validator;
+coordinate comparison and mismatch diagnostics are not duplicated. Synthetic
+integration tests cover matching order and a reordered `.win` block. CI
+pending; WOV-24 remains ACTIVE until both test jobs pass.
