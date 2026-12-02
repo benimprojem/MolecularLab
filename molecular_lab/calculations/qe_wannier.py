@@ -683,6 +683,23 @@ def render_wannier_nnkp(
     return "\n".join(lines) + "\n"
 
 
+def write_wannier_nnkp(
+    path: str | Path,
+    saved_kpoints: QESavedKPointData,
+    neighbor_links: Sequence[QEKPointNeighbor],
+    projections: Sequence[QEWannierProjection],
+    *,
+    exclude_bands: Sequence[int] = (),
+) -> Path:
+    """Render and write a complete scalar-spin .nnkp file."""
+    output_path = Path(path)
+    content = render_wannier_nnkp(
+        saved_kpoints, neighbor_links, projections, exclude_bands=exclude_bands
+    )
+    output_path.write_text(content, encoding="utf-8", newline="\n")
+    return output_path
+
+
 def qe_kpoints_2pi_over_alat_to_crystal(
     kpoints: Sequence[Sequence[float]],
     direct_lattice_vectors_bohr: Sequence[Sequence[float]],
