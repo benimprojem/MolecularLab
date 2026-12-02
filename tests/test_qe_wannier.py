@@ -197,6 +197,82 @@ def test_regular_mesh_neighbor_links_reject_nonuniform_axis_spacing():
         build_regular_mesh_neighbor_links(mesh)
 
 
+def test_extract_path_neighbor_links_selects_ordered_edges_and_keeps_g_shifts():
+    from molecular_lab.calculations.qe_wannier import (
+        build_regular_mesh_neighbor_links, extract_path_neighbor_links,
+    )
+
+    mesh = (
+        (0.5, 0.5, 0.0),
+        (0.0, 0.0, 0.0),
+        (0.5, 0.0, 0.0),
+        (0.0, 0.5, 0.0),
+    )
+    selected = extract_path_neighbor_links(
+        (1, 2, 0),
+        build_regular_mesh_neighbor_links(mesh),
+        directions=((1, 0, 0), (0, 1, 0)),
+    )
+    assert tuple(
+        (link.source_kpoint_index, link.neighbor_kpoint_index, link.direction)
+        for link in selected
+    ) == ((1, 2, (1, 0, 0)), (2, 0, (0, 1, 0)))
+
+
+def test_extract_path_neighbor_links_preserves_periodic_boundary_shift():
+    from molecular_lab.calculations.qe_wannier import (
+        build_regular_mesh_neighbor_links, extract_path_neighbor_links,
+    )
+
+    mesh = ((0.0, 0.0, 0.0), (0.5, 0.0, 0.0))
+    selected = extract_path_neighbor_links(
+        (1, 0), build_regular_mesh_neighbor_links(mesh),
+        directions=((1, 0, 0),),
+    )
+    assert selected[0].reciprocal_shift == (1, 0, 0)
+
+
+def test_extract_path_neighbor_links_rejects_ambiguous_two_point_axis():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, build_regular_mesh_neighbor_links,
+        extract_path_neighbor_links,
+    )
+
+    mesh = ((0.0, 0.0, 0.0), (0.5, 0.0, 0.0))
+    with pytest.raises(QEWannierMeshError, match="ambiguous"):
+        extract_path_neighbor_links(
+            (0, 1), build_regular_mesh_neighbor_links(mesh)
+        )
+
+
+def test_extract_path_neighbor_links_rejects_sparse_or_diagonal_segments():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, build_regular_mesh_neighbor_links,
+        extract_path_neighbor_links,
+    )
+
+    mesh = tuple(
+        (x, y, 0.0) for x in (0.0, 0.5) for y in (0.0, 0.5)
+    )
+    links = build_regular_mesh_neighbor_links(mesh)
+    with pytest.raises(QEWannierMeshError, match="nearest-neighbor"):
+        extract_path_neighbor_links((0, 3), links, directions=((1, 0, 0),))
+    with pytest.raises(QEWannierMeshError, match="nearest-neighbor"):
+        extract_path_neighbor_links((0, 1), links, directions=((0, 1, 0),))
+
+
+def test_extract_path_neighbor_links_validates_direction_hints():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, build_regular_mesh_neighbor_links,
+        extract_path_neighbor_links,
+    )
+
+    links = build_regular_mesh_neighbor_links(((0.0, 0.0, 0.0), (0.5, 0.0, 0.0)))
+    with pytest.raises(QEWannierMeshError, match="one direction per"):
+        extract_path_neighbor_links((0, 1), links, directions=())
+    with pytest.raises(QEWannierMeshError, match="signed Cartesian"):
+        extract_path_neighbor_links((0, 1), links, directions=((1, 1, 0),))
+
 def test_render_wannier_nnkpts_block_uses_one_based_indices_and_fixed_count():
     from molecular_lab.calculations.qe_wannier import (
         build_regular_mesh_neighbor_links, render_wannier_nnkpts_block,
