@@ -56,14 +56,17 @@ CI:
 
 **UI-04C (2026-12-02):** Added an explicit Run Selected Job action and a Qt thread-pool worker for SCF/RELAX/VC_RELAX. Queueing does not execute; the worker calls the existing `execute_dft_calculation` API. Mocked tests do not invoke QE/GPAW. BANDS/DOS and cancellation remain unsupported. CI passed for commit `af91fc7` (core and desktop smoke).
 
-**UI-04D (2026-12-02):** The execution summary now stores results with units and settings/input provenance. If a backend returns an optimized crystal, it is saved as `optimized_structure.json` and listed in the job outputs. Mocked tests cover these artifacts; CI is running.
+**UI-04D (2026-12-02):** The execution summary now stores results with units and settings/input provenance. If a backend returns an optimized crystal, it is saved as `optimized_structure.json` and listed in the job outputs. Mocked tests cover these artifacts; Python tests and desktop UI smoke passed on commit `80bb4bd8`.
 
-## UI-05 — Results workspace
+## UI-05 — Results workspace: ACTIVE
 
-- [ ] Display band structure, DOS, PDOS and fat-band results
-- [ ] Reuse existing fat-band plot-data and SVG renderer
+**UI-05A (2026-12-02):** Added a read-only Results dock, linked to the selected job through **Show Results**. It loads the versioned `execution-summary.json`, displays energy/force/stress units, backend/version, convergence, settings and input provenance, optimized-structure reference, and evidence limitations. Unknown summary formats and missing artifacts are reported instead of guessed. Tests use a synthetic summary only.
+
+- [x] Read persisted execution summaries and preserve units/provenance
+- [x] Link job selection to the Results dock
+- [ ] Persist band structure, DOS, PDOS and fat-band data in versioned result artifacts
+- [ ] Render band structure / DOS / PDOS and reuse existing fat-band plot-data + SVG renderer
 - [ ] Add synchronized selection and material/result comparison
-- [ ] Preserve units, method, backend, conditions and evidence limitations
 
 ## UI-06 — Material discovery
 
