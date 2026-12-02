@@ -79,6 +79,9 @@ class MainWindow(QMainWindow):
         init_action = QAction("&Initialize Project Metadata…", self)
         init_action.triggered.connect(self.initialize_current_folder)
         project_menu.addAction(init_action)
+        add_structure_action = QAction("&Add Crystal JSON…", self)
+        add_structure_action.triggered.connect(self.add_structure_file)
+        project_menu.addAction(add_structure_action)
         refresh_action = QAction("&Refresh Structures", self)
         refresh_action.triggered.connect(self.refresh_structures)
         project_menu.addAction(refresh_action)
@@ -111,6 +114,25 @@ class MainWindow(QMainWindow):
         except (ValueError, FileExistsError, OSError) as exc:
             QMessageBox.warning(self, "Cannot initialize project", str(exc))
 
+    def add_structure_file(self):
+        if self._project is None:
+            QMessageBox.information(self, "No project open", "Open or initialize a project first.")
+            return
+        filename, _ = QFileDialog.getOpenFileName(self, "Add Crystal Structure", "", "Molecular Lab crystal JSON (*.json)")
+        if not filename:
+            return
+        try:
+            self._project = self._project.add_structure_file(filename)
+        except (ValueError, FileNotFoundError, OSError) as exc:
+            QMessageBox.warning(self, "Cannot add structure", str(exc))
+            return
+        self.refresh_structures()
+        target = self._project.structure_files[-1]
+        for index in range(self._structure_panel.selector.count()):
+            if Path(self._structure_panel.selector.itemData(index)).resolve() == target:
+                self._structure_panel.selector.setCurrentIndex(index)
+                break
+
     def refresh_structures(self):
         selector = self._structure_panel.selector
         selector.blockSignals(True)
@@ -125,7 +147,7 @@ class MainWindow(QMainWindow):
             self._structure_panel.note.setText(f"{len(self._loaded_structures)} structure file(s) listed in project metadata.")
         else:
             self._structure_viewer.clear_structure()
-            self._structure_panel.note.setText("No structures listed. Add relative paths to .molecular-lab/project.json.")
+            self._structure_panel.note.setText("No structures listed. Use Project → Add Crystal JSON.")
 
     def _load_selected_structure(self, index: int):
         if index < 0 or self._project is None:

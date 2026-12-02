@@ -39,3 +39,15 @@ def test_missing_structure_file_fails(tmp_path):
     manifest.write_text(json.dumps(data))
     with pytest.raises(FileNotFoundError):
         Project.open(tmp_path)
+
+def test_add_external_structure_copies_and_registers(tmp_path):
+    project_root = tmp_path / "project"
+    project_root.mkdir()
+    initialize_project(project_root, "Demo")
+    source = write_crystal_structure(sample_structure(), tmp_path / "external" / "cell.json")
+    updated = Project.open(project_root).add_structure_file(source)
+    assert len(updated.structure_files) == 1
+    stored = updated.structure_files[0]
+    assert stored.is_relative_to(project_root)
+    assert stored.read_text(encoding="utf-8") == source.read_text(encoding="utf-8")
+    assert json.loads((project_root / PROJECT_FILE).read_text(encoding="utf-8"))["structure_files"] == ["structures/cell.json"]

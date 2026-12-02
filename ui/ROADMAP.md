@@ -21,6 +21,7 @@ The project manifest and ordered crystal-site table are implemented. The optiona
 
 - [x] Define versioned project metadata and project-open contract (`.molecular-lab/project.json`)
 - [x] Add a structure-selection/list panel
+- [x] Add a project action to validate, copy and register crystal JSON files
 - [x] Add a versioned JSON crystal structure serializer/reader in the core, preserving site order and fractional coordinates
 - [x] Connect project structure selection to a read-only site table
 - [ ] Adapt molecular geometry records (no backend-neutral molecular geometry class exists yet)
