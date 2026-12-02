@@ -938,3 +938,34 @@ def test_validate_mmn_neighbor_graph_rejects_incomplete_duplicate_and_out_of_ran
         validate_mmn_neighbor_graph(data, duplicate)
     with pytest.raises(QEWannierMeshError, match="out-of-range"):
         validate_mmn_neighbor_graph(data, out_of_range)
+
+
+def test_nnkp_mesh_graph_round_trips_against_synthetic_mmn_blocks():
+    from molecular_lab.calculations.qe_wannier import (
+        build_regular_mesh_neighbor_links, parse_qe_data_file_schema,
+        parse_wannier_mmn, render_wannier_nnkp, QEWannierProjection,
+        validate_mmn_neighbor_graph,
+    )
+
+    saved = parse_qe_data_file_schema(
+        qe_schema_xml().replace("0.25 0.5 0.75", "0.5 0.0 0.0")
+    )
+    links = build_regular_mesh_neighbor_links(saved.crystal_kpoints)
+    nnkp = render_wannier_nnkp(
+        saved, links, (QEWannierProjection((0.0, 0.0, 0.0), 0, 1, 1),)
+    )
+    assert "begin nnkpts" in nnkp
+    assert f"\\n{len(links) // saved.number_of_kpoints}\\n" in nnkp
+
+    records = [
+        "synthetic QE/Wannier90 graph round-trip",
+        f"1 {saved.number_of_kpoints} {len(links) // saved.number_of_kpoints}",
+    ]
+    for link in links:
+        records.append(
+            f"{link.source_kpoint_index + 1} {link.neighbor_kpoint_index + 1} "
+            f"{link.reciprocal_shift[0]} {link.reciprocal_shift[1]} {link.reciprocal_shift[2]}"
+        )
+        records.append("1.0 0.0")
+    mmn = parse_wannier_mmn("\\n".join(records) + "\\n")
+    validate_mmn_neighbor_graph(mmn, links)
