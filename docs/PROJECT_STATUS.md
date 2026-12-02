@@ -864,7 +864,8 @@ above; do not rewrite completed history merely to make the board look current.
 - **Last completed item:** WOV-16 — `.eig` parsing, path selection and degeneracy-analysis integration.
 - **Last completed item:** WOV-17 — `.eig`/`.mmn` dimension compatibility guard.
 - **Last completed item:** WOV-18 — integrated parsed-file path analysis.
-- **Current active item:** WOV-19 — inspect and parse Wannier90 `.amn` projection matrices.
+- **Last completed item:** WOV-19 — `.amn` projection parser and reader.
+- **Current active item:** WOV-20 — validate `.amn` dimensions against `.eig`/`.mmn` datasets.
 - **WOV-19 commits:** `abcd09a059494c88417d96368d4ee19d90048ae6` (parser/model), `3fbdb9de05402dfbf24139d3a20ee79bf5852a39` (tests), `82427f0b83b254888c684cd33d5ebff5ee81c0ad` (exports), `0e3a8466635b1fb981c82bcba10ef70841e62e1b` (reader/public API tests), `aa26734469a3d15f3d2b652320c5401f3f745468` and `6a9ee28490e02a0f8b3ceac6d4d8186ba88eb3e3` (docs).
 - **WOV-18 implementation commits:** `192739d271a2a6b61c173bd7a5cc0f9ffc31ac1d` (orchestration helper), `682998f0e67360a36d9738dc29deb6ad51d65f57` (tests), `3a349fea1c817807d308cb43f502daaa80d53fc6` (public export), `0b2359e7d84af81ffe1afdce8c02c1a48158084f` (technical docs).
 - **WOV-16 commits:** `957dad9abe52e3241d20a664912c4b7ec59f029f` (parser/model), `26ad50b48383b000885e7184b0986e051bef1358` (tests), `cd4df3c838ff8028be50773532bcf905ea4c21e7` (fixture correction), `13a3a7219c55bbd7b49bfbb272115119ec8dd47e` (public exports), `93c9dc9796469f2fdd68cb1a1db997a85f32d7a2` (technical docs).
@@ -876,11 +877,11 @@ above; do not rewrite completed history merely to make the board look current.
   verify MMN edge identities, band dimensions and ordering. Until then, keep
   external validation explicitly BLOCKED; continue only synthetic hardening under separately numbered WOV-15+ tasks.
 - **Last recorded CI for active code:** run
-  [46806095308](https://github.com/benimprojem/MolecularLab/actions/runs/46806095308)
-  — RDKit enabled: 397 passed, 1 skipped; without RDKit: 392 passed, 6 skipped.
+  [46806266789](https://github.com/benimprojem/MolecularLab/actions/runs/46806266789)
+  — RDKit enabled: 400 passed, 1 skipped; without RDKit: 395 passed, 6 skipped.
 - **Real calculation status:** no real QE/Wannier90 calculation has been run.
   Do not request or imply that a real QE XML fixture already exists.
-- **No-repeat rule:** WOV-01 through WOV-11 and WOV-15 through WOV-18 are closed. Reopen only for a reproducible regression; WOV-19 is a new projection-data task. Reopen only if a
+- **No-repeat rule:** WOV-01 through WOV-11 and WOV-15 through WOV-19 are closed. Reopen only for a reproducible regression; WOV-20 is a new cross-file validation task. Reopen only if a
   reproducible regression or newly discovered interface incompatibility is
   recorded, and link it to a new issue/task rather than silently restarting it.
 
@@ -1060,3 +1061,16 @@ confirms the `.amn` structure: comment, dimensions
 out-of-order records, complex and Fortran-D values, duplicates, missing
 entries, invalid indices, malformed rows, file reading and public exports.
 CI pending.
+
+
+**WOV-19 completion (2026-12-02):** Added immutable
+`QEWannierProjectionData`, strict `parse_wannier_amn()` and UTF-8
+`read_wannier_amn()`. The parser follows the official record order
+`band, projection, k-point, real, imaginary`, stores complex values in
+`[kpoint][band][wannier]` order, accepts unordered records and validates
+complete tensor coverage. Tests cover complex values, Fortran D exponents,
+duplicates, missing records, invalid indices, malformed rows, file reading
+and public exports. CI passed on run
+[46806266789](https://github.com/benimprojem/MolecularLab/actions/runs/46806266789):
+**400 passed, 1 skipped** with RDKit and **395 passed, 6 skipped** without.
+WOV-19 is closed; WOV-20 is active.
