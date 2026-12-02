@@ -31,3 +31,10 @@ create the calculation directory or launch a solver. QE preflight checks
 required executable names and referenced pseudopotential file presence; GPAW
 package presence is checked, but PAW setup data are not. Neither preview nor
 preflight certifies convergence or scientific suitability.
+
+## Job persistence
+
+The Jobs panel reads `.molecular-lab/jobs.json` from the active project.
+Records are persisted, but this milestone does not submit or execute jobs.
+The lifecycle store is currently single-process; concurrent multi-process
+writers are not supported.

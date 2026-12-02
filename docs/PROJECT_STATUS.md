@@ -1393,3 +1393,16 @@ without in run
 
 **Next:** UI-04 job manager — define job lifecycle and persistent records before
 any calculation submission or process execution.
+
+## UI-04A — Persistent job records and lifecycle (2026-12-02)
+
+Added backend-neutral `CalculationJob` and `JobStatus` records in
+`molecular_lab/jobs.py`, with validated transition rules and progress
+metadata. `JobStore` persists `.molecular-lab/jobs.json` using atomic file
+replacement and a single-process lock. The Jobs panel now loads records for
+the active project and refreshes them from the store.
+
+No job submission, worker thread, subprocess, cancellation signal or
+calculation execution is connected yet. The next slice will snapshot validated
+settings into a job record and queue it; worker execution follows only after
+that contract is tested.

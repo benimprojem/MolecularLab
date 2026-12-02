@@ -16,6 +16,7 @@ from molecular_lab_ui.widgets.structure_viewer import StructureViewer
 from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
 from molecular_lab_ui.main_window import MainWindow
 from molecular_lab_ui.project import Project
+from molecular_lab.jobs import CalculationJob,JobStore
 
 def test_qt_structure_viewer_creates_and_renders_3d_widget(tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication([])
@@ -108,4 +109,12 @@ def test_main_window_routes_molecular_project_structure_to_viewer(tmp_path):
     window._load_selected_structure(0)
     assert window._structure_viewer.table.rowCount() == 2
     assert window._calculation_setup._structure is None
+    store=JobStore(tmp_path)
+    store.create(CalculationJob.create(name="Preview only",backend="qe",task="scf",structure_file="structures/h2.json",working_directory="calculations/job-001",job_id="job-ui"))
+    window._job_store=store
+    window.refresh_jobs()
+    assert window._job_panel.table.rowCount()==1
+    assert window._job_panel.table.item(0,3).text()=="created"
+    window._job_panel.refresh_button.click()
+    assert window._job_panel.table.rowCount()==1
     window.close()
