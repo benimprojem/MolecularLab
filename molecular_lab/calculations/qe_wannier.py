@@ -1380,6 +1380,27 @@ def read_wannier_eig(path: str | Path) -> QEBandEigenvalueData:
     return parse_wannier_eig(text)
 
 
+def validate_wannier_dataset_compatibility(
+    eigenvalues: QEBandEigenvalueData,
+    overlaps: QEBlochOverlapData,
+) -> None:
+    """Ensure .eig and .mmn describe the same band and k-point dimensions."""
+    if not isinstance(eigenvalues, QEBandEigenvalueData):
+        raise QEWannierParseError("eigenvalues must be QEBandEigenvalueData")
+    if not isinstance(overlaps, QEBlochOverlapData):
+        raise QEWannierParseError("overlaps must be QEBlochOverlapData")
+    if eigenvalues.number_of_bands != overlaps.number_of_bands:
+        raise QEWannierParseError(
+            f"EIG/MMN band-count mismatch: EIG has {eigenvalues.number_of_bands}, "
+            f"MMN has {overlaps.number_of_bands}"
+        )
+    if eigenvalues.number_of_kpoints != overlaps.number_of_kpoints:
+        raise QEWannierParseError(
+            f"EIG/MMN k-point-count mismatch: EIG has {eigenvalues.number_of_kpoints}, "
+            f"MMN has {overlaps.number_of_kpoints}"
+        )
+
+
 def parse_wannier_mmn(text: str) -> QEBlochOverlapData:
     """Parse a Wannier90 .mmn file produced by QE pw2wannier90.x.
 
