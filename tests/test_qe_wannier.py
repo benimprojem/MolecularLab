@@ -282,7 +282,7 @@ def test_extract_path_overlap_blocks_matches_full_edge_identity_and_path_order()
     mesh = ((0.0, 0.0, 0.0), (0.5, 0.0, 0.0))
     links = build_regular_mesh_neighbor_links(mesh)
     path_links = extract_path_neighbor_links(
-        (0, 1, 0), links, directions=((1, 0, 0), (-1, 0, 0)),
+        (0, 1, 0), links, directions=((-1, 0, 0), (1, 0, 0)),
     )
     mmn = parse_wannier_mmn(
         """two-point periodic axis
@@ -299,9 +299,9 @@ def test_extract_path_overlap_blocks_matches_full_edge_identity_and_path_order()
     )
     blocks = extract_path_overlap_blocks(mmn, path_links)
     assert tuple(block.reciprocal_shift for block in blocks) == (
-        (0, 0, 0), (-1, 0, 0),
+        (-1, 0, 0), (1, 0, 0),
     )
-    assert tuple(block.matrix[0][0] for block in blocks) == (1 + 0j, 2 + 0j)
+    assert tuple(block.matrix[0][0] for block in blocks) == (2 + 0j, 3 + 0j)
 
 
 def test_extract_path_overlap_blocks_rejects_missing_edge_and_wrong_input():
