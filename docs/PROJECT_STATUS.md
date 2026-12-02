@@ -1013,7 +1013,7 @@ WOV-16 is closed; WOV-17 is active.
 band-count and k-point-count mismatches between parsed `.eig` and `.mmn`
 data with both dimensions in the error message. Synthetic tests cover matching
 data and each mismatch. This is a structural check only: equal dimensions do
-not prove shared calculation provenance. CI pending.
+not prove shared calculation provenance. CI passed for commit `af91fc7` (Python tests and Desktop UI smoke).
 
 
 **WOV-17 completion (2026-12-02):** Added and exported
@@ -1452,3 +1452,8 @@ must remain disabled until their execution workflows can be safely managed.
 Added a single-job Qt thread-pool worker and a **Run Selected Job** action. Queueing remains non-executing; the user explicitly selects a queued job to start it. Supported tasks are SCF, fixed-cell RELAX and VC_RELAX. The worker reconstructs the versioned settings snapshot, validates the project-relative crystal structure and settings, and calls the existing `execute_dft_calculation` entry point.
 
 Lifecycle state, log path and output summary are persisted. The worker writes `logs/execution.log` and `execution-summary.json`. Unsupported tasks and worker exceptions mark the job FAILED. Tests use a mocked executor; no real QE/GPAW calculation was run. BANDS/DOS, cancellation, restart and resource scheduling remain out of scope. CI pending.
+
+
+## UI-04D — Result artifact persistence (2026-12-02)
+
+Extended the worker's versioned execution summary to preserve energy (eV), forces (eV/angstrom), stress (GPa), convergence, backend/version, return code, full settings snapshot and input structure reference. When a backend returns an optimized crystal, it is written as `optimized_structure.json` and included in the job's output files. The mocked worker test checks the summary units and saved structure. No actual QE/GPAW calculation was performed. CI pending.
