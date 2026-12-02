@@ -799,3 +799,10 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   permutation, and invalid input.
 - This is only for isolated/non-degenerate bands. Degenerate subspaces are
   explicitly not assigned unique individual identities by this result.
+
+
+- CI passed on the final overlap-assignment test commit
+  `9befd8fe3ca63535436795c7ac661bb03d460bcc`:
+  - RDKit enabled: **371 passed, 1 skipped**.
+  - Without RDKit: **366 passed, 6 skipped**.
+  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46794598725
