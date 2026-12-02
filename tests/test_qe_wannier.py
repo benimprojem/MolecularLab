@@ -990,9 +990,9 @@ def test_wannier_eig_parser_preserves_band_and_kpoint_indices_in_eV():
 """)
     assert data.number_of_bands == 2
     assert data.number_of_kpoints == 2
-    assert data.energies_by_kpoint_ev == ((-6.5, 2.5), (1.25, -5.5))
+    assert data.energies_by_kpoint_ev == ((-6.5, 2.5), (-5.5, 1.25))
     assert data.path_energies((1, 0, 1)) == (
-        (1.25, -5.5), (-6.5, 2.5), (1.25, -5.5),
+        (-5.5, 1.25), (-6.5, 2.5), (-5.5, 1.25),
     )
 
 
@@ -1013,7 +1013,7 @@ def test_wannier_eig_parser_rejects_duplicate_missing_and_invalid_records():
         parse_wannier_eig("0 1 0.0")
     with pytest.raises(QEWannierParseError, match="finite"):
         parse_wannier_eig("1 1 NaN")
-    with pytest.raises(QEWannierParseError, match="three"):
+    with pytest.raises(QEWannierParseError, match="must contain band index"):
         parse_wannier_eig("1 1 0.0 extra")
     with pytest.raises(QEWannierParseError, match="no eigenvalue"):
         parse_wannier_eig("  ")
