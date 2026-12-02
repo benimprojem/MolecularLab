@@ -4,11 +4,20 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from PySide6.QtWidgets import QLabel, QTextEdit, QVBoxLayout, QWidget
+from PySide6.QtSvgWidgets import QSvgWidget
+from PySide6.QtWidgets import QLabel, QTabWidget, QTextEdit, QVBoxLayout, QWidget
+
+from molecular_lab.calculations.result_artifacts import read_electronic_structure_artifact
+from molecular_lab.calculations.electronic_structure_svg import (
+    render_band_structure_svg, render_density_of_states_svg, render_projected_dos_svg,
+)
+from molecular_lab.materials.electronic_structure import (
+    BandStructureData, DensityOfStatesData, ProjectedDensityOfStatesData,
+)
 
 
 class ResultsPanel(QWidget):
-    """Display saved job summaries with explicit units and provenance."""
+    """Display saved summaries and render supported persisted datasets."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -16,17 +25,28 @@ class ResultsPanel(QWidget):
         self.heading = QLabel("Select a completed job and choose Show Results.")
         self.heading.setWordWrap(True)
         layout.addWidget(self.heading)
+        self.tabs = QTabWidget()
         self.details = QTextEdit()
         self.details.setReadOnly(True)
         self.details.setPlaceholderText("Persisted result summary will appear here.")
-        layout.addWidget(self.details)
+        self.tabs.addTab(self.details, "Summary")
+        plot_page = QWidget()
+        plot_layout = QVBoxLayout(plot_page)
+        self.plot_status = QLabel("No band/DOS/PDOS artifact is attached to this job.")
+        plot_layout.addWidget(self.plot_status)
+        self.plot = QSvgWidget()
+        plot_layout.addWidget(self.plot, stretch=1)
+        self.tabs.addTab(plot_page, "Plot")
+        layout.addWidget(self.tabs)
 
     def clear_result(self, message: str = "No result selected.") -> None:
         self.heading.setText(message)
         self.details.clear()
+        self.plot.load(b"")
+        self.plot_status.setText("No electronic-structure plot selected.")
 
     def show_job(self, job, project_root: str | Path | None = None) -> bool:
-        """Load only the worker's versioned execution-summary artifact."""
+        """Load only versioned summary and electronic-structure artifacts."""
         candidates = [
             Path(item).expanduser()
             for item in job.output_files
@@ -78,10 +98,48 @@ class ResultsPanel(QWidget):
             "EVIDENCE / LIMITATIONS",
             f"Convergence: {'reported converged' if summary.get('converged') else 'not reported as converged'}",
             "This panel displays persisted backend output; it does not independently validate scientific convergence.",
-            "No band/DOS/PDOS/fat-band plot is available unless that data is explicitly persisted by a supported workflow.",
+            "No plot is available unless a supported electronic-structure artifact is explicitly attached to the job.",
             "",
             f"Backend message: {summary.get('message', '')}",
         ]
         self.heading.setText(f"{job.name} · {summary.get('status', job.status.value)}")
         self.details.setPlainText("\n".join(lines))
+        self._load_electronic_plot(job, project_root)
         return True
+
+    def _load_electronic_plot(self, job, project_root=None):
+        candidates = []
+        for item in job.output_files:
+            path = Path(item).expanduser()
+            if not path.is_absolute() and project_root is not None:
+                path = Path(project_root) / path
+            if path.name.endswith(".electronic-structure.json") or path.name in {
+                "band-structure.json", "dos.json", "pdos.json",
+            }:
+                candidates.append(path)
+        for path in candidates:
+            try:
+                data = read_electronic_structure_artifact(path)
+                if isinstance(data, BandStructureData):
+                    svg, label = render_band_structure_svg(data), "Band structure"
+                elif isinstance(data, DensityOfStatesData):
+                    svg, label = render_density_of_states_svg(data), "DOS"
+                elif isinstance(data, ProjectedDensityOfStatesData):
+                    svg, label = render_projected_dos_svg(data), "PDOS"
+                else:
+                    continue
+                self.plot.load(svg.encode("utf-8"))
+                self.plot_status.setText(f"{label} · {path}")
+                self.tabs.setCurrentIndex(1)
+                return True
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                self.plot_status.setText(f"Cannot render {path.name}: {exc}")
+        self.plot.load(b"")
+        if candidates:
+            self.plot_status.setText(
+                "No renderable band/DOS/PDOS artifact found. Fat-band plotting "
+                "requires its explicit BandPath and lattice context."
+            )
+        else:
+            self.plot_status.setText("No band/DOS/PDOS artifact is attached to this job.")
+        return False
