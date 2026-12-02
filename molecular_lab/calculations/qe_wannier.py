@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import isfinite
 from pathlib import Path
+from typing import Sequence
 
 
 class QEWannierParseError(ValueError):
@@ -115,6 +116,131 @@ class QEBlochOverlapData:
             block for block in self.blocks if block.kpoint_index == kpoint_index
         )
 
+
+
+class QEWannierMeshError(ValueError):
+    """Raised when a saved k-point set cannot support regular-mesh overlap export."""
+
+
+def _fractional_kpoint(value: Sequence[float], description: str) -> tuple[float, float, float]:
+    try:
+        coordinate_count = len(value)
+    except TypeError as exc:
+        raise QEWannierMeshError(
+            f"{description} must contain three fractional coordinates"
+        ) from exc
+    if isinstance(value, (str, bytes)) or coordinate_count != 3:
+        raise QEWannierMeshError(f"{description} must contain three fractional coordinates")
+    if any(isinstance(item, bool) for item in value):
+        raise QEWannierMeshError(f"{description} coordinates must be finite numbers")
+    try:
+        point = tuple(float(item) for item in value)
+    except (TypeError, ValueError) as exc:
+        raise QEWannierMeshError(f"{description} coordinates must be finite numbers") from exc
+    if any(not isfinite(item) for item in point):
+        raise QEWannierMeshError(f"{description} coordinates must be finite numbers")
+    return point
+
+
+def _periodic_coordinate_distance(left: float, right: float) -> float:
+    return abs((left - right + 0.5) % 1.0 - 0.5)
+
+
+def map_path_kpoints_to_regular_mesh(
+    mesh_kpoints: Sequence[Sequence[float]],
+    path_kpoints: Sequence[Sequence[float]],
+    *,
+    tolerance: float = 1e-8,
+) -> tuple[int, ...]:
+    """Map path points to a complete regular reciprocal-space mesh.
+
+    Coordinates are fractional reciprocal coordinates. Reciprocal-lattice
+    translations are treated as equivalent (for example, -0.5 and +0.5).
+    The mesh must be the complete Cartesian product of its three coordinate
+    levels, matching the regular-mesh assumption made by QE pw2wannier90.x.
+    Returned indices refer to the original mesh_kpoints order.
+    """
+    if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)):
+        raise QEWannierMeshError("tolerance must be a finite positive number below 0.5")
+    tolerance = float(tolerance)
+    if not isfinite(tolerance) or not 0.0 < tolerance < 0.5:
+        raise QEWannierMeshError("tolerance must be a finite positive number below 0.5")
+    if len(mesh_kpoints) == 0:
+        raise QEWannierMeshError("mesh_kpoints cannot be empty")
+    if len(path_kpoints) == 0:
+        raise QEWannierMeshError("path_kpoints cannot be empty")
+
+    mesh = tuple(
+        _fractional_kpoint(point, f"mesh k-point {index}")
+        for index, point in enumerate(mesh_kpoints)
+    )
+    path = tuple(
+        _fractional_kpoint(point, f"path k-point {index}")
+        for index, point in enumerate(path_kpoints)
+    )
+
+    levels: list[list[float]] = [[], [], []]
+    for point in mesh:
+        for axis, coordinate in enumerate(point):
+            wrapped = coordinate % 1.0
+            if _periodic_coordinate_distance(wrapped, 0.0) <= tolerance:
+                wrapped = 0.0
+            if not any(
+                _periodic_coordinate_distance(wrapped, existing) <= tolerance
+                for existing in levels[axis]
+            ):
+                levels[axis].append(wrapped)
+    for axis_levels in levels:
+        axis_levels.sort()
+
+    mesh_slots: dict[tuple[int, int, int], int] = {}
+    for mesh_index, point in enumerate(mesh):
+        slot = []
+        for axis, coordinate in enumerate(point):
+            wrapped = coordinate % 1.0
+            distances = [
+                _periodic_coordinate_distance(wrapped, level)
+                for level in levels[axis]
+            ]
+            nearest = min(range(len(distances)), key=distances.__getitem__)
+            if distances[nearest] > tolerance:
+                raise QEWannierMeshError(
+                    "mesh coordinates could not be assigned to unique grid levels"
+                )
+            slot.append(nearest)
+        key = tuple(slot)
+        if key in mesh_slots:
+            raise QEWannierMeshError(
+                "mesh contains duplicate k-points modulo reciprocal-lattice translations"
+            )
+        mesh_slots[key] = mesh_index
+
+    expected_size = len(levels[0]) * len(levels[1]) * len(levels[2])
+    if len(mesh) != expected_size or len(mesh_slots) != expected_size:
+        shape = tuple(len(axis_levels) for axis_levels in levels)
+        raise QEWannierMeshError(
+            f"saved k-points do not form a complete regular mesh; inferred shape is {shape}"
+        )
+
+    mapping = []
+    for path_index, point in enumerate(path):
+        matches = []
+        for mesh_index, mesh_point in enumerate(mesh):
+            if all(
+                _periodic_coordinate_distance(path_coordinate, mesh_coordinate) <= tolerance
+                for path_coordinate, mesh_coordinate in zip(point, mesh_point)
+            ):
+                matches.append(mesh_index)
+        if not matches:
+            raise QEWannierMeshError(
+                f"path k-point {path_index} is not present on the regular mesh within tolerance"
+            )
+        if len(matches) != 1:
+            raise QEWannierMeshError(
+                f"path k-point {path_index} matches multiple saved mesh points"
+            )
+        mapping.append(matches[0])
+    return tuple(mapping)
 
 def _float_token(value: str) -> float:
     return float(value.replace("D", "E").replace("d", "e"))
