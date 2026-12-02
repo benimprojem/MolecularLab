@@ -820,3 +820,71 @@ def test_compare_band_subspaces_rejects_invalid_group_indices():
     for source, target in (((), (0,)), ((0, 0), (0,)), ((2,), (0,)), ((0,), (-1,))):
         with pytest.raises(QEWannierMeshError):
             compare_band_subspaces(block, source, target)
+
+
+def test_analyze_degenerate_band_path_tracks_degeneracy_splitting_without_forced_pairing():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, analyze_degenerate_band_path,
+    )
+
+    block = QEBlochOverlapBlock(
+        5, 8, (0, 0, 0), 0,
+        (
+            (0.7071067811865476 + 0j, 0.7071067811865476j),
+            (0.7071067811865476j, 0.7071067811865476 + 0j),
+        ),
+    )
+    result = analyze_degenerate_band_path(
+        (block,),
+        ((0.0, 0.0), (-0.1, 0.1)),
+        tolerance_ev=0.01,
+    )
+    assert result.kpoint_indices == (5, 8)
+    assert result.energy_groups_by_kpoint == (((0, 1),), ((0,), (1,)))
+    assert len(result.edge_subspace_comparisons) == 1
+    comparisons = result.edge_subspace_comparisons[0]
+    assert tuple(item.target_bands for item in comparisons) == ((0,), (1,))
+    assert tuple(item.singular_values for item in comparisons) == pytest.approx(
+        ((1.0,), (1.0,))
+    )
+
+
+def test_analyze_degenerate_band_path_tracks_degeneracy_merging():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, analyze_degenerate_band_path,
+    )
+
+    block = QEBlochOverlapBlock(
+        0, 1, (0, 0, 0), 0,
+        ((1 + 0j, 0j), (0j, 1 + 0j)),
+    )
+    result = analyze_degenerate_band_path(
+        (block,),
+        ((-0.1, 0.1), (0.0, 0.0)),
+        tolerance_ev=0.01,
+    )
+    assert result.energy_groups_by_kpoint == (((0,), (1,)), ((0, 1),))
+    assert tuple(item.source_bands for item in result.edge_subspace_comparisons[0]) == (
+        (0,), (1,),
+    )
+    assert tuple(item.singular_values for item in result.edge_subspace_comparisons[0]) == (
+        (1.0,), (1.0,),
+    )
+
+
+def test_analyze_degenerate_band_path_rejects_mismatched_energy_rows_and_edges():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, QEWannierMeshError, analyze_degenerate_band_path,
+    )
+
+    identity = ((1 + 0j, 0j), (0j, 1 + 0j))
+    first = QEBlochOverlapBlock(0, 1, (0, 0, 0), 0, identity)
+    disconnected = QEBlochOverlapBlock(2, 3, (0, 0, 0), 0, identity)
+    with pytest.raises(QEWannierMeshError, match="energy rows"):
+        analyze_degenerate_band_path((first,), ((0.0,), (0.0,)), tolerance_ev=0.01)
+    with pytest.raises(QEWannierMeshError, match="disconnected"):
+        analyze_degenerate_band_path(
+            (first, disconnected),
+            ((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+            tolerance_ev=0.01,
+        )
