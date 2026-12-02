@@ -1456,4 +1456,22 @@ Lifecycle state, log path and output summary are persisted. The worker writes `l
 
 ## UI-04D — Result artifact persistence (2026-12-02)
 
-Extended the worker's versioned execution summary to preserve energy (eV), forces (eV/angstrom), stress (GPa), convergence, backend/version, return code, full settings snapshot and input structure reference. When a backend returns an optimized crystal, it is written as `optimized_structure.json` and included in the job's output files. The mocked worker test checks the summary units and saved structure. No actual QE/GPAW calculation was performed. CI pending.
+Extended the worker's versioned execution summary to preserve energy (eV), forces (eV/angstrom), stress (GPa), convergence, backend/version, return code, full settings snapshot and input structure reference. When a backend returns an optimized crystal, it is written as `optimized_structure.json` and included in the job's output files. The mocked worker test checks the summary units and saved structure. No actual QE/GPA calculation was performed. Python tests and desktop UI smoke passed on commit `80bb4bd8` (runs [46926358589](https://github.com/benimprojem/MolecularLab/actions/runs/46926358589) and [46926358953](https://github.com/benimprojem/MolecularLab/actions/runs/46926358953)).
+
+ 
+## UI-05A — Persisted results workspace (2026-12-02)
+
+Added a read-only Results dock to the desktop UI. The Jobs panel now emits
+**Show Results** for the selected job, and the Results dock loads the saved
+\`execution-summary.json\` only when its format is
+\`molecular-lab-execution-summary/v1\`. It displays energy, force and stress
+units, convergence, backend/version, settings and input-structure provenance,
+optimized-structure output, and the recorded log path. Missing or unknown
+artifacts are shown as unavailable; the UI does not fabricate results.
+
+Added \`tests/test_ui_results_panel.py\` with synthetic persisted-summary cases.
+These tests do not execute QE/GPAW. UI-05A is the first result-browser slice,
+not the band/DOS plotting milestone.
+
+**Next:** Persist band structure, DOS, PDOS and fat-band datasets in explicit
+versioned artifacts, then connect existing data preparation and SVG renderers.
