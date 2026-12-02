@@ -866,7 +866,8 @@ above; do not rewrite completed history merely to make the board look current.
 - **Last completed item:** WOV-18 — integrated parsed-file path analysis.
 - **Last completed item:** WOV-19 — `.amn` projection parser and reader.
 - **Last completed item:** WOV-20 — three-file `.amn`/`.eig`/`.mmn` dimension compatibility.
-- **Current active item:** WOV-21 — match `.amn` Wannier projection count to explicit `.nnkp` projection definitions.
+- **Last completed item:** WOV-21 — explicit `.nnkp` projection definitions match `.amn num_wann`.
+- **Current active item:** WOV-22 — verify Wannier input k-point ordering against the QE saved XML order.
 - **WOV-21 commits:** `c431f6cb89a6bd18bcdbd0101a18eebc102705f7` (validator), `951d43c14032436553777362d69ba57f81fdcea7` (tests), `b33044672f6b4830061fd7896d9bd2538c69beea` (export), `93af1a1a74bb2d9bf32b292b979167565cd9ecb1` (docs).
 - **WOV-20 commits:** `4264af12cca66bae7b20d74dc0bdefbc25548c2a` (validator), `05a7cfab47da7155ef9918d16c197e9e3f30b947` (tests), `077c1be8ad439f4b5759f401ac4f6f389d5e1937` (fixture correction), `70206a81d4125ed06aeada271034813e5edfa7e2` (technical docs).
 - **WOV-19 commits:** `abcd09a059494c88417d96368d4ee19d90048ae6` (parser/model), `3fbdb9de05402dfbf24139d3a20ee79bf5852a39` (tests), `82427f0b83b254888c684cd33d5ebff5ee81c0ad` (exports), `0e3a8466635b1fb981c82bcba10ef70841e62e1b` (reader/public API tests), `aa26734469a3d15f3d2b652320c5401f3f745468` and `6a9ee28490e02a0f8b3ceac6d4d8186ba88eb3e3` (docs).
@@ -884,7 +885,7 @@ above; do not rewrite completed history merely to make the board look current.
   — RDKit enabled: 400 passed, 1 skipped; without RDKit: 395 passed, 6 skipped.
 - **Real calculation status:** no real QE/Wannier90 calculation has been run.
   Do not request or imply that a real QE XML fixture already exists.
-- **No-repeat rule:** WOV-01 through WOV-11 and WOV-15 through WOV-20 are closed. Reopen only for a reproducible regression; WOV-21 is a new projection-definition consistency task. Reopen only if a
+- **No-repeat rule:** WOV-01 through WOV-11 and WOV-15 through WOV-21 are closed. Reopen only for a reproducible regression; WOV-22 is a new k-point ordering validation task. Reopen only if a
   reproducible regression or newly discovered interface incompatibility is
   recorded, and link it to a new issue/task rather than silently restarting it.
 
@@ -1105,3 +1106,15 @@ It requires the explicit `.nnkp` `QEWannierProjection` record count to equal
 the parsed `.amn` `num_wann` value, and rejects empty/wrong-type definitions.
 Tests cover matching counts, count mismatch and invalid record types. CI
 pending.
+
+
+**WOV-21 completion (2026-12-02):** Added and exported
+`validate_wannier_projection_definitions(projections, projection_data)`.
+It checks that the number of explicit `.nnkp` `QEWannierProjection`
+records equals the `num_wann` dimension in parsed `.amn`, rejecting empty
+and wrong-type definitions and reporting mismatched counts. Synthetic tests
+cover matching definitions, count mismatch and invalid types.
+CI passed on run
+[46806598215](https://github.com/benimprojem/MolecularLab/actions/runs/46806598215):
+**404 passed, 1 skipped** with RDKit and **399 passed, 6 skipped** without.
+WOV-21 is closed; WOV-22 is next.
