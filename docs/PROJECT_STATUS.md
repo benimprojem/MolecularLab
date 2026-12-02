@@ -1167,3 +1167,13 @@ the resulting ordered coordinates to the established WOV-22 validator;
 coordinate comparison and mismatch diagnostics are not duplicated. Synthetic
 integration tests cover matching order and a reordered `.win` block. CI
 pending; WOV-24 remains ACTIVE until both test jobs pass.
+
+
+**WOV-24 completion (2026-12-02):** Added and exported
+`validate_wannier_win_kpoint_order(saved_kpoints, win_text, tolerance=1e-8)`,
+which composes the `.win` parser with the WOV-22 ordering validator without
+duplicating validation logic. CI passed on run
+[46817334075](https://github.com/benimprojem/MolecularLab/actions/runs/46817334075):
+**416 passed, 1 skipped** with RDKit and **411 passed, 6 skipped** without.
+WOV-24 is closed. WOV-25 will add a QE-XML-order-preserving renderer for
+the explicit Wannier `.win` kpoints block and a parse/validate round-trip.
