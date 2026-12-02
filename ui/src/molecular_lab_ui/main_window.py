@@ -13,6 +13,7 @@ from molecular_lab_ui.workers.dft_job import DFTJobWorker
 from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
 from molecular_lab_ui.widgets.job_panel import JobPanel
 from molecular_lab_ui.widgets.results_panel import ResultsPanel
+from molecular_lab_ui.widgets.material_discovery import MaterialDiscoveryPanel
 from molecular_lab_ui.widgets.structure_panel import StructurePanel
 from molecular_lab_ui.widgets.structure_viewer import StructureViewer
 
@@ -32,6 +33,7 @@ class MainWindow(QMainWindow):
         self._build_central_workspace()
         self._build_job_dock()
         self._build_results_dock()
+        self._build_material_discovery_dock()
         self._build_actions()
         self.statusBar().showMessage("No project open")
 
@@ -108,6 +110,15 @@ class MainWindow(QMainWindow):
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
         self.tabifyDockWidget(self._job_dock, dock)
 
+    def _build_material_discovery_dock(self):
+        dock = QDockWidget("Material Discovery", self)
+        dock.setObjectName("materialDiscoveryDock")
+        self._material_discovery = MaterialDiscoveryPanel()
+        dock.setWidget(self._material_discovery)
+        self._material_discovery_dock = dock
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+        self.tabifyDockWidget(self._calculation_setup.parentWidget().parentWidget(), dock)
+
     def _build_actions(self):
         file_menu = self.menuBar().addMenu("&File")
         open_action = QAction("&Open Project…", self)
@@ -149,6 +160,7 @@ class MainWindow(QMainWindow):
         self._job_panel.set_jobs(self._job_store.list_jobs())
         self._results_panel.clear_result("Select a job and choose Show Results.")
         self._calculation_setup.set_project_root(project.root)
+        self._material_discovery.set_project_root(project.root)
         self._project_tree.setRootIndex(self._project_model.index(str(project.root)))
         self._project_label.setText(f"Project: {project.name}\n{project.root}")
         self.setWindowTitle(f"Molecular Lab — {project.name}")
@@ -324,6 +336,7 @@ class MainWindow(QMainWindow):
         self._job_panel.set_jobs(())
         self._results_panel.clear_result("No project open.")
         self._calculation_setup.set_project_root(None)
+        self._material_discovery.set_project_root(None)
         self._loaded_structures = ()
         self._structure_panel.selector.clear()
         self._structure_viewer.clear_structure()
