@@ -245,6 +245,47 @@ def map_path_kpoints_to_regular_mesh(
 
 
 @dataclass(frozen=True, slots=True)
+class QEWannierProjection:
+    """One explicit scalar Wannier90 projection record.
+
+    The centre is fractional in direct-lattice coordinates. Axes are Cartesian
+    unit vectors and zona is in inverse Angstrom, matching .nnkp.
+    """
+
+    centre: tuple[float, float, float]
+    angular_momentum: int
+    magnetic_quantum_number: int
+    radial_index: int
+    z_axis: tuple[float, float, float] = (0.0, 0.0, 1.0)
+    x_axis: tuple[float, float, float] = (1.0, 0.0, 0.0)
+    zona_per_angstrom: float = 2.0
+
+    def __post_init__(self) -> None:
+        for name in ("centre", "z_axis", "x_axis"):
+            values = tuple(float(value) for value in getattr(self, name))
+            if len(values) != 3 or any(not isfinite(value) for value in values):
+                raise ValueError(f"{name} must contain three finite values")
+            object.__setattr__(self, name, values)
+        for name in ("angular_momentum", "magnetic_quantum_number", "radial_index"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{name} must be an integer")
+        if self.radial_index < 1:
+            raise ValueError("radial_index must be positive")
+        zona = float(self.zona_per_angstrom)
+        if not isfinite(zona) or zona <= 0.0:
+            raise ValueError("zona_per_angstrom must be finite and positive")
+        object.__setattr__(self, "zona_per_angstrom", zona)
+        z_norm = sum(value * value for value in self.z_axis) ** 0.5
+        x_norm = sum(value * value for value in self.x_axis) ** 0.5
+        if z_norm <= 1e-12 or x_norm <= 1e-12:
+            raise ValueError("projection axes must be non-zero")
+        cosine = sum(a * b for a, b in zip(self.z_axis, self.x_axis)) / (z_norm * x_norm)
+        if abs(cosine) > 1e-8:
+            raise ValueError("projection x_axis must be orthogonal to z_axis")
+
+
+@dataclass(frozen=True, slots=True)
 class QEKPointNeighbor:
     """One directed nearest-neighbor link in a regular reciprocal-space mesh.
 
@@ -556,6 +597,90 @@ def render_wannier_nnkpts_block(
             )
     lines.append("end nnkpts")
     return "\n".join(lines)
+
+
+def _reciprocal_lattice_rows_angstrom(
+    direct_lattice_rows_bohr: Sequence[Sequence[float]],
+) -> tuple[tuple[float, float, float], ...]:
+    """Return reciprocal lattice rows (2*pi*A^-T) in inverse Angstrom."""
+    bohr_angstrom = 0.529177210903
+    rows = tuple(tuple(float(value) * bohr_angstrom for value in row)
+                 for row in direct_lattice_rows_bohr)
+    if len(rows) != 3 or any(len(row) != 3 for row in rows):
+        raise QEWannierMeshError("direct lattice must contain three 3-vectors")
+    a, b, c = rows
+    det = (
+        a[0] * (b[1] * c[2] - b[2] * c[1])
+        - a[1] * (b[0] * c[2] - b[2] * c[0])
+        + a[2] * (b[0] * c[1] - b[1] * c[0])
+    )
+    if not isfinite(det) or abs(det) <= 1e-14:
+        raise QEWannierMeshError("direct lattice must be nonsingular")
+    inverse = (
+        ((b[1]*c[2]-b[2]*c[1])/det, (a[2]*c[1]-a[1]*c[2])/det, (a[1]*b[2]-a[2]*b[1])/det),
+        ((b[2]*c[0]-b[0]*c[2])/det, (a[0]*c[2]-a[2]*c[0])/det, (a[2]*b[0]-a[0]*b[2])/det),
+        ((b[0]*c[1]-b[1]*c[0])/det, (a[1]*c[0]-a[0]*c[1])/det, (a[0]*b[1]-a[1]*b[0])/det),
+    )
+    twopi = 2.0 * 3.141592653589793
+    return tuple(tuple(twopi * inverse[j][i] for j in range(3)) for i in range(3))
+
+
+def render_wannier_nnkp(
+    saved_kpoints: QESavedKPointData,
+    neighbor_links: Sequence[QEKPointNeighbor],
+    projections: Sequence[QEWannierProjection],
+    *,
+    exclude_bands: Sequence[int] = (),
+) -> str:
+    """Render a complete scalar-spin .nnkp payload for a saved QE full mesh.
+
+    The QE XML order is retained verbatim for kpoints and all link indices.
+    Explicit projections are required: the caller must choose physically
+    meaningful centres/orbitals rather than receiving guessed defaults.
+    """
+    if not isinstance(saved_kpoints, QESavedKPointData):
+        raise QEWannierMeshError("saved_kpoints must be QESavedKPointData")
+    if len(saved_kpoints.crystal_kpoints) != saved_kpoints.number_of_kpoints:
+        raise QEWannierMeshError("saved QE k-point count is inconsistent")
+    if isinstance(projections, (str, bytes)) or not projections:
+        raise QEWannierMeshError("at least one explicit Wannier projection is required")
+    if any(not isinstance(item, QEWannierProjection) for item in projections):
+        raise QEWannierMeshError("projections must contain QEWannierProjection records")
+    excluded = tuple(exclude_bands)
+    if any(isinstance(value, bool) or not isinstance(value, int) or value < 1 for value in excluded):
+        raise QEWannierMeshError("exclude_bands must contain positive one-based integers")
+    if len(set(excluded)) != len(excluded):
+        raise QEWannierMeshError("exclude_bands cannot contain duplicates")
+    real = tuple(tuple(value * 0.529177210903 for value in row)
+                 for row in saved_kpoints.direct_lattice_vectors_bohr)
+    recip = _reciprocal_lattice_rows_angstrom(saved_kpoints.direct_lattice_vectors_bohr)
+    nnkpts = render_wannier_nnkpts_block(
+        neighbor_links, number_of_kpoints=saved_kpoints.number_of_kpoints
+    )
+    lines = [
+        "Generated by MolecularLab; QE saved k-point order preserved",
+        "calc_only_A : F",
+        "begin real_lattice",
+    ]
+    lines.extend("  " + "  ".join(f"{value:.12f}" for value in row) for row in real)
+    lines.extend(("end real_lattice", "begin recip_lattice"))
+    lines.extend("  " + "  ".join(f"{value:.12f}" for value in row) for row in recip)
+    lines.extend(("end recip_lattice", "begin kpoints", str(saved_kpoints.number_of_kpoints)))
+    lines.extend("  " + "  ".join(f"{value:.12f}" for value in point)
+                 for point in saved_kpoints.crystal_kpoints)
+    lines.extend(("end kpoints", "begin projections", str(len(projections))))
+    for projection in projections:
+        centre = "  ".join(f"{value:.8f}" for value in projection.centre)
+        lines.append(
+            f"{centre}  {projection.angular_momentum}  "
+            f"{projection.magnetic_quantum_number}  {projection.radial_index}"
+        )
+        axes = (*projection.z_axis, *projection.x_axis, projection.zona_per_angstrom)
+        lines.append("  " + "  ".join(f"{value:.8f}" for value in axes))
+    lines.extend(("end projections", nnkpts, "begin exclude_bands", str(len(excluded))))
+    lines.extend(str(value) for value in excluded)
+    lines.append("end exclude_bands")
+    return "\n".join(lines) + "\n"
 
 
 def qe_kpoints_2pi_over_alat_to_crystal(
