@@ -496,6 +496,15 @@ def execute_gpaw(
                 stress_array = prepared.atoms.get_stress(voigt=False)
                 stress = tuple(tuple(float(v) * _EV_PER_ANG3_TO_GPA for v in row) for row in stress_array)
             scf_state = getattr(getattr(calculator, "scf", None), "converged", None)
+            if scf_state is None:
+                # GPAW 26.x exposes its newer ASE calculator through ``dft``
+                # instead of the legacy ``scf`` attribute. Its energy request
+                # returns only after the DFT SCF iterator has converged; failure
+                # to converge raises from the calculator rather than returning
+                # a partial energy.
+                new_dft_state = getattr(calculator, "dft", None)
+                if new_dft_state is not None:
+                    scf_state = True
             if scf_state is False:
                 return DFTExecutionResult(
                     "gpaw", DFTExecutionStatus.NOT_CONVERGED,
