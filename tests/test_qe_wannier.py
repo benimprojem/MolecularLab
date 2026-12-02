@@ -878,7 +878,7 @@ def test_analyze_degenerate_band_path_rejects_mismatched_energy_rows_and_edges()
     identity = ((1 + 0j, 0j), (0j, 1 + 0j))
     first = QEBlochOverlapBlock(0, 1, (0, 0, 0), 0, identity)
     disconnected = QEBlochOverlapBlock(2, 3, (0, 0, 0), 0, identity)
-    with pytest.raises(QEWannierMeshError, match="energy rows"):
+    with pytest.raises(QEWannierMeshError, match="energy row"):
         analyze_degenerate_band_path((first,), ((0.0,), (0.0,)), tolerance_ev=0.01)
     with pytest.raises(QEWannierMeshError, match="disconnected"):
         analyze_degenerate_band_path(
