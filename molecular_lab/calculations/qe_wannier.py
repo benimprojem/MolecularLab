@@ -492,6 +492,60 @@ def extract_path_neighbor_links(
         selected.append(candidates[0])
     return tuple(selected)
 
+def validate_mmn_neighbor_graph(
+    overlap_data: QEBlochOverlapData,
+    expected_links: Sequence[QEKPointNeighbor],
+) -> None:
+    """Require an MMN file's directed neighbor graph to match the expected mesh.
+
+    The comparison includes source index, target index and reciprocal G shift.
+    It intentionally ignores file ordering and neighbor ordinal: the graph
+    identity is physical, while MMN block order is preserved by the parser.
+    Raises QEWannierMeshError with a concise missing/unexpected-edge report.
+    """
+    if not isinstance(overlap_data, QEBlochOverlapData):
+        raise QEWannierMeshError("overlap_data must be QEBlochOverlapData")
+    if isinstance(expected_links, (str, bytes)) or not expected_links:
+        raise QEWannierMeshError("expected_links cannot be empty")
+    if any(not isinstance(link, QEKPointNeighbor) for link in expected_links):
+        raise QEWannierMeshError("expected_links must contain QEKPointNeighbor records")
+
+    def identity(source: int, target: int, shift: tuple[int, int, int]):
+        return source, target, shift
+
+    expected = [identity(
+        link.source_kpoint_index,
+        link.neighbor_kpoint_index,
+        link.reciprocal_shift,
+    ) for link in expected_links]
+    actual = [identity(
+        block.kpoint_index,
+        block.neighbor_kpoint_index,
+        block.reciprocal_shift,
+    ) for block in overlap_data.blocks]
+
+    if len(set(expected)) != len(expected):
+        raise QEWannierMeshError("expected neighbor graph contains duplicate directed links")
+    if len(expected) != overlap_data.number_of_kpoints * overlap_data.neighbors_per_kpoint:
+        raise QEWannierMeshError(
+            "expected neighbor graph size does not match MMN dimensions"
+        )
+    if any(source >= overlap_data.number_of_kpoints or target >= overlap_data.number_of_kpoints
+           for source, target, _ in expected):
+        raise QEWannierMeshError("expected neighbor graph references an out-of-range k-point")
+
+    expected_set, actual_set = set(expected), set(actual)
+    missing = sorted(expected_set - actual_set)
+    unexpected = sorted(actual_set - expected_set)
+    if missing or unexpected:
+        details = []
+        if missing:
+            details.append(f"missing MMN edges: {missing[:3]}")
+        if unexpected:
+            details.append(f"unexpected MMN edges: {unexpected[:3]}")
+        raise QEWannierMeshError("MMN neighbor graph does not match expected mesh; " + "; ".join(details))
+
+
 def extract_path_overlap_blocks(
     overlap_data: QEBlochOverlapData,
     path_neighbor_links: Sequence[QEKPointNeighbor],
