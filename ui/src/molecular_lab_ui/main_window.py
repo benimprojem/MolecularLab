@@ -1,7 +1,7 @@
 """Project workspace with manifest-driven structure inspection."""
 from __future__ import annotations
 from pathlib import Path
-from PySide6.QtCore import QDir, Qt
+from PySide6.QtCore import QDir, Qt, QThreadPool
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFileDialog, QFileSystemModel, QDockWidget, QLabel, QMainWindow, QMessageBox, QScrollArea, QTreeView, QVBoxLayout, QWidget
 from molecular_lab.structures.io import read_structure
@@ -9,6 +9,7 @@ from molecular_lab.structures.crystal import CrystalStructure
 from molecular_lab.jobs import CalculationJob,JobStatus,JobStore
 from molecular_lab.calculations.settings_io import dft_settings_to_dict
 from molecular_lab_ui.project import Project, initialize_project
+from molecular_lab_ui.workers.dft_job import DFTJobWorker
 from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
 from molecular_lab_ui.widgets.job_panel import JobPanel
 from molecular_lab_ui.widgets.structure_panel import StructurePanel
@@ -20,6 +21,8 @@ class MainWindow(QMainWindow):
         self._project: Project | None = None
         self._job_store: JobStore | None = None
         self._loaded_structures: tuple[Path, ...] = ()
+        self._thread_pool=QThreadPool(self)
+        self._active_job_ids=set()
         self.setWindowTitle("Molecular Lab")
         self.resize(1200, 800)
         self._build_project_explorer()
@@ -85,6 +88,7 @@ class MainWindow(QMainWindow):
         dock.setObjectName("jobManagerDock")
         self._job_panel=JobPanel()
         self._job_panel.refreshRequested.connect(self.refresh_jobs)
+        self._job_panel.runSelectedRequested.connect(self._run_job)
         dock.setWidget(self._job_panel)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
 
@@ -221,12 +225,31 @@ class MainWindow(QMainWindow):
                 settings_snapshot=dft_settings_to_dict(settings),
             )
             self._job_store.create(job)
-            self._job_store.transition(job.job_id,JobStatus.QUEUED,stage="Waiting for worker")
+            self._job_store.transition(job.job_id,JobStatus.QUEUED,stage="Queued; start explicitly")
         except (OSError,ValueError,KeyError) as exc:
             QMessageBox.warning(self,"Cannot queue job",str(exc))
             return
         self.refresh_jobs()
-        self.statusBar().showMessage(f"Queued {job.name}; no worker is attached and no calculation has started.")
+        self.statusBar().showMessage(f"Queued {job.name}; select it and press Run Selected Job.")
+
+    def _run_job(self,job_id):
+        if self._project is None or self._job_store is None:return
+        if job_id in self._active_job_ids:return
+        try:
+            job=self._job_store.get(job_id)
+            if job.status is not JobStatus.QUEUED:raise ValueError("Only queued jobs can start.")
+            if job.task not in ("scf","relax","vc_relax"):raise ValueError("Worker supports SCF, RELAX and VC_RELAX only.")
+        except (KeyError,ValueError) as exc:
+            QMessageBox.warning(self,"Cannot run job",str(exc));return
+        worker=DFTJobWorker(job_id,self._project.root,self._job_store)
+        worker.signals.finished.connect(self._on_job_finished)
+        self._active_job_ids.add(job_id);self._job_panel.run_button.setEnabled(False)
+        self._thread_pool.start(worker)
+        self.statusBar().showMessage(f"Started {job.name} in background.")
+
+    def _on_job_finished(self,job_id,succeeded,message):
+        self._active_job_ids.discard(job_id);self._job_panel.run_button.setEnabled(True);self.refresh_jobs()
+        self.statusBar().showMessage(f"Job {job_id}: {'succeeded' if succeeded else 'failed'} — {message}")
 
     def refresh_jobs(self):
         self._job_panel.set_jobs(self._job_store.list_jobs() if self._job_store is not None else ())
