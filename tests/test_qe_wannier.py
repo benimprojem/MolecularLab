@@ -238,3 +238,42 @@ def test_render_wannier_nnkpts_block_rejects_out_of_range_indices():
             (QEKPointNeighbor(0, 2, (0, 0, 0), (1, 0, 0)),),
             number_of_kpoints=2,
         )
+
+
+def test_qe_kpoint_cartesian_to_crystal_conversion_for_orthorhombic_cell():
+    from molecular_lab.calculations.qe_wannier import (
+        qe_kpoints_2pi_over_alat_to_crystal,
+    )
+
+    converted = qe_kpoints_2pi_over_alat_to_crystal(
+        ((0.25, 0.5, 0.75),),
+        ((4.0, 0.0, 0.0), (0.0, 6.0, 0.0), (0.0, 0.0, 8.0)),
+        alat_bohr=4.0,
+    )
+    assert converted == pytest.approx(((0.25, 0.75, 1.5),))
+
+
+def test_qe_kpoint_cartesian_to_crystal_conversion_handles_triclinic_cell():
+    from molecular_lab.calculations.qe_wannier import (
+        qe_kpoints_2pi_over_alat_to_crystal,
+    )
+
+    converted = qe_kpoints_2pi_over_alat_to_crystal(
+        ((0.25, 0.5, 0.75),),
+        ((2.0, 0.0, 0.0), (1.0, 3.0, 0.0), (0.0, 0.0, 4.0)),
+        alat_bohr=2.0,
+    )
+    assert converted == pytest.approx(((0.25, 0.875, 1.5),))
+
+
+def test_qe_kpoint_cartesian_to_crystal_rejects_singular_lattice():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, qe_kpoints_2pi_over_alat_to_crystal,
+    )
+
+    with pytest.raises(QEWannierMeshError, match="nonsingular"):
+        qe_kpoints_2pi_over_alat_to_crystal(
+            ((0.0, 0.0, 0.0),),
+            ((1.0, 0.0, 0.0), (2.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
+            alat_bohr=1.0,
+        )
