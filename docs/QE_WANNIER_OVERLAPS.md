@@ -462,3 +462,15 @@ and k-points before any path analysis. A mismatch raises a descriptive
 `QEWannierParseError` with both observed dimensions. This is a structural
 same-dataset guard; it cannot prove that two files came from the same
 calculation if their dimensions happen to match.
+
+
+## Integrated path analysis from parsed files
+
+`analyze_degenerate_band_path_from_data(eigenvalues, overlaps, path_neighbor_links, tolerance_ev=...)` is the high-level entry point for the current scalar-spin synthetic workflow. It:
+
+1. checks that parsed `.eig` and `.mmn` datasets have matching band and k-point dimensions;
+2. selects exact directed MMN blocks using source, target and reciprocal G shift for every requested path edge;
+3. derives matching energy rows from the `.eig` table using the same ordered zero-based path indices; and
+4. runs the existing degeneracy-aware subspace analysis.
+
+This removes the need for callers to manually coordinate MMN block order and EIG energy-row order. It still cannot prove that same-sized files came from the same QE save or that the external QE/Wannier90 interface produced them; WOV-12/WOV-13 remain required for that.
