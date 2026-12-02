@@ -334,7 +334,7 @@ def test_render_complete_nnkp_preserves_qe_xml_order_and_writes_required_blocks(
         QEWannierProjection, parse_qe_data_file_schema,
         build_regular_mesh_neighbor_links, render_wannier_nnkp,
     )
-    saved = parse_qe_data_file_schema(qe_schema_xml())
+    saved = parse_qe_data_file_schema(qe_schema_xml().replace("0.25 0.5 0.75", "0.5 0.0 0.0"))
     links = build_regular_mesh_neighbor_links(saved.crystal_kpoints)
     projection = QEWannierProjection(
         centre=(0.0, 0.0, 0.0), angular_momentum=0,
