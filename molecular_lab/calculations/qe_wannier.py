@@ -1509,8 +1509,9 @@ def read_wannier_amn(path: str | Path) -> QEWannierProjectionData:
 def validate_wannier_dataset_compatibility(
     eigenvalues: QEBandEigenvalueData,
     overlaps: QEBlochOverlapData,
+    projections: QEWannierProjectionData | None = None,
 ) -> None:
-    """Ensure .eig and .mmn describe the same band and k-point dimensions."""
+    """Ensure .eig/.mmn and optional .amn datasets have compatible dimensions."""
     if not isinstance(eigenvalues, QEBandEigenvalueData):
         raise QEWannierParseError("eigenvalues must be QEBandEigenvalueData")
     if not isinstance(overlaps, QEBlochOverlapData):
@@ -1525,6 +1526,23 @@ def validate_wannier_dataset_compatibility(
             f"EIG/MMN k-point-count mismatch: EIG has {eigenvalues.number_of_kpoints}, "
             f"MMN has {overlaps.number_of_kpoints}"
         )
+    if projections is not None:
+        if not isinstance(projections, QEWannierProjectionData):
+            raise QEWannierParseError("projections must be QEWannierProjectionData or None")
+        if projections.number_of_bands != eigenvalues.number_of_bands:
+            raise QEWannierParseError(
+                f"AMN/EIG band-count mismatch: AMN has {projections.number_of_bands}, "
+                f"EIG has {eigenvalues.number_of_bands}"
+            )
+        if projections.number_of_kpoints != eigenvalues.number_of_kpoints:
+            raise QEWannierParseError(
+                f"AMN/EIG k-point-count mismatch: AMN has {projections.number_of_kpoints}, "
+                f"EIG has {eigenvalues.number_of_kpoints}"
+            )
+        if projections.number_of_wannier_functions > projections.number_of_bands:
+            raise QEWannierParseError(
+                "AMN Wannier-function count cannot exceed its band count"
+            )
 
 
 def analyze_degenerate_band_path_from_data(
