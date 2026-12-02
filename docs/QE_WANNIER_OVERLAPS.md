@@ -388,6 +388,30 @@ The scalar-spin prototype now exposes:
 The subspace comparison uses a dependency-free symmetric Jacobi eigensolver
 on the complex overlap Gram matrix. Singular values quantify subspace
 similarity; they do not establish a unique correspondence between individual
-eigenvectors in a degenerate group. Automatic matching of changing group
-partitions across a path remains a separate follow-up, as do real QE,
-ultrasoft/PAW and spinor validation.
+eigenvectors in a degenerate group. Automatic one-to-one matching of changing group partitions is deliberately
+not attempted: a degenerate group may split or merge. The path analysis
+reports all relevant group-to-group subspace comparisons so that this
+ambiguity remains explicit. Real QE, ultrasoft/PAW and spinor validation
+remain outstanding.
+
+
+### Degeneracy-aware path analysis
+
+`analyze_degenerate_band_path(overlap_blocks, energies_by_kpoint_ev,
+tolerance_ev=...)` groups the eigenvalues independently at every sampled path
+point and compares source/target subspaces across each directed edge.
+
+- Energies are supplied in eV, with one row per path point and one value per
+  band.
+- A group is bounded by its full energy spread; adjacent chaining cannot
+  silently create a group wider than the requested tolerance.
+- If either side of a group pair is degenerate, the API reports the principal
+  overlap singular values for that pair.
+- A degenerate group may split into several isolated bands or several bands
+  may merge into one degenerate group. The API reports all relevant pairwise
+  comparisons and does not force a one-to-one group mapping.
+- Isolated-to-isolated band identities can still be propagated separately
+  with `track_bands_along_path()`.
+
+This is a synthetic-data-tested analysis layer. It does not remove the need
+for real QE/Wannier90 interface validation or scientific convergence checks.
