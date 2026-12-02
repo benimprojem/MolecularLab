@@ -613,3 +613,20 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
 - CI passed on final export commit cf450e34f131dd29bc8b27ddaf8feb7c74052fe1:\n  - RDKit enabled: **339 passed, 1 skipped**.\n  - Without RDKit: **334 passed, 6 skipped**.\n  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46783312820.
 - Next: validate the reciprocal-coordinate conversion from current QE XML,
   then create a faithful .nnkp fixture and test the exact QE parser contract.
+
+## 25. Wannier90 nnkpts block serialization (2026-12-02)
+
+- Added and exported render_wannier_nnkpts_block() for the regular-mesh graph.
+- Converts zero-based source/target indices to the one-based .nnkp convention.
+- Validates positive and identical neighbor counts per source, index bounds,
+  record types, and duplicate directed links.
+- Added three tests: one-based formatting/fixed count, inconsistent neighbor
+  count rejection, and out-of-range index rejection.
+- This renders only the nnkpts block; it does not create a complete .nnkp.
+  Lattice/k-point/projection/exclude_bands blocks and exact installed QE
+  interface compatibility remain to be verified.
+- Code/test/export commits:
+  b8cec0be0ce300a62d6b3688039669a719cf3751,
+  8b68720467a80cef91f519ef57cf9c9b65540819,
+  f51f226f55412993d6e2fecbca9928737ecaf4a4.
+- CI pending.
