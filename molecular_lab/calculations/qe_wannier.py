@@ -642,6 +642,11 @@ def render_wannier_nnkp(
         raise QEWannierMeshError("saved_kpoints must be QESavedKPointData")
     if len(saved_kpoints.crystal_kpoints) != saved_kpoints.number_of_kpoints:
         raise QEWannierMeshError("saved QE k-point count is inconsistent")
+    expected_links = build_regular_mesh_neighbor_links(saved_kpoints.crystal_kpoints)
+    if tuple(neighbor_links) != expected_links:
+        raise QEWannierMeshError(
+            "neighbor_links must be the regular-mesh graph built from this saved QE k-point order"
+        )
     if isinstance(projections, (str, bytes)) or not projections:
         raise QEWannierMeshError("at least one explicit Wannier projection is required")
     if any(not isinstance(item, QEWannierProjection) for item in projections):
