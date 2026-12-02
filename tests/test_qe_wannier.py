@@ -258,7 +258,7 @@ def test_extract_path_neighbor_links_rejects_sparse_or_diagonal_segments():
     with pytest.raises(QEWannierMeshError, match="nearest-neighbor"):
         extract_path_neighbor_links((0, 3), links, directions=((1, 0, 0),))
     with pytest.raises(QEWannierMeshError, match="nearest-neighbor"):
-        extract_path_neighbor_links((0, 1), links, directions=((0, 1, 0),))
+        extract_path_neighbor_links((0, 1), links, directions=((1, 0, 0),))
 
 
 def test_extract_path_neighbor_links_validates_direction_hints():
