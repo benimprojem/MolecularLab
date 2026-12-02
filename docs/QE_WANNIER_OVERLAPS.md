@@ -187,3 +187,29 @@ This returns only the `nnkpts` block, not a complete `.nnkp` file. Required
 lattice, k-point, projection, and excluded-band blocks still need to be
 assembled from verified QE/Wannier90 inputs. The zero-projection strategy
 must not be assumed valid until the installed QE interface is tested.
+
+## Converting QE Cartesian k-point coordinates
+
+The current QE source path was checked to avoid treating the values stored in
+`band_structure/ks_energies/k_point` as crystal coordinates by assumption.
+The XML band-structure initializer writes the internal `xk(:,ik)` values
+directly into each `ks_energies/k_point` record. QE's input documentation
+defines the Cartesian `tpiba` convention in units of `2 pi / alat`, while
+`crystal` coordinates are fractions of reciprocal-lattice vectors.
+
+The module therefore exports
+`qe_kpoints_2pi_over_alat_to_crystal(kpoints, direct_lattice_vectors_bohr, alat_bohr=...)`.
+For direct lattice vectors stored as Cartesian rows (a_1,a_2,a_3), it applies:
+
+`f_j = dot(a_j, k_cartesian_2pi_over_alat) / alat_bohr`
+
+This also handles non-orthogonal cells. The helper rejects non-finite values,
+non-positive `alat`, malformed vectors, and singular direct lattices.
+
+The caller must supply the direct lattice vectors and `alat` from the same QE
+save directory and in Bohr. The helper does not parse QE XML yet; keeping the
+unit-bearing conversion explicit avoids silently interpreting raw QE
+Cartesian values as fractional coordinates.
+
+Reference: QE `INPUT_PW.html`, K_POINTS documentation:
+https://www.quantum-espresso.org/Doc/INPUT_PW.html
