@@ -354,3 +354,18 @@ does not prove compatibility with every QE release; the installed
 `exclude_bands=())` writes the rendered payload as UTF-8 text and returns
 the destination `Path`. The write helper uses the same validation as the
 in-memory renderer.
+
+
+## Maximum-overlap band assignment prototype
+
+`assign_bands_by_overlap(block)` computes a global one-to-one assignment
+from source bands to target bands by maximizing the sum of squared overlap
+magnitudes `|M_mn|^2). It uses a pure-Python Hungarian algorithm, so SciPy
+is not required. The result includes the source-to-target permutation, each
+selected overlap magnitude, and the total squared-overlap score.
+
+This is a local edge assignment for isolated, non-degenerate bands. It does
+not establish a unique physical identity within exact or near-degenerate
+subspaces; those must be compared as groups using subspace overlap/singular
+values in a later stage. Synthetic tests include a case where greedy row-wise
+selection is suboptimal and a complex-valued three-band permutation.
