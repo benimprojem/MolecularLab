@@ -984,10 +984,10 @@ def test_wannier_eig_parser_preserves_band_and_kpoint_indices_in_eV():
     from molecular_lab.calculations.qe_wannier import parse_wannier_eig
 
     data = parse_wannier_eig(
-        "2 2 1.25D+00\\n"
-        "1 1 -6.5\\n"
-        "2 1 2.5\\n"
-        "1 2 -5.5\\n"
+        "2 2 1.25D+00\n"
+        "1 1 -6.5\n"
+        "2 1 2.5\n"
+        "1 2 -5.5\n"
     )
     assert data.number_of_bands == 2
     assert data.number_of_kpoints == 2
@@ -1003,17 +1003,17 @@ def test_wannier_eig_parser_rejects_duplicate_missing_and_invalid_records():
     )
 
     with pytest.raises(QEWannierParseError, match="duplicates"):
-        parse_wannier_eig("1 1 0.0\\n1 1 1.0\\n")
+        parse_wannier_eig("1 1 0.0\n1 1 1.0\n")
     with pytest.raises(QEWannierParseError, match="incomplete"):
-        parse_wannier_eig("1 1 0.0\\n2 2 1.0\\n")
+        parse_wannier_eig("1 1 0.0\n2 2 1.0\n")
     with pytest.raises(QEWannierParseError, match="positive"):
-        parse_wannier_eig("0 1 0.0\\n")
+        parse_wannier_eig("0 1 0.0\n")
     with pytest.raises(QEWannierParseError, match="finite"):
-        parse_wannier_eig("1 1 NaN\\n")
+        parse_wannier_eig("1 1 NaN\n")
     with pytest.raises(QEWannierParseError, match="three"):
-        parse_wannier_eig("1 1 0.0 extra\\n")
+        parse_wannier_eig("1 1 0.0 extra\n")
     with pytest.raises(QEWannierParseError, match="no eigenvalue"):
-        parse_wannier_eig("  \\n")
+        parse_wannier_eig("  \n")
 
 
 def test_wannier_eig_path_selection_rejects_empty_and_out_of_range_indices():
@@ -1021,7 +1021,7 @@ def test_wannier_eig_path_selection_rejects_empty_and_out_of_range_indices():
         QEWannierParseError, parse_wannier_eig,
     )
 
-    data = parse_wannier_eig("1 1 0.0\\n")
+    data = parse_wannier_eig("1 1 0.0\n")
     with pytest.raises(QEWannierParseError, match="cannot be empty"):
         data.path_energies(())
     with pytest.raises(QEWannierParseError, match="out-of-range"):
