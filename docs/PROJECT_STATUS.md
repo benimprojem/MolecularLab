@@ -697,3 +697,25 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
 - Next: validate this parser against a real/current-version QE XML fixture,
   then use the extracted ordering with the regular-mesh/path compatibility
   helper and neighbor graph.
+
+
+## 29. QE XML-to-regular-mesh path mapping integration (2026-12-02)
+
+- Added `map_qe_saved_kpoints_to_regular_mesh()` as the typed bridge from
+  `QESavedKPointData` to the existing regular-mesh path mapper.
+- Uses crystal coordinates converted by the XML parser and returns zero-based
+  indices in the exact `ks_energies` order; no sorting/reindexing occurs.
+- Added an integration fixture with a deliberately shuffled 2x2x1 saved
+  order. It verifies path indices `(1, 2, 0)` and confirms that the six-link
+  neighbor graph addresses that same XML order.
+- Added a type-validation test and exported the helper from the calculations
+  package.
+- Synthetic tests only; no real QE save directory or overlap run has been
+  performed. The input must remain a complete full regular mesh.
+- Commits: `bdac2c14b7376b59a05c868507d3b6b55ca6b484`,
+  `174d74ae910d72124cab8e435be3a1348d15c26c`,
+  `758ba9a69673f9f688b8319091bcd814cc51ef73`,
+  `f030f23d28a61e7e2fc6b23ec9f6c331ddefd432`.
+- Next: run CI, then add path-segment adjacency extraction from the mapped
+  path indices and validate that every consecutive pair has a corresponding
+  directed mesh-neighbor link (including reciprocal-boundary shifts).
