@@ -1130,3 +1130,11 @@ raises a position-specific error and does not automatically reorder data.
 Synthetic tests cover exact match, periodic equivalence, reordered points,
 count mismatch, tolerance pass/fail and invalid input. CI pending; WOV-22
 remains ACTIVE until the workflow passes.
+
+
+**WOV-22 completion (2026-12-02):** The QE XML/Wannier k-point ordering
+validator and public export are complete. CI passed on run
+[46817022377](https://github.com/benimprojem/MolecularLab/actions/runs/46817022377):
+**408 passed, 1 skipped** with RDKit and **403 passed, 6 skipped** without.
+WOV-22 is closed. Continue with WOV-23; do not reopen WOV-22 unless a
+reproducible regression is found.
