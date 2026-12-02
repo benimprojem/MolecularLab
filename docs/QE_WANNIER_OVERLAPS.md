@@ -325,3 +325,23 @@ The selector rejects missing edges and out-of-range indices. It does not
 reorder bands or calculate a band assignment; it only returns the exact
 complex matrices already parsed from MMN. Synthetic tests cover both
 directions on a two-point axis and missing-edge rejection.
+
+## Complete `.nnkp` rendering from parsed QE XML
+
+`render_wannier_nnkp(saved_kpoints, neighbor_links, projections,`
+`exclude_bands=())` now renders the scalar-spin `.nnkp` structure consumed
+by the QE interface: `real_lattice`, `recip_lattice`, `kpoints`,
+`projections`, `nnkpts`, and `exclude_bands`.
+
+QE XML lattice vectors are converted from Bohr to Angstrom. The reciprocal
+lattice is computed as `2*pi*A^-T` and written in inverse Angstrom. The
+fractional k-point list is emitted in the exact saved XML order, without
+sorting. The caller must supply explicit `QEWannierProjection` records;
+centres, angular/radial indices, axes and positive `zona` are validated.
+No orbital choice is guessed by the renderer.
+
+The current implementation intentionally handles explicit scalar-spin
+projections. Non-collinear `spinor_projections` and automatic/SCDM/atomic
+projection modes are not synthesized here. A complete file format render
+does not prove compatibility with every QE release; the installed
+`pw2wannier90.x` must still be exercised against a matching NSCF save.
