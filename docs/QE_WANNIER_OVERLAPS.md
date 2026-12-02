@@ -415,3 +415,18 @@ point and compares source/target subspaces across each directed edge.
 
 This is a synthetic-data-tested analysis layer. It does not remove the need
 for real QE/Wannier90 interface validation or scientific convergence checks.
+
+
+## MMN-to-mesh graph validation
+
+`validate_mmn_neighbor_graph(overlap_data, expected_links)` verifies that
+the directed neighbor graph stored in a parsed `.mmn` file matches the
+expected QE regular-mesh graph. Matching uses the complete identity
+`(source k-point, target k-point, reciprocal G shift)`; it does not rely on
+block ordering or neighbor ordinal. It rejects missing edges, unexpected
+edges, duplicate expected links, out-of-range indices and graph sizes that
+do not match the MMN dimensions.
+
+This closes an important synthetic interface check between the graph used to
+render `.nnkp` and the graph read back from `.mmn`. It does not replace
+execution through the installed `pw2wannier90.x`; that remains WOV-12.
