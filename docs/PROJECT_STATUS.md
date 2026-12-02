@@ -842,7 +842,8 @@ above; do not rewrite completed history merely to make the board look current.
 | WOV-12 | Verify QE/Wannier90 interface compatibility | BLOCKED | Requires an actual installed QE/Wannier90 toolchain and a matching full regular-mesh NSCF save; validate generated `.nnkp`, `.mmn`, band count and ordering |
 | WOV-13 | Real scientific/reference validation | BLOCKED | Requires an actual small reference-crystal calculation, captured versions/inputs/pseudopotential provenance and convergence checks |
 | WOV-14 | Non-collinear/spinor and automatic projection modes | DEFERRED | Separate design and tests after scalar-spin explicit-projection path is validated |
-| WOV-16 | Parse Wannier90 `.eig` eigenvalue data | ACTIVE | `QEBandEigenvalueData`, `parse_wannier_eig()`, `read_wannier_eig()` and ordered `path_energies()` implemented; parser/path tests added; CI pending |
+| WOV-16 | Parse Wannier90 `.eig` eigenvalue data | DONE | `QEBandEigenvalueData`, strict parser/reader and ordered `path_energies()`; integration with degeneracy path analysis; CI run 46805845479 passed (392/1 with RDKit; 387/6 without) |
+| WOV-17 | Validate `.eig`/`.mmn` dataset compatibility | ACTIVE | Check shared band and k-point dimensions before path tracking; reject mismatched saves with actionable diagnostics |
 | WOV-15 | Cross-check parsed MMN graph against expected QE mesh | DONE | `validate_mmn_neighbor_graph()` compares source, target and reciprocal G; synthetic `.nnkp`→`.mmn` graph round-trip; CI run 46805570782 passed (388/1 with RDKit; 383/6 without) |
 
 ### Execution order and working rules
@@ -860,7 +861,8 @@ above; do not rewrite completed history merely to make the board look current.
 - **Last completed item:** WOV-11 — degeneracy-aware group analysis along a path.
 - **External validation:** WOV-12/WOV-13 remain BLOCKED until an actual QE/Wannier90 toolchain and matching NSCF save are available.
 - **Last completed item:** WOV-15 — MMN graph-to-mesh consistency and synthetic `.nnkp`→`.mmn` round-trip.
-- **Current active item:** WOV-16 — parse `.eig` eigenvalue data for direct band-path analysis.
+- **Last completed item:** WOV-16 — `.eig` parsing, path selection and degeneracy-analysis integration.
+- **Current active item:** WOV-17 — validate `.eig`/`.mmn` dataset compatibility.
 - **Implementation commits:** `957dad9abe52e3241d20a664912c4b7ec59f029f` (parser/model), `26ad50b48383b000885e7184b0986e051bef1358` (tests), `cd4df3c838ff8028be50773532bcf905ea4c21e7` (fixture correction), `13a3a7219c55bbd7b49bfbb272115119ec8dd47e` (public exports), `93c9dc9796469f2fdd68cb1a1db997a85f32d7a2` (technical docs).
 - **Implementation commits:** `8bc999f2fc7874db1d106a0c82662d14cc1ca5d5`
   (path tracking API), `f2b31e1bde379a6a3367975f3df6f74a6b4cf62c`
@@ -870,11 +872,11 @@ above; do not rewrite completed history merely to make the board look current.
   verify MMN edge identities, band dimensions and ordering. Until then, keep
   external validation explicitly BLOCKED; continue only synthetic hardening under separately numbered WOV-15+ tasks.
 - **Last recorded CI for active code:** run
-  [46805570782](https://github.com/benimprojem/MolecularLab/actions/runs/46805570782)
-  — RDKit enabled: 388 passed, 1 skipped; without RDKit: 383 passed, 6 skipped.
+  [46805845479](https://github.com/benimprojem/MolecularLab/actions/runs/46805845479)
+  — RDKit enabled: 392 passed, 1 skipped; without RDKit: 387 passed, 6 skipped.
 - **Real calculation status:** no real QE/Wannier90 calculation has been run.
   Do not request or imply that a real QE XML fixture already exists.
-- **No-repeat rule:** WOV-01 through WOV-11 and WOV-15 are closed. Reopen only for a reproducible regression; WOV-16 is a new data-ingestion task. Reopen only if a
+- **No-repeat rule:** WOV-01 through WOV-11 and WOV-15 through WOV-16 are closed. Reopen only for a reproducible regression; WOV-17 is a new compatibility task. Reopen only if a
   reproducible regression or newly discovered interface incompatibility is
   recorded, and link it to a new issue/task rather than silently restarting it.
 
@@ -988,3 +990,14 @@ WOV-15 is closed; WOV-16 is next.
 - Export: `13a3a7219c55bbd7b49bfbb272115119ec8dd47e`.
 - Documentation: `93c9dc9796469f2fdd68cb1a1db997a85f32d7a2`.
 - CI status: pending; WOV-16 remains ACTIVE until both CI jobs pass.
+
+
+**WOV-16 completion (2026-12-02):** The strict `.eig` parser/reader,
+zero-based path row selection and direct use of parsed energies in
+`analyze_degenerate_band_path()` are implemented. Tests cover out-of-order
+records, one-based indices, eV values, Fortran D exponents, missing/duplicate
+records, malformed/non-finite values, path selection and file reading.
+Public package exports are verified. CI passed on run
+[46805845479](https://github.com/benimprojem/MolecularLab/actions/runs/46805845479):
+**392 passed, 1 skipped** with RDKit and **387 passed, 6 skipped** without.
+WOV-16 is closed; WOV-17 is active.
