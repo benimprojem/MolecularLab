@@ -117,7 +117,7 @@ class MainWindow(QMainWindow):
         dock.setWidget(self._material_discovery)
         self._material_discovery_dock = dock
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
-        self.tabifyDockWidget(self._calculation_setup.parentWidget().parentWidget(), dock)
+        self.tabifyDockWidget(self._structure_dock, dock)
 
     def _build_actions(self):
         file_menu = self.menuBar().addMenu("&File")
