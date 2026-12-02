@@ -141,3 +141,60 @@ def test_queue_job_persists_settings_without_starting_worker(tmp_path):
     assert jobs[0].settings_snapshot["format"]=="molecular-lab-dft-settings/v1"
     assert not Path(jobs[0].working_directory).exists()
     window.close()
+
+
+def test_working_directory_and_pseudopotential_preview_is_read_only(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    structure = CrystalStructure(
+        "preview", ((4.,0.,0.),(0.,4.,0.),(0.,0.,4.)),
+        (CrystalSite("Si1","Si",(0.,0.,0.)),),
+    )
+    panel = CalculationSetupPanel()
+    panel.set_structure(structure)
+    panel.backend.setCurrentIndex(panel.backend.findData("qe"))
+    panel.xc.setText("PBE")
+    panel.cutoff.setText("40")
+    panel.pseudo_table.item(0,1).setText("Si.upf")
+    panel.pseudo_table.item(0,2).setText("PBE")
+    panel.pseudo_table.item(0,3).setText("test reference")
+    work = tmp_path / "not-created" / "calc"
+    pseudo = tmp_path / "pseudo"
+    pseudo.mkdir()
+    (pseudo / "Si.upf").write_text("placeholder for preview only", encoding="utf-8")
+    panel.working_directory.setText(str(work))
+    panel.pseudo_directory.setText(str(pseudo))
+    report = panel.preview_working_directory()
+    rendered = panel.preview.toPlainText()
+    assert report is not None
+    assert "[FOUND] Si" in rendered
+    assert "Directory exists: False" in rendered
+    assert not work.exists()
+
+
+def test_cancel_queued_job_without_starting_solver(tmp_path):
+    from molecular_lab_ui.project import initialize_project, Project
+    from molecular_lab.structures.io import write_crystal_structure
+    project_root = tmp_path / "cancel-project"
+    project_root.mkdir()
+    initialize_project(project_root, "Cancel demo")
+    crystal = CrystalStructure(
+        "C-demo", ((4.,0.,0.),(0.,4.,0.),(0.,0.,4.)),
+        (CrystalSite("C1","C",(0.,0.,0.)),),
+    )
+    source = write_crystal_structure(crystal, tmp_path / "external" / "c.json")
+    Project.open(project_root).add_structure_file(source)
+    window = MainWindow()
+    window._activate_project(project_root)
+    setup = window._calculation_setup
+    setup.backend.setCurrentIndex(setup.backend.findData("gpaw"))
+    setup.xc.setText("PBE")
+    setup.cutoff.setText("400")
+    setup.queue_job()
+    job = window._job_store.list_jobs()[0]
+    window._job_panel.set_jobs(window._job_store.list_jobs())
+    window._job_panel.table.selectRow(0)
+    window._job_panel.cancel_button.click()
+    assert window._job_store.get(job.job_id).status.value == "cancelled"
+    assert "no solver process was started" in window._job_store.get(job.job_id).error_message
+    assert not Path(job.working_directory).exists()
+    window.close()
