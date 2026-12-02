@@ -834,8 +834,17 @@ def execute_qe_bands(
                 build_band_index_mapping_by_energy(original_state_bands, band_data)
                 if settings.qe_band_overlap_tracking else None
             )
+            # projwfc.x coefficients are indexed by original pw.x state order.
+            # Without overlap tracking, keep those original energies and exact
+            # fractional BandPath coordinates together. With overlap tracking,
+            # use bands.x's reordered energies but retain the same validated
+            # fractional path coordinates and the explicit state-index mapping.
+            fatband_bands = (
+                replace(band_data, kpoints=original_state_bands.kpoints)
+                if settings.qe_band_overlap_tracking else original_state_bands
+            )
             fat_band_data = build_fatband_dataset(
-                band_data, projection_data, structure=structure,
+                fatband_bands, projection_data, structure=structure,
                 band_index_mapping=band_index_mapping,
             )
         except (OSError, ValueError) as exc:
