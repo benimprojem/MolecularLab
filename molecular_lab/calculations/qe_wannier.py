@@ -777,6 +777,24 @@ def parse_qe_data_file_schema(text: str) -> QESavedKPointData:
         raise QEXMLParseError(f"QE XML lattice/k-point data is invalid: {exc}") from exc
 
 
+
+def map_qe_saved_kpoints_to_regular_mesh(
+    saved_kpoints: QESavedKPointData,
+    path_kpoints: Sequence[Sequence[float]],
+    *,
+    tolerance: float = 1e-8,
+) -> tuple[int, ...]:
+    """Map path points using crystal coordinates parsed from QE XML.
+
+    Returned indices refer to the exact order stored in the QE XML file.
+    No sorting or reindexing is performed.
+    """
+    if not isinstance(saved_kpoints, QESavedKPointData):
+        raise TypeError("saved_kpoints must be QESavedKPointData from the QE XML parser")
+    return map_path_kpoints_to_regular_mesh(
+        saved_kpoints.crystal_kpoints, path_kpoints, tolerance=tolerance
+    )
+
 def read_qe_data_file_schema(path: str | Path) -> QESavedKPointData:
     """Read QE data-file-schema.xml and extract ordered reciprocal k-points."""
     try:
