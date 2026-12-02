@@ -29,8 +29,8 @@ from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
 
 
 SERIES = {
-    "qe": ((44.0, 4), (50.0, 4), (60.0, 4), (60.0, 6), (60.0, 8)),
-    "gpaw": ((350.0, 4), (450.0, 4), (550.0, 4), (550.0, 6), (550.0, 8)),
+    "qe": ((44.0, 8), (50.0, 8), (60.0, 8), (60.0, 10), (60.0, 12), (60.0, 16)),
+    "gpaw": ((350.0, 8), (450.0, 8), (550.0, 8), (550.0, 10), (550.0, 12), (550.0, 16)),
 }
 TOLERANCE_MEV_PER_ATOM = 1.0
 
@@ -192,7 +192,7 @@ def main() -> int:
             f"{record['energy_per_atom_ev']:.12f} eV/atom"
         )
 
-    cutoff_records = [item for item in records if item["kpoint_mesh"][0] == 4]
+    cutoff_records = [item for item in records if item["kpoint_mesh"][0] == SERIES[args.backend][0][1]]
     mesh_records = [item for item in records if item["cutoff"] == SERIES[args.backend][2][0]]
     cutoff_deltas = [
         {
