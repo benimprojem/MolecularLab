@@ -75,6 +75,7 @@ Dependencies are optional by workflow; importing the core data models does not i
 | RDKit graph-identification adapter | Optional **RDKit** |
 | ASE structure bridge and QE input preparation | Optional **ASE** |
 | Quantum ESPRESSO calculations | **ASE**, local QE executables (`pw.x`; additionally `bands.x`, `dos.x` or `projwfc.x` for the requested workflow), and compatible UPF files in `pseudo/` |
+| QE/Wannier90 Bloch-overlap workflow | **QE `pw2wannier90.x` + Wannier90 `wannier90.x`**, plus the same QE NSCF save; requires a full regular mesh and explicit projection setup |
 | GPAW calculations | **GPAW + ASE**, with the required GPAW PAW setups available locally |
 | Automated tests | **pytest**; **RDKit** is installed only for the RDKit-enabled test job |
 | Desktop UI | Framework not selected yet; no UI dependency is fixed |
