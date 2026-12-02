@@ -1276,6 +1276,110 @@ def analyze_degenerate_band_path(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class QEBandEigenvalueData:
+    """Complete Wannier90 .eig eigenvalue table in eV.
+
+    energies_by_kpoint_ev is indexed [zero-based k-point][zero-based band].
+    """
+
+    number_of_bands: int
+    number_of_kpoints: int
+    energies_by_kpoint_ev: tuple[tuple[float, ...], ...]
+
+    def __post_init__(self) -> None:
+        for name, value in (("number_of_bands", self.number_of_bands),
+                            ("number_of_kpoints", self.number_of_kpoints)):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        rows = tuple(tuple(float(value) for value in row)
+                     for row in self.energies_by_kpoint_ev)
+        if len(rows) != self.number_of_kpoints or any(
+            len(row) != self.number_of_bands for row in rows
+        ):
+            raise ValueError("eigenvalue table dimensions do not match its declared shape")
+        if any(not isfinite(value) for row in rows for value in row):
+            raise ValueError("eigenvalues must be finite")
+        object.__setattr__(self, "energies_by_kpoint_ev", rows)
+
+    def path_energies(self, kpoint_indices: Sequence[int]) -> tuple[tuple[float, ...], ...]:
+        """Return eigenvalue rows for an ordered zero-based k-point path."""
+        if isinstance(kpoint_indices, (str, bytes)) or not kpoint_indices:
+            raise QEWannierParseError("kpoint_indices cannot be empty")
+        indices = tuple(kpoint_indices)
+        if any(isinstance(index, bool) or not isinstance(index, int)
+               or index < 0 or index >= self.number_of_kpoints for index in indices):
+            raise QEWannierParseError("path contains an out-of-range k-point index")
+        return tuple(self.energies_by_kpoint_ev[index] for index in indices)
+
+
+def parse_wannier_eig(text: str) -> QEBandEigenvalueData:
+    """Parse .eig records: 1-based band index, 1-based k-point index, energy eV."""
+    if not isinstance(text, str):
+        raise TypeError("EIG input must be text")
+    records = []
+    max_band = max_kpoint = 0
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip():
+            continue
+        fields = line.split()
+        if len(fields) != 3:
+            raise QEWannierParseError(
+                f"EIG line {line_number} must contain band index, k-point index and energy"
+            )
+        try:
+            band_index, kpoint_index = int(fields[0]), int(fields[1])
+            energy = _float_token(fields[2])
+        except ValueError as exc:
+            raise QEWannierParseError(
+                f"EIG line {line_number} contains an invalid numeric field"
+            ) from exc
+        if band_index < 1 or kpoint_index < 1:
+            raise QEWannierParseError(
+                f"EIG line {line_number} indices must be positive and one-based"
+            )
+        if not isfinite(energy):
+            raise QEWannierParseError(f"EIG line {line_number} energy must be finite")
+        records.append((band_index, kpoint_index, energy, line_number))
+        max_band = max(max_band, band_index)
+        max_kpoint = max(max_kpoint, kpoint_index)
+    if not records:
+        raise QEWannierParseError("EIG file contains no eigenvalue records")
+
+    table = [[None] * max_band for _ in range(max_kpoint)]
+    for band_index, kpoint_index, energy, line_number in records:
+        if table[kpoint_index - 1][band_index - 1] is not None:
+            raise QEWannierParseError(
+                f"EIG line {line_number} duplicates band {band_index}, k-point {kpoint_index}"
+            )
+        table[kpoint_index - 1][band_index - 1] = energy
+    missing = [
+        (band + 1, kpoint + 1)
+        for kpoint, row in enumerate(table)
+        for band, value in enumerate(row) if value is None
+    ]
+    if missing:
+        raise QEWannierParseError(
+            f"EIG file is incomplete; missing band/k-point records {missing[:5]}"
+        )
+    try:
+        return QEBandEigenvalueData(
+            max_band, max_kpoint,
+            tuple(tuple(float(value) for value in row) for row in table),
+        )
+    except ValueError as exc:
+        raise QEWannierParseError(str(exc)) from exc
+
+
+def read_wannier_eig(path: str | Path) -> QEBandEigenvalueData:
+    """Read and parse a Wannier90 .eig file."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise QEWannierParseError(f"Could not read EIG file {path}: {exc}") from exc
+    return parse_wannier_eig(text)
+
+
 def parse_wannier_mmn(text: str) -> QEBlochOverlapData:
     """Parse a Wannier90 .mmn file produced by QE pw2wannier90.x.
 
