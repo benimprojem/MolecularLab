@@ -863,7 +863,8 @@ above; do not rewrite completed history merely to make the board look current.
 - **Last completed item:** WOV-15 — MMN graph-to-mesh consistency and synthetic `.nnkp`→`.mmn` round-trip.
 - **Last completed item:** WOV-16 — `.eig` parsing, path selection and degeneracy-analysis integration.
 - **Last completed item:** WOV-17 — `.eig`/`.mmn` dimension compatibility guard.
-- **Current active item:** WOV-18 — integrated path analysis from parsed `.eig`, `.mmn` and directed mesh links.
+- **Last completed item:** WOV-18 — integrated parsed-file path analysis.
+- **Current active item:** WOV-19 — inspect and parse Wannier90 `.amn` projection matrices.
 - **WOV-18 implementation commits:** `192739d271a2a6b61c173bd7a5cc0f9ffc31ac1d` (orchestration helper), `682998f0e67360a36d9738dc29deb6ad51d65f57` (tests), `3a349fea1c817807d308cb43f502daaa80d53fc6` (public export), `0b2359e7d84af81ffe1afdce8c02c1a48158084f` (technical docs).
 - **WOV-16 commits:** `957dad9abe52e3241d20a664912c4b7ec59f029f` (parser/model), `26ad50b48383b000885e7184b0986e051bef1358` (tests), `cd4df3c838ff8028be50773532bcf905ea4c21e7` (fixture correction), `13a3a7219c55bbd7b49bfbb272115119ec8dd47e` (public exports), `93c9dc9796469f2fdd68cb1a1db997a85f32d7a2` (technical docs).
 - **Implementation commits:** `8bc999f2fc7874db1d106a0c82662d14cc1ca5d5`
@@ -874,11 +875,11 @@ above; do not rewrite completed history merely to make the board look current.
   verify MMN edge identities, band dimensions and ordering. Until then, keep
   external validation explicitly BLOCKED; continue only synthetic hardening under separately numbered WOV-15+ tasks.
 - **Last recorded CI for active code:** run
-  [46805953298](https://github.com/benimprojem/MolecularLab/actions/runs/46805953298)
-  — RDKit enabled: 395 passed, 1 skipped; without RDKit: 390 passed, 6 skipped.
+  [46806095308](https://github.com/benimprojem/MolecularLab/actions/runs/46806095308)
+  — RDKit enabled: 397 passed, 1 skipped; without RDKit: 392 passed, 6 skipped.
 - **Real calculation status:** no real QE/Wannier90 calculation has been run.
   Do not request or imply that a real QE XML fixture already exists.
-- **No-repeat rule:** WOV-01 through WOV-11 and WOV-15 through WOV-17 are closed. Reopen only for a reproducible regression; WOV-18 is a new orchestration task. Reopen only if a
+- **No-repeat rule:** WOV-01 through WOV-11 and WOV-15 through WOV-18 are closed. Reopen only for a reproducible regression; WOV-19 is a new projection-data task. Reopen only if a
   reproducible regression or newly discovered interface incompatibility is
   recorded, and link it to a new issue/task rather than silently restarting it.
 
@@ -1033,3 +1034,16 @@ the ordered EIG rows from those same path links, and invokes the existing
 degeneracy-aware analysis. Synthetic tests cover a working EIG→MMN→path
 workflow, reciprocal-shift mismatch and incompatible band dimensions. CI
 pending.
+
+
+**WOV-18 completion (2026-12-02):** Added and exported
+`analyze_degenerate_band_path_from_data(eigenvalues, overlaps,
+path_neighbor_links, tolerance_ev)`. The orchestration helper checks EIG/MMN
+dimensions, selects exact directed MMN blocks including reciprocal G shifts,
+derives matching EIG rows from the same ordered path links, and runs
+degeneracy-aware subspace analysis. Synthetic tests cover successful
+integration, missing reciprocal-shift edge and incompatible band dimensions.
+CI passed on run
+[46806070636](https://github.com/benimprojem/MolecularLab/actions/runs/46806070636):
+**397 passed, 1 skipped** with RDKit and **392 passed, 6 skipped** without.
+WOV-18 is closed; WOV-19 is next.
