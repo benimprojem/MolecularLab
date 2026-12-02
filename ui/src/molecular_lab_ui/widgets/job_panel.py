@@ -9,7 +9,7 @@ class JobPanel(QWidget):
         super().__init__(parent)
         layout=QVBoxLayout(self)
         self.refresh_button=QPushButton("Refresh Jobs")
-        self.refresh_button.clicked.connect(self.refreshRequested.emit)
+        self.refresh_button.clicked.connect(lambda: self.refreshRequested.emit())
         layout.addWidget(self.refresh_button)
         self.table=QTableWidget(0,len(self.COLUMNS))
         self.table.setHorizontalHeaderLabels(self.COLUMNS)

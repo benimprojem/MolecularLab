@@ -83,9 +83,7 @@ class CalculationJob:
         target=JobStatus(target)
         if target not in _ALLOWED[self.status]:
             raise ValueError(f"invalid job transition: {self.status.value} -> {target.value}")
-        progress=self.progress_percent if progress_percent is None else progress_percent
-        if target is JobStatus.SUCCEEDED and progress is None:
-            progress=100
+        progress=100 if target is JobStatus.SUCCEEDED and progress_percent is None else (self.progress_percent if progress_percent is None else progress_percent)
         return replace(self,status=target,updated_at=_utc_now(),
             stage=self.stage if stage is None else stage,
             progress_percent=progress,
