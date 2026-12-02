@@ -34,7 +34,8 @@ CI:
 - [x] Build SCF/RELAX/VC_RELAX/BANDS/DOS settings objects; QE exposes PDOS as an optional DOS output
 - [x] Show installed executable/package status separately from declared backend capability
 - [x] Validate k-mesh and QE pseudopotential element coverage using the domain settings API
-- [ ] Add backend-specific input-deck preview and runtime preflight for supported workflows
+- [x] Add QE input-deck and GPAW parameter previews using existing preparation adapters; no solver is launched
+- [ ] Add explicit working-directory, executable and pseudopotential-file preflight before enabling job submission
 - [x] Bind controls to existing `DFTCalculationSettings`, `BandPath` and `DOSSettings` domain records
 - [ ] Reuse structure-aware and backend-specific validation; do not duplicate it in Qt forms
 - [ ] Show declared solver capability separately from actual backend availability

@@ -53,6 +53,8 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget():
     setup.xc.setText("PBE")
     setup.cutoff.setText("400")
     settings = setup.build_settings()
+    gpaw_preview = setup.preview_backend_input()
+    assert gpaw_preview is not None and "xc" in gpaw_preview
     assert settings.task.value == "scf"
     assert settings.energy_cutoff.value_ev == 400.0
 
@@ -65,6 +67,8 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget():
     bands = setup.build_settings()
     assert bands.band_path.sample_count == 21
     assert bands.requested_outputs == (DFTOutput.BAND_STRUCTURE,)
+    bands_preview = setup.preview_backend_input()
+    assert bands_preview is not None and "&BANDS" in bands_preview
 
     setup.task.setCurrentIndex(setup.task.findData(DFTTask.DOS.value))
     setup.dos_min.setText("-10")
@@ -73,6 +77,8 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget():
     dos = setup.build_settings()
     assert dos.dos.energy_min_ev == -10.0
     assert DFTOutput.PROJECTED_DOS in dos.requested_outputs
+    dos_preview = setup.preview_backend_input()
+    assert dos_preview is not None and "&DOS" in dos_preview and "&PROJWFC" in dos_preview
     viewer.close()
 
 def test_main_window_routes_molecular_project_structure_to_viewer(tmp_path):

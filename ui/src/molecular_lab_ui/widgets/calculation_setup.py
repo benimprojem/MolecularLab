@@ -2,12 +2,19 @@
 from __future__ import annotations
 import importlib.util
 import shutil
+from dataclasses import replace
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QCheckBox,QComboBox,QFormLayout,QGridLayout,QGroupBox,QLabel,QLineEdit,
     QMessageBox,QPlainTextEdit,QPushButton,QTableWidget,QTableWidgetItem,
     QVBoxLayout,QWidget,
 )
+from molecular_lab.calculations.ase_bridge import ASEUnavailableError
+from molecular_lab.calculations.quantum_espresso import (
+    QuantumEspressoInputError, prepare_pw_input, prepare_qe_bands_postprocess_input,
+    prepare_qe_dos_postprocess_input, prepare_qe_projected_dos_postprocess_input,
+)
+from molecular_lab.calculations.gpaw import GPAWInputError, prepare_gpaw_input
 from molecular_lab.calculations.dft_settings import (
     BandPath,BandPathPoint,ConvergenceSettings,DOSSettings,DFTCalculationSettings,
     DFTOutput,DFTTask,EnergyCutoff,EnergyUnit,KPointMesh,PseudopotentialReference,
@@ -104,6 +111,9 @@ class CalculationSetupPanel(QWidget):
         self.validate_button=QPushButton("Validate Settings")
         self.validate_button.clicked.connect(self.validate_and_preview)
         root.addWidget(self.validate_button)
+        self.input_preview_button=QPushButton("Preview Backend Input")
+        self.input_preview_button.clicked.connect(self.preview_backend_input)
+        root.addWidget(self.input_preview_button)
         self.preview=QPlainTextEdit()
         self.preview.setReadOnly(True)
         self.preview.setMaximumHeight(150)
@@ -220,6 +230,50 @@ class CalculationSetupPanel(QWidget):
         else:
             mesh.validate_for_structure(self._structure)
         return settings
+
+    def preview_backend_input(self):
+        """Prepare backend input text/parameters only; never launch a solver."""
+        try:
+            settings=self.build_settings()
+            structure=self._structure
+            if self.backend.currentData()=="qe":
+                stages=[]
+                if settings.task in (DFTTask.BANDS,DFTTask.DOS):
+                    scf_settings=replace(settings,task=DFTTask.SCF,requested_outputs=(DFTOutput.TOTAL_ENERGY,),
+                        band_path=None,band_path_ref="",dos=None,qe_band_overlap_tracking=False)
+                    stages.append(("pw.x SCF prerequisite",prepare_pw_input(structure,scf_settings)))
+                stages.append(("pw.x task input",prepare_pw_input(structure,settings)))
+                rendered=[("pw.x",item.input_text) for item in stages]
+                warnings=[]
+                if settings.task is DFTTask.BANDS:
+                    post=prepare_qe_bands_postprocess_input(settings)
+                    rendered.append(("bands.x",post.input_text))
+                    warnings.extend(post.warnings)
+                elif settings.task is DFTTask.DOS:
+                    dos=prepare_qe_dos_postprocess_input(settings)
+                    rendered.append(("dos.x",dos.input_text))
+                    warnings.extend(dos.warnings)
+                    if DFTOutput.PROJECTED_DOS in settings.requested_outputs:
+                        pdos=prepare_qe_projected_dos_postprocess_input(settings)
+                        rendered.append(("projwfc.x",pdos.input_text))
+                        warnings.extend(pdos.warnings)
+                text_parts=["Input preview only — no executable was launched and no output was produced."]
+                for name,text in rendered:
+                    text_parts.extend((f"===== {name} =====",text))
+                text_parts.append("===== Adapter notes =====")
+                text_parts.extend(f"- {warning}" for warning in warnings)
+                text_parts.append("- Executable availability, UPF file contents, convergence and scientific suitability are not verified by this preview.")
+                preview="\n".join(text_parts)
+            else:
+                prepared=prepare_gpaw_input(structure,settings)
+                preview="GPAW input preview only — no calculator was run.\n\nCalculator parameters:\n"+repr(dict(prepared.calculator_parameters))
+                preview+="\n\nAdapter notes:\n"+"\n".join("- "+warning for warning in prepared.warnings)
+                preview+="\n\nPAW setup availability, GPAW runtime, convergence and scientific suitability are not verified by this preview."
+        except (ASEUnavailableError,QuantumEspressoInputError,GPAWInputError,TypeError,ValueError) as exc:
+            self.preview.setPlainText("Backend input preview unavailable:\n"+str(exc))
+            return None
+        self.preview.setPlainText(preview)
+        return preview
 
     def validate_and_preview(self):
         try:
