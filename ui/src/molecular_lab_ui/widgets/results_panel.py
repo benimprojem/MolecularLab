@@ -47,11 +47,13 @@ class ResultsPanel(QWidget):
 
     def show_job(self, job, project_root: str | Path | None = None) -> bool:
         """Load only versioned summary and electronic-structure artifacts."""
-        candidates = [
-            Path(item).expanduser()
-            for item in job.output_files
-            if Path(item).name == "execution-summary.json"
-        ]
+        candidates = []
+        for item in job.output_files:
+            path = Path(item).expanduser()
+            if not path.is_absolute() and project_root is not None:
+                path = Path(project_root) / path
+            if path.name == "execution-summary.json":
+                candidates.append(path)
         if not candidates:
             self.clear_result(f"{job.name}: no execution summary is recorded.")
             return False
