@@ -136,3 +136,62 @@ def test_path_kpoint_mesh_mapping_validates_tolerance():
         map_path_kpoints_to_regular_mesh(
             ((0.0, 0.0, 0.0),), ((0.0, 0.0, 0.0),), tolerance=0
         )
+
+
+def test_regular_mesh_neighbor_links_have_six_directed_neighbors_per_point():
+    from molecular_lab.calculations.qe_wannier import build_regular_mesh_neighbor_links
+
+    mesh = (
+        (0.5, 0.5, 0.0),
+        (0.0, 0.0, 0.0),
+        (0.5, 0.0, 0.0),
+        (0.0, 0.5, 0.0),
+    )
+    links = build_regular_mesh_neighbor_links(mesh)
+    assert len(links) == 6 * len(mesh)
+    for source in range(len(mesh)):
+        source_links = [link for link in links if link.source_kpoint_index == source]
+        assert len(source_links) == 6
+        assert {link.direction for link in source_links} == {
+            (1, 0, 0), (-1, 0, 0), (0, 1, 0),
+            (0, -1, 0), (0, 0, 1), (0, 0, -1),
+        }
+
+
+def test_regular_mesh_neighbor_links_encode_reciprocal_boundary_crossings():
+    from molecular_lab.calculations.qe_wannier import build_regular_mesh_neighbor_links
+
+    mesh = ((0.0, 0.0, 0.0), (0.5, 0.0, 0.0))
+    links = build_regular_mesh_neighbor_links(mesh)
+    boundary = next(
+        link for link in links
+        if link.source_kpoint_index == 1 and link.direction == (1, 0, 0)
+    )
+    assert boundary.neighbor_kpoint_index == 0
+    assert boundary.reciprocal_shift == (1, 0, 0)
+
+
+def test_regular_mesh_neighbor_links_keep_one_point_axis_as_shifted_self_links():
+    from molecular_lab.calculations.qe_wannier import build_regular_mesh_neighbor_links
+
+    links = build_regular_mesh_neighbor_links(((0.0, 0.0, 0.0),))
+    z_links = [link for link in links if link.direction[2] != 0]
+    assert len(z_links) == 2
+    assert all(link.neighbor_kpoint_index == 0 for link in z_links)
+    assert {link.reciprocal_shift for link in z_links} == {
+        (0, 0, 1), (0, 0, -1),
+    }
+
+
+def test_regular_mesh_neighbor_links_reject_nonuniform_axis_spacing():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, build_regular_mesh_neighbor_links,
+    )
+
+    mesh = tuple(
+        (x, y, 0.0)
+        for x in (0.0, 0.2, 0.5)
+        for y in (0.0, 0.5)
+    )
+    with pytest.raises(QEWannierMeshError, match="uniformly spaced"):
+        build_regular_mesh_neighbor_links(mesh)
