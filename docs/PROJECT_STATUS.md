@@ -777,3 +777,12 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
 - The complete renderer now independently rebuilds the six-link graph from
   the parsed XML coordinates and rejects a graph whose indices/order do not
   correspond exactly to that saved QE sequence.
+
+
+- CI passed on the saved-order validation test commit
+  `48dea13644c957cf8c2e0012b3944c07b4dfb4e1`:
+  - RDKit enabled: **368 passed, 1 skipped**.
+  - Without RDKit: **363 passed, 6 skipped**.
+  - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46794434624
+- README and dependency guide now list QE `pw2wannier90.x` and Wannier90
+  `wannier90.x` as optional workflow dependencies.
