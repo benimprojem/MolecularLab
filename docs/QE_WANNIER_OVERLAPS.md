@@ -533,3 +533,11 @@ and the supplied Wannier coordinate. This is an input consistency check,
 not evidence that a real QE/Wannier90 calculation has run. Synthetic tests
 cover reordered and missing points, coordinate tolerance and periodic
 equivalence.
+
+
+### WOV-22 CI result
+
+Both CI environments passed on
+https://github.com/benimprojem/MolecularLab/actions/runs/46817022377:
+- RDKit enabled: **408 passed, 1 skipped**.
+- Without RDKit: **403 passed, 6 skipped**.
