@@ -78,3 +78,61 @@ def test_mmn_neighbors_rejects_invalid_kpoint_index():
     data = parse_wannier_mmn(mmn_text())
     with pytest.raises(IndexError, match="outside"):
         data.neighbors(2)
+
+
+def test_path_kpoints_map_to_complete_regular_mesh_modulo_reciprocal_vectors():
+    from molecular_lab.calculations.qe_wannier import map_path_kpoints_to_regular_mesh
+
+    mesh = (
+        (0.0, 0.0, 0.0),
+        (0.5, 0.0, 0.0),
+        (0.0, 0.5, 0.0),
+        (0.5, 0.5, 0.0),
+    )
+    path = ((0.0, 0.0, 0.0), (-0.5, 0.0, 0.0), (0.5, 0.5, 0.0))
+    assert map_path_kpoints_to_regular_mesh(mesh, path) == (0, 1, 3)
+
+
+def test_path_kpoint_mesh_mapping_rejects_incomplete_cartesian_grid():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, map_path_kpoints_to_regular_mesh,
+    )
+
+    with pytest.raises(QEWannierMeshError, match="complete regular mesh"):
+        map_path_kpoints_to_regular_mesh(
+            ((0.0, 0.0, 0.0), (0.5, 0.0, 0.0), (0.0, 0.5, 0.0)),
+            ((0.0, 0.0, 0.0),),
+        )
+
+
+def test_path_kpoint_mesh_mapping_rejects_path_points_missing_from_mesh():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, map_path_kpoints_to_regular_mesh,
+    )
+
+    mesh = ((0.0, 0.0, 0.0), (0.5, 0.0, 0.0), (0.0, 0.5, 0.0), (0.5, 0.5, 0.0))
+    with pytest.raises(QEWannierMeshError, match="not present"):
+        map_path_kpoints_to_regular_mesh(mesh, ((0.25, 0.0, 0.0),))
+
+
+def test_path_kpoint_mesh_mapping_rejects_duplicate_reciprocal_points():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, map_path_kpoints_to_regular_mesh,
+    )
+
+    with pytest.raises(QEWannierMeshError, match="duplicate"):
+        map_path_kpoints_to_regular_mesh(
+            ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0)),
+            ((0.0, 0.0, 0.0),),
+        )
+
+
+def test_path_kpoint_mesh_mapping_validates_tolerance():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, map_path_kpoints_to_regular_mesh,
+    )
+
+    with pytest.raises(QEWannierMeshError, match="tolerance"):
+        map_path_kpoints_to_regular_mesh(
+            ((0.0, 0.0, 0.0),), ((0.0, 0.0, 0.0),), tolerance=0
+        )
