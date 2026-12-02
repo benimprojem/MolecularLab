@@ -433,6 +433,50 @@ def render_wannier_nnkpts_block(
     lines.append("end nnkpts")
     return "\n".join(lines)
 
+
+def qe_kpoints_2pi_over_alat_to_crystal(
+    kpoints: Sequence[Sequence[float]],
+    direct_lattice_vectors_bohr: Sequence[Sequence[float]],
+    *,
+    alat_bohr: float,
+) -> tuple[tuple[float, float, float], ...]:
+    """Convert QE Cartesian k-points (2*pi/alat units) to crystal coordinates.
+
+    The three direct-lattice vectors are rows in Cartesian Bohr coordinates.
+    For each k vector x expressed in units of 2*pi/alat, the returned
+    fractional reciprocal coordinates are f_j = dot(a_j, x) / alat.
+    """
+    if isinstance(alat_bohr, bool) or not isinstance(alat_bohr, (int, float)):
+        raise QEWannierMeshError("alat_bohr must be a finite positive number")
+    alat = float(alat_bohr)
+    if not isfinite(alat) or alat <= 0.0:
+        raise QEWannierMeshError("alat_bohr must be a finite positive number")
+    if len(direct_lattice_vectors_bohr) != 3:
+        raise QEWannierMeshError("direct_lattice_vectors_bohr must contain three vectors")
+    lattice = tuple(
+        _fractional_kpoint(vector, f"direct lattice vector {index}")
+        for index, vector in enumerate(direct_lattice_vectors_bohr)
+    )
+    a1, a2, a3 = lattice
+    determinant = (
+        a1[0] * (a2[1] * a3[2] - a2[2] * a3[1])
+        - a1[1] * (a2[0] * a3[2] - a2[2] * a3[0])
+        + a1[2] * (a2[0] * a3[1] - a2[1] * a3[0])
+    )
+    if not isfinite(determinant) or abs(determinant) <= 1e-14:
+        raise QEWannierMeshError("direct lattice vectors must form a nonsingular cell")
+    converted = []
+    for index, point in enumerate(kpoints):
+        cartesian = _fractional_kpoint(
+            point, f"QE Cartesian k-point {index}"
+        )
+        converted.append(tuple(
+            sum(lattice[axis][component] * cartesian[component] for component in range(3))
+            / alat
+            for axis in range(3)
+        ))
+    return tuple(converted)
+
 def _float_token(value: str) -> float:
     return float(value.replace("D", "E").replace("d", "e"))
 
