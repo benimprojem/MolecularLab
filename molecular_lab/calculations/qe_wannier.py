@@ -417,6 +417,47 @@ def build_regular_mesh_neighbor_links(
     return tuple(links)
 
 
+
+def validate_qe_neighbor_links(
+    saved_kpoints: QESavedKPointData,
+    neighbor_links: Sequence[QEKPointNeighbor],
+    *,
+    tolerance: float = 1e-8,
+) -> None:
+    """Check a neighbor graph against the regular mesh in the QE saved XML."""
+    if not isinstance(saved_kpoints, QESavedKPointData):
+        raise TypeError("saved_kpoints must be QESavedKPointData from the QE XML parser")
+    if isinstance(neighbor_links, (str, bytes)) or not neighbor_links:
+        raise QEWannierMeshError("neighbor_links cannot be empty")
+    if any(not isinstance(link, QEKPointNeighbor) for link in neighbor_links):
+        raise QEWannierMeshError("neighbor_links must contain QEKPointNeighbor records")
+
+    expected_links = build_regular_mesh_neighbor_links(
+        saved_kpoints.crystal_kpoints, tolerance=tolerance
+    )
+    def identity(link: QEKPointNeighbor):
+        return (
+            link.source_kpoint_index,
+            link.neighbor_kpoint_index,
+            link.reciprocal_shift,
+            link.direction,
+        )
+    expected = {identity(link) for link in expected_links}
+    observed = {identity(link) for link in neighbor_links}
+    if len(observed) != len(neighbor_links):
+        raise QEWannierMeshError("neighbor graph contains duplicate links")
+    missing = expected - observed
+    extra = observed - expected
+    if missing or extra:
+        first_missing = sorted(missing)[:1]
+        first_extra = sorted(extra)[:1]
+        raise QEWannierMeshError(
+            "neighbor graph does not match QE XML k-point mesh: "
+            f"{len(missing)} missing and {len(extra)} unexpected links; "
+            f"first missing={first_missing}, first unexpected={first_extra}"
+        )
+
+
 def extract_path_neighbor_links(
     path_indices: Sequence[int],
     neighbor_links: Sequence[QEKPointNeighbor],
