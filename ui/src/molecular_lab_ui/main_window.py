@@ -4,7 +4,8 @@ from pathlib import Path
 from PySide6.QtCore import QDir, Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFileDialog, QFileSystemModel, QDockWidget, QLabel, QMainWindow, QMessageBox, QScrollArea, QTreeView, QVBoxLayout, QWidget
-from molecular_lab.structures.io import read_crystal_structure
+from molecular_lab.structures.io import read_structure
+from molecular_lab.structures.crystal import CrystalStructure
 from molecular_lab_ui.project import Project, initialize_project
 from molecular_lab_ui.widgets.job_panel import JobPanel
 from molecular_lab_ui.widgets.structure_panel import StructurePanel
@@ -175,12 +176,15 @@ class MainWindow(QMainWindow):
         if not selected:
             return
         try:
-            structure = read_crystal_structure(Path(selected))
+            structure = read_structure(Path(selected))
         except (ValueError, OSError) as exc:
             QMessageBox.warning(self, "Cannot load structure", str(exc))
             return
         self._structure_viewer.set_structure(structure)
-        self._calculation_setup.set_structure(structure)
+        self._calculation_setup.set_structure(structure if isinstance(structure, CrystalStructure) else None)
+        if not isinstance(structure, CrystalStructure):
+            self.statusBar().showMessage("Molecular structure loaded; periodic DFT setup requires a crystal structure.")
+            return
         self.statusBar().showMessage(f"Loaded structure: {structure.structure_id} · {len(structure.sites)} sites")
 
     def close_project(self):
