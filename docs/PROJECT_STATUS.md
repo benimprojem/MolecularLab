@@ -719,3 +719,19 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
 - Next: run CI, then add path-segment adjacency extraction from the mapped
   path indices and validate that every consecutive pair has a corresponding
   directed mesh-neighbor link (including reciprocal-boundary shifts).
+
+## 30. QE sampled-path neighbor-edge extraction (2026-12-02)
+
+- Added and exported `extract_path_neighbor_links()`.
+- Selects the exact directed nearest-neighbor graph edge for each consecutive
+  pair in a sampled path, preserving the original saved-XML indices and
+  reciprocal G shift.
+- Optional signed axis-direction hints disambiguate two-point periodic axes,
+  where + and - links may share source/target indices but have different G.
+  Ambiguous edges fail safely when no hint is supplied.
+- Sparse high-symmetry vertices and diagonal jumps are intentionally rejected;
+  this helper requires all intermediate sampled mesh points. It does not
+  interpolate or invent an arbitrary Manhattan route.
+- Added synthetic tests for ordered path extraction, boundary G shifts,
+  ambiguous two-point axes, sparse/diagonal rejection, and invalid hints.
+- No real QE calculation or MMN overlap extraction has been run.
