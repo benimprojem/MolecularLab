@@ -242,6 +242,136 @@ def map_path_kpoints_to_regular_mesh(
         mapping.append(matches[0])
     return tuple(mapping)
 
+
+@dataclass(frozen=True, slots=True)
+class QEKPointNeighbor:
+    """One directed nearest-neighbor link in a regular reciprocal-space mesh.
+
+    The reciprocal shift G follows the convention
+    k_source + direction / mesh_size = k_target + G.
+    """
+
+    source_kpoint_index: int
+    neighbor_kpoint_index: int
+    reciprocal_shift: tuple[int, int, int]
+    direction: tuple[int, int, int]
+
+    def __post_init__(self) -> None:
+        for name, value in (
+            ("source_kpoint_index", self.source_kpoint_index),
+            ("neighbor_kpoint_index", self.neighbor_kpoint_index),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"{name} must be a non-negative integer")
+        shift = tuple(self.reciprocal_shift)
+        direction = tuple(self.direction)
+        if len(shift) != 3 or any(
+            isinstance(value, bool) or not isinstance(value, int) for value in shift
+        ):
+            raise ValueError("reciprocal_shift must contain three integers")
+        if len(direction) != 3 or sum(abs(value) for value in direction) != 1:
+            raise ValueError("direction must be one signed Cartesian axis step")
+        object.__setattr__(self, "reciprocal_shift", shift)
+        object.__setattr__(self, "direction", direction)
+
+
+def build_regular_mesh_neighbor_links(
+    mesh_kpoints: Sequence[Sequence[float]],
+    *,
+    tolerance: float = 1e-8,
+) -> tuple[QEKPointNeighbor, ...]:
+    """Build six directed nearest-neighbor links per point on a full regular mesh.
+
+    Input coordinates must be fractional reciprocal coordinates. The input
+    order is preserved in all returned indices. Each point receives + and -
+    links along all three reciprocal axes; boundary crossings carry the
+    corresponding integer reciprocal-lattice shift. Even a one-point axis
+    retains its +G and -G self-links, keeping the neighbor count fixed at six.
+    """
+    # Reuse the strict mesh validation, including reciprocal-equivalent
+    # duplicate detection and tolerance validation.
+    map_path_kpoints_to_regular_mesh(mesh_kpoints, mesh_kpoints, tolerance=tolerance)
+    mesh = tuple(
+        _fractional_kpoint(point, f"mesh k-point {index}")
+        for index, point in enumerate(mesh_kpoints)
+    )
+    levels: list[list[float]] = [[], [], []]
+    for point in mesh:
+        for axis, coordinate in enumerate(point):
+            wrapped = coordinate % 1.0
+            if _periodic_coordinate_distance(wrapped, 0.0) <= tolerance:
+                wrapped = 0.0
+            if not any(
+                _periodic_coordinate_distance(wrapped, existing) <= tolerance
+                for existing in levels[axis]
+            ):
+                levels[axis].append(wrapped)
+    for axis_levels in levels:
+        axis_levels.sort()
+        count = len(axis_levels)
+        gaps = [
+            ((axis_levels[(index + 1) % count] - axis_levels[index]) % 1.0)
+            for index in range(count)
+        ]
+        expected_gap = 1.0 / count
+        if any(abs(gap - expected_gap) > tolerance for gap in gaps):
+            raise QEWannierMeshError(
+                "mesh coordinate levels are not uniformly spaced on the reciprocal torus"
+            )
+
+    slots: dict[tuple[int, int, int], int] = {}
+    source_slots: list[tuple[int, int, int]] = []
+    for mesh_index, point in enumerate(mesh):
+        slot = []
+        for axis, coordinate in enumerate(point):
+            wrapped = coordinate % 1.0
+            distances = [
+                _periodic_coordinate_distance(wrapped, level)
+                for level in levels[axis]
+            ]
+            nearest = min(range(len(distances)), key=distances.__getitem__)
+            if distances[nearest] > tolerance:
+                raise QEWannierMeshError("mesh point does not match an inferred grid level")
+            slot.append(nearest)
+        key = tuple(slot)
+        if key in slots:
+            raise QEWannierMeshError(
+                "mesh contains duplicate k-points modulo reciprocal-lattice translations"
+            )
+        slots[key] = mesh_index
+        source_slots.append(key)
+
+    links: list[QEKPointNeighbor] = []
+    for source_index, source_point in enumerate(mesh):
+        source_slot = source_slots[source_index]
+        for axis in range(3):
+            step = 1.0 / len(levels[axis])
+            for sign in (1, -1):
+                target_slot = list(source_slot)
+                target_slot[axis] = (
+                    target_slot[axis] + sign
+                ) % len(levels[axis])
+                target_key = tuple(target_slot)
+                target_index = slots[target_key]
+                target_point = mesh[target_index]
+                shift = [0, 0, 0]
+                raw_shift = source_point[axis] + sign * step - target_point[axis]
+                nearest_shift = round(raw_shift)
+                if abs(raw_shift - nearest_shift) > tolerance:
+                    raise QEWannierMeshError(
+                        "neighbor coordinates do not differ by a mesh step plus an integer shift"
+                    )
+                shift[axis] = int(nearest_shift)
+                direction = [0, 0, 0]
+                direction[axis] = sign
+                links.append(QEKPointNeighbor(
+                    source_kpoint_index=source_index,
+                    neighbor_kpoint_index=target_index,
+                    reciprocal_shift=tuple(shift),
+                    direction=tuple(direction),
+                ))
+    return tuple(links)
+
 def _float_token(value: str) -> float:
     return float(value.replace("D", "E").replace("d", "e"))
 
