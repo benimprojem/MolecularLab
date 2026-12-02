@@ -41,6 +41,10 @@ class ResultsPanel(QWidget):
         self.plot = QSvgWidget()
         plot_layout.addWidget(self.plot, stretch=1)
         self.tabs.addTab(plot_page, "Plot")
+        self.comparison = QTextEdit()
+        self.comparison.setReadOnly(True)
+        self.comparison.setPlaceholderText("Select two or more jobs in the Jobs panel and choose Compare Selected Results.")
+        self.tabs.addTab(self.comparison, "Comparison")
         layout.addWidget(self.tabs)
 
     def clear_result(self, message: str = "No result selected.") -> None:
@@ -112,6 +116,70 @@ class ResultsPanel(QWidget):
         self.details.setPlainText("\n".join(lines))
         self._load_electronic_plot(job, project_root)
         return True
+
+
+    def compare_jobs(self, jobs, project_root: str | Path | None = None) -> bool:
+        """Compare persisted result summaries without implying scientific equivalence."""
+        if len(jobs) < 2:
+            self.comparison.setPlainText("Select at least two jobs to compare.")
+            self.tabs.setCurrentIndex(2)
+            return False
+        records=[]
+        for job in jobs:
+            summary_path=None
+            for item in job.output_files:
+                path=Path(item).expanduser()
+                if not path.is_absolute() and project_root is not None:
+                    path=Path(project_root)/path
+                if path.name=="execution-summary.json":
+                    summary_path=path.resolve()
+                    break
+            if summary_path is None or not summary_path.is_file():
+                records.append((job,None,"No persisted execution summary"))
+                continue
+            try:
+                data=json.loads(summary_path.read_text(encoding="utf-8"))
+                if not isinstance(data,dict) or data.get("format")!="molecular-lab-execution-summary/v1":
+                    raise ValueError("unsupported summary format")
+                records.append((job,data,""))
+            except (OSError,json.JSONDecodeError,ValueError) as exc:
+                records.append((job,None,str(exc)))
+        lines=["Persisted result comparison (read-only).",
+               "Values are displayed as recorded; different methods/settings are not directly scientifically comparable.",""]
+        for job,data,error in records:
+            lines.append(f"--- {job.name} [{job.job_id}] ---")
+            if data is None:
+                lines.append(f"Unavailable: {error}")
+                continue
+            energy=data.get("total_energy") or {}
+            settings=data.get("settings_snapshot") or {}
+            lines.extend((
+                f"Backend/task: {data.get('backend',job.backend)} / {data.get('task',job.task)}",
+                f"Status/converged: {data.get('status',job.status.value)} / {data.get('converged')}",
+                f"Total energy: {energy.get('value')} {energy.get('unit','')}".rstrip(),
+                f"Input structure: {data.get('input_structure_file','not recorded')}",
+                f"XC: {settings.get('exchange_correlation','not recorded')}",
+                f"Cutoff: {settings.get('energy_cutoff','not recorded')}",
+                f"K mesh: {settings.get('kpoint_mesh','not recorded')}",
+                f"Optimized structure: {data.get('optimized_structure_file') or 'not produced'}",""))
+        valid=[(job,data) for job,data,error in records if data is not None]
+        if len(valid)>=2:
+            signatures=[]
+            for job,data in valid:
+                settings=data.get("settings_snapshot") or {}
+                signatures.append((
+                    data.get("backend"),data.get("task"),data.get("input_structure_file"),
+                    settings.get("exchange_correlation"),settings.get("energy_cutoff"),
+                    settings.get("kpoint_mesh"),(data.get("total_energy") or {}).get("unit"),
+                ))
+            energies=[(data.get("total_energy") or {}).get("value") for _,data in valid]
+            if all(sig==signatures[0] for sig in signatures) and all(isinstance(value,(int,float)) for value in energies):
+                lines.append(f"Energy range within matching recorded setup: {max(energies)-min(energies):.8g} eV")
+            else:
+                lines.append("Energy difference omitted: backend, task, structure, method or numerical settings differ.")
+        self.comparison.setPlainText("\\n".join(lines))
+        self.tabs.setCurrentIndex(2)
+        return len(valid)>=2
 
     def _load_electronic_plot(self, job, project_root=None):
         candidates = []
