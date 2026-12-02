@@ -137,6 +137,9 @@ class CalculationSetupPanel(QWidget):
         self.preflight_button=QPushButton("Run Basic Preflight")
         self.preflight_button.clicked.connect(self.preflight)
         root.addWidget(self.preflight_button)
+        self.files_preview_button=QPushButton("Preview Working Directory & Files")
+        self.files_preview_button.clicked.connect(self.preview_working_directory)
+        root.addWidget(self.files_preview_button)
         self.queue_button=QPushButton("Queue Job (no worker)")
         self.queue_button.clicked.connect(self.queue_job)
         root.addWidget(self.queue_button)
@@ -330,6 +333,52 @@ class CalculationSetupPanel(QWidget):
             return None
         self.queueRequested.emit(settings)
         return settings
+
+
+    def preview_working_directory(self):
+        """Preview target directory and required input-file presence without creating anything."""
+        raw_work=self.working_directory.text().strip()
+        if not raw_work:
+            self.preview.setPlainText("File preview blocked: choose a working directory first.")
+            return None
+        work=Path(raw_work).expanduser()
+        if not work.is_absolute():
+            work=(self._project_root or Path.cwd())/work
+        work=work.resolve()
+        lines=["Working-directory/file preview — read-only; no directories or files were created.",
+               f"Working directory: {work}",
+               f"Directory exists: {work.is_dir()}"]
+        if work.exists() and work.is_dir():
+            lines.append(f"Directory writable: {os.access(work,os.W_OK)}")
+        else:
+            parent=work.parent
+            while not parent.exists() and parent!=parent.parent:
+                parent=parent.parent
+            lines.append(f"Nearest existing parent: {parent}")
+            lines.append(f"Parent writable: {parent.is_dir() and os.access(parent,os.W_OK)}")
+        if self._structure is not None:
+            lines.append("Structure: loaded in setup")
+            lines.append("Required elements: "+", ".join(sorted(self._structure.composition_by_site)))
+        if self.backend.currentData()=="qe":
+            raw_pseudo=Path(self.pseudo_directory.text().strip() or "./pseudo").expanduser()
+            pseudo_root=(work/raw_pseudo).resolve() if not raw_pseudo.is_absolute() else raw_pseudo.resolve()
+            lines.append(f"QE pseudopotential directory: {pseudo_root}")
+            for element in sorted(self._structure.composition_by_site if self._structure else ()):
+                item=next((self.pseudo_table.item(row,1).text().strip()
+                           for row in range(self.pseudo_table.rowCount())
+                           if self.pseudo_table.item(row,0).text()==element), "")
+                if not item:
+                    lines.append(f"[MISSING REFERENCE] {element}: no UPF filename configured")
+                    continue
+                if Path(item).name!=item:
+                    lines.append(f"[INVALID PATH] {element}: use a filename only ({item})")
+                    continue
+                path=pseudo_root/item
+                lines.append(f"[{'FOUND' if path.is_file() else 'MISSING'}] {element}: {path}")
+        else:
+            lines.append("GPAW: runtime PAW setup data are not inspected by this file preview.")
+        self.preview.setPlainText("\\n".join(lines))
+        return lines
 
     def preflight(self):
         """Check basic local prerequisites without creating files or launching solvers."""
