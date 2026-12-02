@@ -1548,3 +1548,30 @@ The first real-solver runs exposed three integration/environment defects, all fi
 **Code/desktop CI on the latest tested commit:** Python tests passed in [46956359204](https://github.com/benimprojem/MolecularLab/actions/runs/46956359204); desktop Qt/OpenGL smoke passed in [46956359197](https://github.com/benimprojem/MolecularLab/actions/runs/46956359197).
 
 These are real solver smoke tests, not production convergence evidence. QE and GPAW absolute total energies are not directly comparable because their USPP/PAW reference energies differ. Cutoff, charge-density cutoff and k-point convergence series, plus independent lattice/path and physical-property checks, remain outstanding.
+
+
+## 15. Real QE/GPAW cutoff and k-mesh convergence series (2026-12-02)
+
+Added `examples/silicon_convergence.py` and
+`.github/workflows/real-convergence.yml`. The workflow runs five/six real
+SCF calculations per backend, retains each run's log and a JSON summary, and
+reports adjacent energy changes in meV/atom. The first 4/6/8 mesh series showed
+that 8x8x8 was not yet adequate (about 10 meV/atom from 6x6x6 to 8x8x8), so
+the series was refined: cutoff tests were moved to an 8x8x8 mesh and k-mesh
+tests were extended to 10x10x10, 12x12x12 and 16x16x16.
+
+**Refined convergence run:** [46957544675](https://github.com/benimprojem/MolecularLab/actions/runs/46957544675)
+
+QE 7.6:
+- Artifact: [QE convergence logs and manifest](https://github.com/benimprojem/MolecularLab/actions/runs/46957544675/artifacts/15645349027)
+- Cutoff series at 8x8x8: 44/176, 50/200 and 60/240 Ry. Adjacent energy changes: 0.283 and 0.158 meV/atom.
+- K-mesh series at 60/240 Ry: 8, 10, 12 and 16 per axis. Adjacent changes: 1.582, 0.290 and 0.072 meV/atom.
+
+GPAW 26.11:
+- Artifact: [GPAW convergence logs and manifest](https://github.com/benimprojem/MolecularLab/actions/runs/46957544675/artifacts/15645878838)
+- Cutoff series at 8x8x8: 350, 450 and 550 eV. Adjacent energy changes: 0.444 and 0.272 meV/atom.
+- K-mesh series at 550 eV: 8, 10, 12 and 16 per axis. Adjacent changes: 1.617, 0.309 and 0.086 meV/atom.
+
+Both backends therefore show cutoff changes below 1 meV/atom across the tested cutoff steps, and the last two k-mesh refinements (10->12 and 12->16) are below 1 meV/atom. The 8->10 change remains above the tolerance, confirming that 8x8x8 is too coarse. The 12x12x12 and 16x16x16 results are mutually stable at the selected 1 meV/atom threshold.
+
+These runs hold the ideal 5.431 Å lattice fixed. They do not yet establish the equilibrium lattice parameter, a fully relaxed structure, a publication-quality band gap or agreement with experiment. QE and GPAW absolute energies remain non-comparable because the USPP and PAW energy references differ. The convergence workflow and artifacts should be retained as reproducible numerical evidence, not as a universal preset for other materials or pseudopotentials.
