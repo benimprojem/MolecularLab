@@ -1,6 +1,6 @@
 # Molecular Lab Desktop UI
 
-Optional PySide6 / Qt desktop package. UI-02 provides project metadata, folder browsing, adding validated crystal JSON files, structure selection and a read-only ordered site table. Fastmolwidget 1.5.1 is integrated as an optional 3D crystal/molecule renderer. Structure editing, calculation submission, persistent jobs, cancellation and solver execution are not implemented yet.
+Optional PySide6 / Qt desktop package. UI-02 provides project metadata, folder browsing, adding validated crystal or molecular JSON files, structure selection and a read-only ordered site table. Fastmolwidget 1.5.1 is integrated as an optional 3D crystal/molecule renderer. Structure editing, calculation submission, persistent jobs, cancellation and solver execution are not implemented yet.
 
 Install the scientific core and the optional desktop package from the repository root:
 

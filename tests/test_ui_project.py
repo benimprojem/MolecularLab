@@ -51,3 +51,13 @@ def test_add_external_structure_copies_and_registers(tmp_path):
     assert stored.is_relative_to(project_root)
     assert stored.read_text(encoding="utf-8") == source.read_text(encoding="utf-8")
     assert json.loads((project_root / PROJECT_FILE).read_text(encoding="utf-8"))["structure_files"] == ["structures/cell.json"]
+
+def test_add_molecular_json_file(tmp_path):
+    from molecular_lab.structures.molecule import MolecularAtom,MolecularStructure
+    from molecular_lab.structures.io import write_molecular_structure
+    project_root=tmp_path/"project"
+    project_root.mkdir()
+    initialize_project(project_root,"Molecule demo")
+    source=write_molecular_structure(MolecularStructure("H2",(MolecularAtom("H1","H",(0.,0.,0.)),MolecularAtom("H2","H",(0.74,0.,0.)))),tmp_path/"outside"/"h2.json")
+    updated=Project.open(project_root).add_structure_file(source)
+    assert updated.structure_files[0].name=="h2.json"
