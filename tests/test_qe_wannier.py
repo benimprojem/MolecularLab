@@ -1206,3 +1206,18 @@ def test_wannier_amn_parser_rejects_duplicate_missing_and_malformed_records():
         parse_wannier_amn("""comment
 1 1
 """)
+
+
+def test_wannier_amn_reader_and_public_exports(tmp_path):
+    from molecular_lab.calculations import (
+        QEWannierProjectionData, parse_wannier_amn, read_wannier_amn,
+    )
+
+    source = """AMN reader fixture
+1 1 1
+1 1 1 0.5 -0.25
+"""
+    path = tmp_path / "seed.amn"
+    path.write_text(source, encoding="utf-8")
+    assert isinstance(parse_wannier_amn(source), QEWannierProjectionData)
+    assert read_wannier_amn(path).projections_by_kpoint == (((0.5 - 0.25j,),),)
