@@ -1445,3 +1445,10 @@ Validation:
 **Next:** UI-04C — single-job worker integration for execution-supported tasks,
 with lifecycle updates and logs. BANDS/DOS post-processing and cancellation
 must remain disabled until their execution workflows can be safely managed.
+
+
+## UI-04C — Explicit background job execution (2026-12-02)
+
+Added a single-job Qt thread-pool worker and a **Run Selected Job** action. Queueing remains non-executing; the user explicitly selects a queued job to start it. Supported tasks are SCF, fixed-cell RELAX and VC_RELAX. The worker reconstructs the versioned settings snapshot, validates the project-relative crystal structure and settings, and calls the existing `execute_dft_calculation` entry point.
+
+Lifecycle state, log path and output summary are persisted. The worker writes `logs/execution.log` and `execution-summary.json`. Unsupported tasks and worker exceptions mark the job FAILED. Tests use a mocked executor; no real QE/GPAW calculation was run. BANDS/DOS, cancellation, restart and resource scheduling remain out of scope. CI pending.
