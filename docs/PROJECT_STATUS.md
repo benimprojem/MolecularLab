@@ -786,3 +786,16 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   - Run: https://github.com/benimprojem/MolecularLab/actions/runs/46794434624
 - README and dependency guide now list QE `pw2wannier90.x` and Wannier90
   `wannier90.x` as optional workflow dependencies.
+
+
+## 33. Maximum-overlap band assignment prototype (2026-12-02)
+
+- Added immutable `QEBandOverlapAssignment` and exported
+  `assign_bands_by_overlap()`.
+- Uses a pure-Python Hungarian algorithm to maximize the global sum of
+  squared overlap magnitudes, returning a one-to-one source-to-target band
+  permutation, selected magnitudes, and total score.
+- Added synthetic tests for a greedy counterexample, complex-valued 3-band
+  permutation, and invalid input.
+- This is only for isolated/non-degenerate bands. Degenerate subspaces are
+  explicitly not assigned unique individual identities by this result.
