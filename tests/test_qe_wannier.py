@@ -740,3 +740,83 @@ def test_track_bands_along_path_validates_initial_band_selection():
     for selected in ((), (0, 0), (-1,), (2,), (True,)):
         with pytest.raises(QEWannierMeshError):
             track_bands_along_path((block,), initial_bands=selected)
+
+
+def test_group_degenerate_bands_uses_energy_spread_and_preserves_original_indices():
+    from molecular_lab.calculations.qe_wannier import group_degenerate_bands
+
+    groups = group_degenerate_bands(
+        (1.0, 0.0002, 0.0, 1.0002), tolerance_ev=0.001
+    )
+    assert groups == ((2, 1), (0, 3))
+
+    # Adjacent chaining must not create a group wider than the tolerance.
+    assert group_degenerate_bands(
+        (0.0, 0.0004, 0.0008, 1.0), tolerance_ev=0.0005
+    ) == ((0, 1), (2,), (3,))
+
+
+def test_group_degenerate_bands_rejects_invalid_energy_or_tolerance():
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierMeshError, group_degenerate_bands,
+    )
+
+    with pytest.raises(QEWannierMeshError, match="tolerance_ev"):
+        group_degenerate_bands((0.0, 1.0), tolerance_ev=-1.0)
+    with pytest.raises(QEWannierMeshError, match="finite numbers"):
+        group_degenerate_bands((0.0, float("nan")), tolerance_ev=0.01)
+    with pytest.raises(QEWannierMeshError, match="cannot be empty"):
+        group_degenerate_bands((), tolerance_ev=0.01)
+
+
+def test_compare_band_subspaces_reports_singular_values_without_individual_mapping():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, compare_band_subspaces,
+    )
+
+    # This complex matrix is unitary: the two-dimensional subspaces coincide,
+    # although individual basis vectors are mixed by a rotation.
+    block = QEBlochOverlapBlock(
+        0, 1, (0, 0, 0), 0,
+        (
+            (0.6 + 0j, 0.8j),
+            (0.8j, 0.6 + 0j),
+        ),
+    )
+    result = compare_band_subspaces(block, (0, 1), (0, 1))
+    assert result.source_bands == (0, 1)
+    assert result.target_bands == (0, 1)
+    assert result.singular_values == pytest.approx((1.0, 1.0), abs=1e-10)
+    assert result.total_squared_overlap == pytest.approx(2.0)
+
+
+def test_compare_band_subspaces_handles_rectangular_selected_groups():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, compare_band_subspaces,
+    )
+
+    block = QEBlochOverlapBlock(
+        0, 1, (0, 0, 0), 0,
+        (
+            (0.8 + 0j, 0j, 0j),
+            (0j, 0.6 + 0j, 0j),
+            (0j, 0j, 0.2 + 0j),
+        ),
+    )
+    result = compare_band_subspaces(block, (0, 1), (0, 1, 2))
+    assert result.singular_values == pytest.approx((0.8, 0.6))
+    assert result.total_squared_overlap == pytest.approx(1.0)
+
+
+def test_compare_band_subspaces_rejects_invalid_group_indices():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, QEWannierMeshError, compare_band_subspaces,
+    )
+
+    block = QEBlochOverlapBlock(
+        0, 1, (0, 0, 0), 0,
+        ((1 + 0j, 0j), (0j, 1 + 0j)),
+    )
+    for source, target in (((), (0,)), ((0, 0), (0,)), ((2,), (0,)), ((0,), (-1,))):
+        with pytest.raises(QEWannierMeshError):
+            compare_band_subspaces(block, source, target)
