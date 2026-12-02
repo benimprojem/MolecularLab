@@ -1473,3 +1473,25 @@ def test_wannier_win_to_qe_xml_order_validation_rejects_reordered_win_block():
     ) + "\nend kpoints\n"
     with pytest.raises(QEWannierMeshError, match="order mismatch"):
         validate_wannier_win_kpoint_order(saved, win)
+
+
+def test_render_wannier_win_kpoints_preserves_qe_xml_order_and_round_trips():
+    from molecular_lab.calculations.qe_wannier import (
+        parse_qe_data_file_schema, parse_wannier_win_kpoints,
+        render_wannier_win_kpoints, validate_wannier_kpoint_order,
+    )
+
+    saved = parse_qe_data_file_schema(qe_schema_xml())
+    block = render_wannier_win_kpoints(saved)
+    assert block.startswith("begin kpoints\n")
+    assert block.endswith("end kpoints\n")
+    parsed = parse_wannier_win_kpoints(block)
+    assert parsed == saved.crystal_kpoints
+    validate_wannier_kpoint_order(saved, parsed)
+
+
+def test_render_wannier_win_kpoints_rejects_non_qe_xml_input():
+    from molecular_lab.calculations.qe_wannier import render_wannier_win_kpoints
+
+    with pytest.raises(TypeError, match="QESavedKPointData"):
+        render_wannier_win_kpoints(((0.0, 0.0, 0.0),))
