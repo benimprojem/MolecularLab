@@ -91,6 +91,7 @@ __all__ = [
     "parse_qe_data_file_schema", "read_qe_data_file_schema",
     "map_qe_saved_kpoints_to_regular_mesh",
     "validate_wannier_kpoint_order",
+    "parse_wannier_win_kpoints", "read_wannier_win_kpoints",
     "FatBandCharacterTrackPoint", "FatBandCharacterTracking",
     "track_fatband_character",
     "BandEdgePDOSAnalysis", "PDOSWindowSummary", "ProjectedDOSAggregate",
