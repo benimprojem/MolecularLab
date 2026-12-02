@@ -21,7 +21,7 @@ class JobPanel(QWidget):
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(self.table)
-        self.empty_label=QLabel("No jobs recorded. Job submission and execution are not enabled yet.")
+        self.empty_label=QLabel("No jobs recorded.")
         self.empty_label.setWordWrap(True)
         layout.addWidget(self.empty_label)
 
