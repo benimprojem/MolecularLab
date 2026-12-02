@@ -7,6 +7,9 @@ class JobPanel(QWidget):
     refreshRequested = Signal()
     runSelectedRequested = Signal(str)
     showResultsRequested = Signal(str)
+    cancelSelectedRequested = Signal(str)
+    selectionChanged = Signal(str)
+    compareSelectedRequested = Signal(object)
     COLUMNS = ("Job", "Backend", "Task", "Status", "Progress", "Stage")
 
     def __init__(self, parent=None):
@@ -21,10 +24,18 @@ class JobPanel(QWidget):
         self.results_button = QPushButton("Show Results")
         self.results_button.clicked.connect(self._show_results)
         layout.addWidget(self.results_button)
+        self.cancel_button = QPushButton("Cancel Queued Job")
+        self.cancel_button.clicked.connect(self._cancel_selected)
+        layout.addWidget(self.cancel_button)
+        self.compare_button = QPushButton("Compare Selected Results")
+        self.compare_button.clicked.connect(self._compare_selected)
+        layout.addWidget(self.compare_button)
         self.table = QTableWidget(0, len(self.COLUMNS))
         self.table.setHorizontalHeaderLabels(self.COLUMNS)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.table.setSelectionMode(QTableWidget.SelectionMode.ExtendedSelection)
+        self.table.itemSelectionChanged.connect(self._emit_selection)
         self.table.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(self.table)
         self.empty_label = QLabel("No jobs recorded.")
@@ -44,6 +55,30 @@ class JobPanel(QWidget):
                     item.setData(Qt.ItemDataRole.UserRole, job.job_id)
                 self.table.setItem(row, column, item)
         self.empty_label.setVisible(not bool(jobs))
+
+    def selected_job_ids(self):
+        ids=[]
+        for row in sorted({index.row() for index in self.table.selectionModel().selectedRows()}):
+            item=self.table.item(row,0)
+            job_id=item.data(Qt.ItemDataRole.UserRole) if item else None
+            if job_id:
+                ids.append(job_id)
+        return ids
+
+    def _emit_selection(self):
+        job_id=self.selected_job_id()
+        if job_id:
+            self.selectionChanged.emit(job_id)
+
+    def _cancel_selected(self):
+        job_id=self.selected_job_id()
+        if job_id:
+            self.cancelSelectedRequested.emit(job_id)
+
+    def _compare_selected(self):
+        job_ids=self.selected_job_ids()
+        if len(job_ids)>=2:
+            self.compareSelectedRequested.emit(job_ids)
 
     def selected_job_id(self):
         row = self.table.currentRow()
