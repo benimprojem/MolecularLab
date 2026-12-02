@@ -1426,3 +1426,22 @@ without RDKit in run
 [46906159455](https://github.com/benimprojem/MolecularLab/actions/runs/46906159455).
 Desktop UI smoke **2 passed** in run
 [46906159451](https://github.com/benimprojem/MolecularLab/actions/runs/46906159451).
+
+## UI-04B — Queue job from settings snapshot COMPLETE (2026-12-02)
+
+Added a **Queue Job (no worker)** action. It converts the validated DFT
+settings to the versioned `molecular-lab-dft-settings/v1` JSON snapshot,
+stores the selected structure and working-directory references, and transitions
+the record from CREATED to QUEUED. The Jobs panel refreshes and displays it.
+
+Queueing does not run preflight automatically, create the working directory,
+launch a process or calculate a result. This permits a job record to be prepared
+for a later execution environment; local execution preflight remains explicit.
+
+Validation:
+- Core CI run [46907113153](https://github.com/benimprojem/MolecularLab/actions/runs/46907113153): 443 passed, 2 skipped with RDKit; 438 passed, 7 skipped without RDKit.
+- Desktop UI smoke run [46907113151](https://github.com/benimprojem/MolecularLab/actions/runs/46907113151): 3 passed, including project load, job-store refresh and queue snapshot persistence.
+
+**Next:** UI-04C — single-job worker integration for execution-supported tasks,
+with lifecycle updates and logs. BANDS/DOS post-processing and cancellation
+must remain disabled until their execution workflows can be safely managed.

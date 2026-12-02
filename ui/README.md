@@ -38,3 +38,9 @@ The Jobs panel reads `.molecular-lab/jobs.json` from the active project.
 Records are persisted and can be refreshed, but this milestone does not submit or execute jobs.
 The lifecycle store is currently single-process; concurrent multi-process
 writers are not supported.
+
+## Queueing
+
+**Queue Job (no worker)** stores a versioned settings snapshot and marks the
+record as queued. It does not start QE/GPAW, create a working directory or
+produce results. Worker execution is not connected yet.
