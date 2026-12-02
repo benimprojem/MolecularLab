@@ -585,3 +585,17 @@ Both CI environments passed on
 https://github.com/benimprojem/MolecularLab/actions/runs/46817334075:
 - RDKit enabled: **416 passed, 1 skipped**.
 - Without RDKit: **411 passed, 6 skipped**.
+
+
+## WOV-25: render Wannier .win k-points from QE XML
+
+`render_wannier_win_kpoints(saved_kpoints)` produces an explicit
+`begin kpoints/end kpoints` block directly from
+`QESavedKPointData.crystal_kpoints`. It retains the exact QE XML ordering
+and formats each coordinate with 16 significant digits to support a
+parse-and-validate round-trip.
+
+The renderer requires the parsed QE XML record; it does not accept an
+unverified coordinate list or sort points. The rendered block can be checked
+with `parse_wannier_win_kpoints()` and
+`validate_wannier_kpoint_order()`.
