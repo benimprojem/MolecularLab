@@ -329,6 +329,43 @@ def test_extract_path_overlap_blocks_rejects_missing_edge_and_wrong_input():
         )
 
 
+def test_overlap_assignment_uses_global_optimum_not_row_greedy():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, assign_bands_by_overlap,
+    )
+    block = QEBlochOverlapBlock(
+        0, 1, (0, 0, 0), 0,
+        ((0.9 + 0j, 0.8 + 0j), (0.85 + 0j, 0.1 + 0j)),
+    )
+    result = assign_bands_by_overlap(block)
+    assert result.source_to_target == (1, 0)
+    assert result.overlap_magnitudes == pytest.approx((0.8, 0.85))
+    assert result.total_squared_overlap == pytest.approx(0.8**2 + 0.85**2)
+
+
+def test_overlap_assignment_handles_complex_matrices_and_three_band_permutation():
+    from molecular_lab.calculations.qe_wannier import (
+        QEBlochOverlapBlock, assign_bands_by_overlap,
+    )
+    block = QEBlochOverlapBlock(
+        2, 3, (0, 0, 0), 0,
+        (
+            (0.0 + 0j, 0.0 + 0j, 0.7 + 0.7j),
+            (0.8 + 0j, 0.0 + 0j, 0.0 + 0j),
+            (0.0 + 0j, 0.9 + 0j, 0.0 + 0j),
+        ),
+    )
+    result = assign_bands_by_overlap(block)
+    assert result.source_to_target == (2, 0, 1)
+    assert result.overlap_magnitudes == pytest.approx((2**0.5, 0.8, 0.9))
+
+
+def test_overlap_assignment_rejects_wrong_input_type():
+    from molecular_lab.calculations.qe_wannier import QEWannierMeshError, assign_bands_by_overlap
+    with pytest.raises(QEWannierMeshError, match="QEBlochOverlapBlock"):
+        assign_bands_by_overlap(object())
+
+
 def test_render_complete_nnkp_preserves_qe_xml_order_and_writes_required_blocks():
     from molecular_lab.calculations.qe_wannier import (
         QEWannierProjection, parse_qe_data_file_schema,
