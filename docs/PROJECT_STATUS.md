@@ -842,6 +842,7 @@ above; do not rewrite completed history merely to make the board look current.
 | WOV-12 | Verify QE/Wannier90 interface compatibility | BLOCKED | Requires an actual installed QE/Wannier90 toolchain and a matching full regular-mesh NSCF save; validate generated `.nnkp`, `.mmn`, band count and ordering |
 | WOV-13 | Real scientific/reference validation | BLOCKED | Requires an actual small reference-crystal calculation, captured versions/inputs/pseudopotential provenance and convergence checks |
 | WOV-14 | Non-collinear/spinor and automatic projection modes | DEFERRED | Separate design and tests after scalar-spin explicit-projection path is validated |
+| WOV-15 | Cross-check parsed MMN graph against expected QE mesh | ACTIVE | `validate_mmn_neighbor_graph()` compares source, target and reciprocal G; tests cover order independence, G mismatch, missing/duplicate/out-of-range edges; CI pending |
 
 ### Execution order and working rules
 
@@ -856,20 +857,21 @@ above; do not rewrite completed history merely to make the board look current.
 ### Session hand-off snapshot
 
 - **Last completed item:** WOV-11 — degeneracy-aware group analysis along a path.
-- **Current active item:** WOV-12 — real QE/Wannier90 interface validation, blocked on external calculation environment.
+- **External validation:** WOV-12/WOV-13 remain BLOCKED until an actual QE/Wannier90 toolchain and matching NSCF save are available.
+- **Current active item:** WOV-15 — cross-check parsed MMN graph against the expected QE mesh.
 - **Implementation commits:** `8bc999f2fc7874db1d106a0c82662d14cc1ca5d5`
   (path tracking API), `f2b31e1bde379a6a3367975f3df6f74a6b4cf62c`
   (public exports), `7a3c38d6c66943b16d7182aca029e5a054edfab5` (tests).
 - **Next concrete action:** when a real QE/Wannier90 environment and full
   regular-mesh NSCF save are available, exercise the generated `.nnkp` and
   verify MMN edge identities, band dimensions and ordering. Until then, keep
-  external validation explicitly BLOCKED; continue only synthetic hardening.
+  external validation explicitly BLOCKED; continue only synthetic hardening under separately numbered WOV-15+ tasks.
 - **Last recorded CI for active code:** run
   [46798272306](https://github.com/benimprojem/MolecularLab/actions/runs/46798272306)
   — RDKit enabled: 383 passed, 1 skipped; without RDKit: 378 passed, 6 skipped.
 - **Real calculation status:** no real QE/Wannier90 calculation has been run.
   Do not request or imply that a real QE XML fixture already exists.
-- **No-repeat rule:** WOV-01 through WOV-11 are closed. Reopen only if a
+- **No-repeat rule:** WOV-01 through WOV-11 are closed. WOV-15 is new synthetic hardening and must not reopen earlier milestones. Reopen only if a
   reproducible regression or newly discovered interface incompatibility is
   recorded, and link it to a new issue/task rather than silently restarting it.
 
@@ -930,3 +932,21 @@ CI passed on run
 **383 passed, 1 skipped** with RDKit and **378 passed, 6 skipped** without.
 WOV-11 is closed. Real QE/Wannier90 interface and scientific validation remain
 blocked on an actual external calculation environment.
+
+
+## 35. MMN graph-to-mesh consistency check (2026-12-02)
+
+- Added `validate_mmn_neighbor_graph(overlap_data, expected_links)` and
+  exported it from `molecular_lab.calculations`.
+- Compares the exact directed-edge identity
+  `(source index, target index, reciprocal G shift)`, independent of
+  serialized block order and neighbor ordinal.
+- Rejects duplicate expected links, graph-size mismatch, out-of-range points,
+  missing edges and unexpected edges.
+- Added synthetic tests for order independence, reciprocal-shift mismatch,
+  incomplete graphs, duplicate links and invalid indices.
+- Implementation: `999f1fe0eddd56c036ea594c3d57ce1561c970fe`.
+- Tests: `b21e786989bd5c42e7b14a95fd1a1f8d29be6c98`.
+- Public export: `80dace044a69187854d784276db58cd05bdcc21b`.
+- Technical documentation: `7e42b1eafbc793db27cabbd3f1f0b171f5651f0c`.
+- CI status: pending; WOV-15 remains ACTIVE until both CI jobs pass.
