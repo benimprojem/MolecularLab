@@ -574,7 +574,16 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   f425fd6f05b415b5aae29a5915e8da45ddaa5329,
   fcaca79a2d9117d381a40f0649c1739d12282ccd,
   ce53eb974b30ae8e4b7085baf6dc4a716c6e2fd.
-- CI is pending for these commits.
+- CI passed on test commit fcaca79a2d9117d381a40f0649c1739d12282ccd
+  and export commit ce53eb974b30ae8e4b7085b5af6dc4a716c6e2fd:
+  - RDKit enabled: **335 passed, 1 skipped**.
+  - Without RDKit: **330 passed, 6 skipped**.
+  - Test run: https://github.com/benimprojem/MolecularLab/actions/runs/46778344614
+  - Export run: https://github.com/benimprojem/MolecularLab/actions/runs/46778350107
+- Documentation CI passed:
+  https://github.com/benimprojem/MolecularLab/actions/runs/46778370655
+- This status update also passed CI:
+  https://github.com/benimprojem/MolecularLab/actions/runs/46778378477.
 - Next: obtain the exact saved k-point list/order from a QE NSCF calculation,
   then build and validate an explicit fixed-neighbor-count graph that can
   include all path transitions without violating the current QE regular-mesh
