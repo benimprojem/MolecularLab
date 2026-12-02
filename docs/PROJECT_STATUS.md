@@ -635,3 +635,24 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   - Without RDKit: **337 passed, 6 skipped**.
   - Test run: https://github.com/benimprojem/MolecularLab/actions/runs/46783435550
   - Export run: https://github.com/benimprojem/MolecularLab/actions/runs/46783440293.
+
+## 26. QE Cartesian-to-crystal k-point conversion (2026-12-02)
+
+- Added and exported qe_kpoints_2pi_over_alat_to_crystal().
+- Conversion is explicit: input QE k-points are Cartesian vectors in
+  2*pi/alat units; direct lattice vectors are Cartesian Bohr rows; output is
+  fractional reciprocal (crystal) coordinates:
+  f_j = dot(a_j, k_cartesian) / alat.
+- Source inspection: current QE qexsd_init_band_structure stores internal
+  xk(:,ik) directly in ks_energies/k_point. QE INPUT_PW docs distinguish
+  tpiba (2*pi/alat Cartesian) from crystal coordinates.
+- Added three tests: orthorhombic conversion, triclinic conversion, and
+  singular-cell rejection.
+- The helper does not yet parse XML or extract alat/lattice values. Callers
+  must supply values from the same QE save data in the documented units.
+- Code/test/export commits:
+  83f61d77eae85f3256fcdf56db83e2b5f392f905,
+  7f914f3d8f3b7e2824efb62e903cbfacde45ede7,
+  5987d133fe8f3c9a8c072de7df9f7c0900238711,
+  324bcbc11d82ad1721e7645b869aec906cccc048.
+- CI pending.
