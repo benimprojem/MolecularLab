@@ -588,3 +588,28 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   then build and validate an explicit fixed-neighbor-count graph that can
   include all path transitions without violating the current QE regular-mesh
   requirement.
+
+## 24. QE regular-mesh six-neighbor graph (2026-12-02)
+
+- Added immutable QEKPointNeighbor records and exported
+  build_regular_mesh_neighbor_links().
+- Generates six directed nearest-neighbor links per k-point
+  (+/- along each reciprocal axis), preserving original saved k-point order.
+- Stores integer reciprocal G shifts for Brillouin-zone boundary crossings
+  under the documented convention
+  k_source + direction / mesh_size = k_target + G.
+- Single-point axes keep distinct +G/-G self-links, maintaining a fixed
+  neighbor count of six. Nonuniform reciprocal-axis spacing is rejected.
+- Added four tests: six-link cardinality/directions, boundary G shift,
+  one-point-axis self-links, and nonuniform-grid rejection.
+- Input must be a full regular mesh in fractional reciprocal coordinates;
+  this is not yet connected to QE XML because its raw ks_energies k_point
+  coordinate convention must first be converted and validated. Symmetry-
+  reduced meshes are not suitable input.
+- Code/test/export commits:
+  eaf1d770492550e67a9b09617b9faa2e1edf615d,
+  54c0c1c693fde962eec9879fb69e27ba32b81285,
+  7255f49a78a76487ec652d6b8f659bfb88f10ec2.
+- CI pending.
+- Next: validate the reciprocal-coordinate conversion from current QE XML,
+  then create a faithful .nnkp fixture and test the exact QE parser contract.
