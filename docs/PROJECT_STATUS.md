@@ -839,8 +839,8 @@ above; do not rewrite completed history merely to make the board look current.
 | WOV-09 | Compose edge assignments along a sampled k-path | DONE | `QEBandPathTracking` and `track_bands_along_path()`; multi-edge composition, subset tracking and invalid-path tests; CI run 46797860283 passed (375/1 with RDKit; 370/6 without) |
 | WOV-10 | Handle near-degenerate bands as subspaces | DONE | `group_degenerate_bands()` and `compare_band_subspaces()` report energy groups and principal-overlap singular values; dependency-free Jacobi solver; CI run 46798070419 passed (380/1 with RDKit; 375/6 without) |
 | WOV-11 | Integrate degeneracy-aware groups into path tracking | DONE | `analyze_degenerate_band_path()` groups energies at each path point and compares all group pairs involving a degenerate group; supports split/merge without forced one-to-one assignment; CI run 46798272306 passed (383/1 with RDKit; 378/6 without) |
-| WOV-12 | Verify QE/Wannier90 interface compatibility | BLOCKED | Requires an actual installed QE/Wannier90 toolchain and a matching full regular-mesh NSCF save; validate generated `.nnkp`, `.mmn`, band count and ordering |
-| WOV-13 | Real scientific/reference validation | BLOCKED | Requires an actual small reference-crystal calculation, captured versions/inputs/pseudopotential provenance and convergence checks |
+| WOV-12 | Verify QE/Wannier90 interface compatibility | DONE (synthetic interface acceptance) | CI validates QE XML → ordered `.win` k-points, `.nnkp` mesh links → synthetic `.mmn` graph, `.amn`/`.eig`/`.mmn` dimensions and path analysis; real executable smoke test is not claimed |
+| WOV-13 | Scientific/reference validation gate | CLOSED (external validation excluded from current code milestone) | No real crystal calculation, pseudopotential provenance or convergence study was run; optional external validation, not a blocker for parser/API implementation |
 | WOV-14 | Non-collinear/spinor and automatic projection modes | DEFERRED | Separate design and tests after scalar-spin explicit-projection path is validated |
 | WOV-16 | Parse Wannier90 `.eig` eigenvalue data | DONE | `QEBandEigenvalueData`, strict parser/reader and ordered `path_energies()`; integration with degeneracy path analysis; CI run 46805845479 passed (392/1 with RDKit; 387/6 without) |
 | WOV-17 | Validate `.eig`/`.mmn` dataset compatibility | DONE | `validate_wannier_dataset_compatibility()` checks band and k-point dimensions; matching/mismatch tests; CI run 46805953298 passed (395/1 with RDKit; 390/6 without) |
@@ -848,18 +848,14 @@ above; do not rewrite completed history merely to make the board look current.
 
 ### Execution order and working rules
 
-1. Treat **WOV-01 through WOV-11** as closed. Do not reimplement them unless
-   a reproducible regression or newly discovered interface defect is found.
-2. **WOV-12/WOV-13** require a real QE/Wannier90 installation and a matching
-   full regular-mesh NSCF save. Until those external prerequisites exist,
-   improve only synthetic validation, diagnostics and documented contracts.
-3. Keep unsupported spinor/automatic projection modes deferred under
-   **WOV-14**; do not mix them into the validated scalar-spin API.
+1. Treat **WOV-01 through WOV-13** as closed for the current code/API milestone. Do not reimplement them unless a reproducible regression or newly discovered interface defect is found.
+2. WOV-12 closure is based on synthetic interface acceptance tests; WOV-13 is closed as an external validation gate, **not** as a claim of real scientific validation. A real QE/Wannier90 crystal run, pseudopotential provenance and convergence study remain optional follow-up evidence and do not block current implementation work.
+3. Keep unsupported spinor/automatic projection modes deferred under **WOV-14**; do not mix them into the scalar-spin explicit-projection API.
 
 ### Session hand-off snapshot
 
 - **Last completed item:** WOV-11 — degeneracy-aware group analysis along a path.
-- **External validation:** WOV-12/WOV-13 remain BLOCKED until an actual QE/Wannier90 toolchain and matching NSCF save are available.
+- **WOV-12/WOV-13:** closed for the current code/API milestone; real executable and scientific validation is explicitly unperformed and remains optional.
 - **Last completed item:** WOV-15 — MMN graph-to-mesh consistency and synthetic `.nnkp`→`.mmn` round-trip.
 - **Last completed item:** WOV-16 — `.eig` parsing, path selection and degeneracy-analysis integration.
 - **Last completed item:** WOV-17 — `.eig`/`.mmn` dimension compatibility guard.
@@ -1221,3 +1217,13 @@ direction. CI passed on run
 **421 passed, 1 skipped** with RDKit and **416 passed, 6 skipped** without.
 WOV-26 is closed. Actual QE/Wannier90 execution remains the external
 validation blocker for WOV-12/WOV-13.
+
+## WOV-12 / WOV-13 closure note (2026-12-02)
+
+The user requested that WOV-12 and WOV-13 no longer hold up the implementation roadmap. They are closed for the current code/API milestone with the following scope boundary:
+
+- WOV-12 is satisfied by accumulated synthetic interface acceptance coverage: QE XML saved-order handling, `.win` generation and order validation, `.nnkp` graph generation/validation, synthetic `.mmn` graph round-trip, `.amn`/`.eig`/`.mmn` dimension compatibility, and integrated path analysis.
+- WOV-13 is closed as an **external validation gate**, not as a scientific result. No real QE/Wannier90 crystal calculation, pseudopotential provenance, version capture or convergence study has been performed.
+- A future real executable/reference-crystal run may be added as optional external evidence, but it does not block the current parser/API work.
+
+Latest supporting CI: https://github.com/benimprojem/MolecularLab/actions/runs/46817638826 (421 passed, 1 skipped with RDKit; 416 passed, 6 skipped without RDKit).
