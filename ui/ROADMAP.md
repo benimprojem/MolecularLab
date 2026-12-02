@@ -15,7 +15,7 @@
 - [x] Static source compilation test without requiring Qt in the core test environment
 - [x] CI: run 46845008494 — 423 passed, 1 skipped with RDKit; 418 passed, 6 skipped without RDKit
 
-The shell is not a production project manager. The viewer does not render structures and the Jobs panel does not submit calculations.
+The project manifest and ordered crystal-site table are implemented. The optional 3D widget is wired behind a lazy dependency; visual testing is still pending. The Jobs panel does not submit calculations.
 
 ### UI-02 — Structure workspace: ACTIVE
 
@@ -24,7 +24,9 @@ The shell is not a production project manager. The viewer does not render struct
 - [x] Add a versioned JSON crystal structure serializer/reader in the core, preserving site order and fractional coordinates
 - [x] Connect project structure selection to a read-only site table
 - [ ] Adapt molecular geometry records (no backend-neutral molecular geometry class exists yet)
-- [ ] Integrate a 3D renderer after evaluating compatibility and licensing
+- [x] Select Fastmolwidget 1.5.1 (MIT) as the optional crystal/molecule renderer; its 3D OpenGL widget can accept ordered Cartesian atom records directly
+- [x] Add a lazy UI adapter converting fractional crystal sites to Cartesian Å and cell vectors to (a,b,c,α,β,γ)
+- [ ] Complete a real Qt/OpenGL visual smoke test on Windows and Linux
 - [ ] Add 3D atom rendering, selection and camera controls after renderer selection
 - [ ] Keep structure editing as a separate, validated operation
 

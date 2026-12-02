@@ -1261,3 +1261,17 @@ molecular geometry adapter, structure editing or live Qt visual test. UI-02
 remains ACTIVE until the 3D viewing milestone is implemented and validated.
 
 **Validation:** CI run pending for commit 568d7ef280f1448f00cf91e9ad553a0bb2dc14cf.
+
+
+**UI-02 renderer integration decision (2026-12-02):** Selected Fastmolwidget
+1.5.1 as an optional renderer. The upstream package provides embeddable
+PySide6-compatible 2D/3D crystal widgets, direct atom-list input, interactive
+rotation/zoom/pan and atom selection; PyPI lists MIT licensing and Python
+3.12+. It is not a core dependency. The UI adapter converts ordered site
+records to Cartesian angstrom coordinates and standard cell parameters.
+Sources: https://pypi.org/project/fastmolwidget/ and
+https://github.com/dkratzert/Fastmolwidget
+
+A lazy renderer integration and unit-tested coordinate adapter are now added.
+UI-02 remains ACTIVE until a real Qt/OpenGL visual smoke test is performed;
+the current CI verifies the adapter and core data contracts, not GPU rendering.

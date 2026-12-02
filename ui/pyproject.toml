@@ -9,5 +9,8 @@ description = "Optional PySide6 desktop interface for Molecular Lab"
 requires-python = ">=3.11"
 dependencies = ["PySide6>=6.7,<7"]
 
+[project.optional-dependencies]
+viewer3d = ["fastmolwidget[pyside6,gl3d]>=1.5.1; python_version >= '3.12'"]
+
 [tool.setuptools.packages.find]
 where = ["src"]

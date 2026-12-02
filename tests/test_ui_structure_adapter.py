@@ -1,0 +1,20 @@
+"""Unit tests for crystal-to-renderer coordinate and cell conversion."""
+from math import isclose
+from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
+from molecular_lab_ui.structure_adapter import crystal_cell_parameters, crystal_to_render_atoms
+
+def test_cartesian_render_adapter_preserves_site_order_and_angstrom():
+    structure=CrystalStructure(
+        "cell",((2.,0.,0.),(0.,3.,0.),(0.,0.,4.)),
+        (CrystalSite("O-2","O",(.5,.5,.5)),CrystalSite("Si-1","Si",(0.,0.,0.))),
+    )
+    atoms=crystal_to_render_atoms(structure)
+    assert [a.label for a in atoms]==["O-2","Si-1"]
+    assert [a.element for a in atoms]==["O","Si"]
+    assert (atoms[0].x_angstrom,atoms[0].y_angstrom,atoms[0].z_angstrom)==(1.,1.5,2.)
+
+def test_orthogonal_cell_parameters_are_degrees_and_angstrom():
+    structure=CrystalStructure("cell",((2.,0.,0.),(0.,3.,0.),(0.,0.,4.)),(CrystalSite("C","C",(0.,0.,0.)),))
+    a,b,c,alpha,beta,gamma=crystal_cell_parameters(structure)
+    assert (a,b,c)==(2.,3.,4.)
+    assert all(isclose(x,90.,abs_tol=1e-10) for x in (alpha,beta,gamma))
