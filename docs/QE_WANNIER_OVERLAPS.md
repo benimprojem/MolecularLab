@@ -369,3 +369,25 @@ not establish a unique physical identity within exact or near-degenerate
 subspaces; those must be compared as groups using subspace overlap/singular
 values in a later stage. Synthetic tests include a case where greedy row-wise
 selection is suboptimal and a complex-valued three-band permutation.
+
+
+## Band tracking API status
+
+The scalar-spin prototype now exposes:
+
+- `assign_bands_by_overlap(block)`: global one-to-one matching for isolated
+  bands on one directed edge.
+- `track_bands_along_path(blocks, initial_bands=None)`: composes edge
+  permutations along a connected path and optionally tracks a selected set
+  of initial bands.
+- `group_degenerate_bands(energies_ev, tolerance_ev=...)`: forms energy
+  groups whose full spread does not exceed the supplied eV tolerance.
+- `compare_band_subspaces(block, source_bands, target_bands)`: returns
+  principal-overlap singular values for two selected band subspaces.
+
+The subspace comparison uses a dependency-free symmetric Jacobi eigensolver
+on the complex overlap Gram matrix. Singular values quantify subspace
+similarity; they do not establish a unique correspondence between individual
+eigenvectors in a degenerate group. Automatic matching of changing group
+partitions across a path remains a separate follow-up, as do real QE,
+ultrasoft/PAW and spinor validation.
