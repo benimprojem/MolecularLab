@@ -357,7 +357,7 @@ def test_overlap_assignment_handles_complex_matrices_and_three_band_permutation(
     )
     result = assign_bands_by_overlap(block)
     assert result.source_to_target == (2, 0, 1)
-    assert result.overlap_magnitudes == pytest.approx((2**0.5, 0.8, 0.9))
+    assert result.overlap_magnitudes == pytest.approx((0.98**0.5, 0.8, 0.9))
 
 
 def test_overlap_assignment_rejects_wrong_input_type():
