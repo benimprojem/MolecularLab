@@ -20,14 +20,14 @@ from molecular_lab.calculations.fatband_plot import (
 )
 from molecular_lab.calculations.fatband_svg import render_fatband_svg
 from molecular_lab.calculations.qe_wannier import (
-    QEBlochOverlapBlock, QEBlochOverlapData, QEWannierParseError,
+    QEBlochOverlapBlock, QEBlochOverlapData, QEBandOverlapAssignment, QEWannierParseError,
     QEWannierMeshError, QEKPointNeighbor, map_path_kpoints_to_regular_mesh,
     build_regular_mesh_neighbor_links, extract_path_neighbor_links, extract_path_overlap_blocks, render_wannier_nnkpts_block, render_wannier_nnkp, write_wannier_nnkp,
     qe_kpoints_2pi_over_alat_to_crystal,
     QEXMLParseError, QESavedKPointData,
     parse_qe_data_file_schema, read_qe_data_file_schema,
     map_qe_saved_kpoints_to_regular_mesh,
-    parse_wannier_mmn, read_wannier_mmn,
+    parse_wannier_mmn, read_wannier_mmn, assign_bands_by_overlap,
 )
 
 from molecular_lab.calculations.band_tracking import (
@@ -83,8 +83,8 @@ __all__ = [
     "FatBandPlotData", "FatBandPlotPoint", "FatBandPlotSeries", "FatBandSymmetryTick",
     "prepare_fatband_plot_data",
     "render_fatband_svg",
-    "QEBlochOverlapBlock", "QEBlochOverlapData", "QEWannierParseError", "QEWannierMeshError",
-    "parse_wannier_mmn", "read_wannier_mmn", "map_path_kpoints_to_regular_mesh",
+    "QEBlochOverlapBlock", "QEBlochOverlapData", "QEBandOverlapAssignment", "QEWannierParseError", "QEWannierMeshError",
+    "parse_wannier_mmn", "read_wannier_mmn", "assign_bands_by_overlap", "map_path_kpoints_to_regular_mesh",
     "QEKPointNeighbor", "QEWannierProjection", "build_regular_mesh_neighbor_links", "extract_path_neighbor_links", "extract_path_overlap_blocks", "render_wannier_nnkpts_block", "render_wannier_nnkp", "write_wannier_nnkp",
     "qe_kpoints_2pi_over_alat_to_crystal",
     "QEXMLParseError", "QESavedKPointData",
