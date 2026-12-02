@@ -390,6 +390,21 @@ def test_nnkp_renderer_requires_explicit_valid_projections_and_valid_exclusions(
         render_wannier_nnkp(saved, links, (projection,), exclude_bands=(0,))
 
 
+def test_write_wannier_nnkp_writes_rendered_payload(tmp_path):
+    from molecular_lab.calculations.qe_wannier import (
+        QEWannierProjection, parse_qe_data_file_schema,
+        build_regular_mesh_neighbor_links, render_wannier_nnkp, write_wannier_nnkp,
+    )
+    saved = parse_qe_data_file_schema(qe_schema_xml().replace("0.25 0.5 0.75", "0.5 0.0 0.0"))
+    links = build_regular_mesh_neighbor_links(saved.crystal_kpoints)
+    projection = QEWannierProjection((0, 0, 0), 0, 1, 1)
+    expected = render_wannier_nnkp(saved, links, (projection,))
+    destination = tmp_path / "fixture.nnkp"
+    result = write_wannier_nnkp(destination, saved, links, (projection,))
+    assert result == destination
+    assert destination.read_text(encoding="utf-8") == expected
+
+
 def test_render_wannier_nnkpts_block_uses_one_based_indices_and_fixed_count():
     from molecular_lab.calculations.qe_wannier import (
         build_regular_mesh_neighbor_links, render_wannier_nnkpts_block,
