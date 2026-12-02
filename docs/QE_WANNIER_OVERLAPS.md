@@ -599,3 +599,11 @@ The renderer requires the parsed QE XML record; it does not accept an
 unverified coordinate list or sort points. The rendered block can be checked
 with `parse_wannier_win_kpoints()` and
 `validate_wannier_kpoint_order()`.
+
+
+### WOV-25 CI result
+
+Both CI environments passed on
+https://github.com/benimprojem/MolecularLab/actions/runs/46817462855:
+- RDKit enabled: **418 passed, 1 skipped**.
+- Without RDKit: **413 passed, 6 skipped**.
