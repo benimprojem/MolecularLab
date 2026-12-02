@@ -751,3 +751,6 @@ also passed (run https://github.com/benimprojem/MolecularLab/actions/runs/467718
   including distinct G shifts for the same source/target pair.
 - This remains parser/graph integration only; no real QE/Wannier90 overlap
   calculation has been executed.
+- CI passed on final MMN path-selection test commit
+  `d79d56674b93a463c17f9a515049fcdd7611a530`:
+  https://github.com/benimprojem/MolecularLab/actions/runs/46792892591
