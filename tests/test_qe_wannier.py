@@ -359,7 +359,7 @@ def test_nnkp_reciprocal_lattice_is_dual_to_real_lattice():
         QEWannierProjection, parse_qe_data_file_schema,
         build_regular_mesh_neighbor_links, render_wannier_nnkp,
     )
-    saved = parse_qe_data_file_schema(qe_schema_xml())
+    saved = parse_qe_data_file_schema(qe_schema_xml().replace("0.25 0.5 0.75", "0.5 0.0 0.0"))
     text = render_wannier_nnkp(
         saved, build_regular_mesh_neighbor_links(saved.crystal_kpoints),
         (QEWannierProjection((0, 0, 0), 0, 1, 1),),
@@ -379,7 +379,7 @@ def test_nnkp_renderer_requires_explicit_valid_projections_and_valid_exclusions(
         QEWannierMeshError, QEWannierProjection, parse_qe_data_file_schema,
         build_regular_mesh_neighbor_links, render_wannier_nnkp,
     )
-    saved = parse_qe_data_file_schema(qe_schema_xml())
+    saved = parse_qe_data_file_schema(qe_schema_xml().replace("0.25 0.5 0.75", "0.5 0.0 0.0"))
     links = build_regular_mesh_neighbor_links(saved.crystal_kpoints)
     with pytest.raises(QEWannierMeshError, match="projection is required"):
         render_wannier_nnkp(saved, links, ())
