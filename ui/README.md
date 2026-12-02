@@ -7,4 +7,4 @@ Install and launch from the repository root:
     python -m pip install -e ./ui
     python -m molecular_lab_ui
 
-Widgets must call application-layer services; they must not implement scientific algorithms or launch solver processes directly. Next: define project metadata/open contracts and connect existing ordered structure records to a real viewer.
+Widgets must call application-layer services; they must not implement scientific algorithms or launch solver processes directly. See [ROADMAP.md](ROADMAP.md) for the approved UI sequence. Next: UI-02, define project metadata/open contracts and connect existing ordered structure records to a real viewer.

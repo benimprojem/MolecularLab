@@ -1239,4 +1239,6 @@ Latest supporting CI: https://github.com/benimprojem/MolecularLab/actions/runs/4
 
 **Launch:** python -m pip install -e ./ui, then python -m molecular_lab_ui.
 
-**Next:** UI-02 — define a project metadata/open contract and connect the viewer to existing ordered molecular/crystal structure records. Keep Qt out of the domain/calculation modules.
+**Validation:** GitHub Actions run [46845008494](https://github.com/benimprojem/MolecularLab/actions/runs/46845008494) passed: 423 passed, 1 skipped with RDKit; 418 passed, 6 skipped without RDKit. Static UI source compilation is included; Qt itself is not installed by the core CI jobs.
+
+**Next:** UI-02 — define a project metadata/open contract and connect the viewer to existing ordered molecular/crystal structure records. Keep Qt out of the domain/calculation modules. Full sequence: ui/ROADMAP.md.
