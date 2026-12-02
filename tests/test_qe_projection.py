@@ -17,6 +17,46 @@ state # 3: atom 2 (O), wfc 1 (l=1 m=1)
 """
 
 
+def test_parser_allows_multiple_magnetic_components_in_one_atomic_shell():
+    states = """
+    state # 1: atom 1 (Si), wfc 1 (l=0 m=1)
+    state # 2: atom 1 (Si), wfc 2 (l=1 m=1)
+    state # 3: atom 1 (Si), wfc 2 (l=1 m=2)
+    state # 4: atom 1 (Si), wfc 2 (l=1 m=3)
+    """
+    xml = """<ATOMIC_PROJECTIONS>
+      <HEADER NUMBER_OF_BANDS="1" NUMBER_OF_K-POINTS="1"
+              NUMBER_OF_SPIN_COMPONENTS="1" NUMBER_OF_ATOMIC_WFC="4"/>
+      <EIGENSTATES><PROJS>
+        <ATOMIC_WFC index="1">0.5 0.0</ATOMIC_WFC>
+        <ATOMIC_WFC index="2">0.1 0.0</ATOMIC_WFC>
+        <ATOMIC_WFC index="3">0.2 0.0</ATOMIC_WFC>
+        <ATOMIC_WFC index="4">0.3 0.0</ATOMIC_WFC>
+      </PROJS></EIGENSTATES>
+    </ATOMIC_PROJECTIONS>"""
+    data = parse_qe_atomic_proj_xml(xml, states)
+    assert len(data.atomic_wavefunctions) == 4
+    assert [item.wavefunction_index for item in data.atomic_wavefunctions] == [1, 2, 2, 2]
+    assert [item.magnetic_number for item in data.atomic_wavefunctions] == [1, 1, 2, 3]
+
+
+def test_parser_rejects_duplicate_magnetic_component_in_atomic_shell():
+    states = """
+    state # 1: atom 1 (Si), wfc 2 (l=1 m=1)
+    state # 2: atom 1 (Si), wfc 2 (l=1 m=1)
+    """
+    xml = """<ATOMIC_PROJECTIONS>
+      <HEADER NUMBER_OF_BANDS="1" NUMBER_OF_K-POINTS="1"
+              NUMBER_OF_SPIN_COMPONENTS="1" NUMBER_OF_ATOMIC_WFC="2"/>
+      <EIGENSTATES><PROJS>
+        <ATOMIC_WFC index="1">0.5 0.0</ATOMIC_WFC>
+        <ATOMIC_WFC index="2">0.2 0.0</ATOMIC_WFC>
+      </PROJS></EIGENSTATES>
+    </ATOMIC_PROJECTIONS>"""
+    with pytest.raises(ValueError, match="duplicate orbital state"):
+        parse_qe_atomic_proj_xml(xml, states)
+
+
 def test_parse_new_qe_eigenstates_projection_layout():
     xml = """<ATOMIC_PROJECTIONS>
       <HEADER NUMBER_OF_BANDS="2" NUMBER_OF_K-POINTS="1"
