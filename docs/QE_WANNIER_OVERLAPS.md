@@ -260,3 +260,34 @@ validate ordering, unit conversion, D exponents, missing fields, malformed
 XML, k-point count mismatches, and singular cells. This parser is not yet
 validated against a real QE save directory; a version-specific fixture or
 real QE run remains necessary.
+
+
+## Mapping band-path points from parsed QE XML
+
+The QE XML parser can now be passed directly to the regular-mesh path mapper
+through `map_qe_saved_kpoints_to_regular_mesh(saved_kpoints, path_kpoints)`.
+The helper uses `QESavedKPointData.crystal_kpoints`, which were converted from
+QE's Cartesian 2*pi/alat values using the lattice and `alat` parsed from the
+same XML file. It returns zero-based indices in the exact `ks_energies` order;
+it does not sort, wrap, or renumber the saved list.
+
+The six-neighbor graph is built from that same ordered coordinate sequence:
+
+```python
+from molecular_lab.calculations import (
+    build_regular_mesh_neighbor_links,
+    map_qe_saved_kpoints_to_regular_mesh,
+    read_qe_data_file_schema,
+)
+
+saved = read_qe_data_file_schema("prefix.save/data-file-schema.xml")
+path_indices = map_qe_saved_kpoints_to_regular_mesh(saved, band_path_kpoints)
+neighbor_links = build_regular_mesh_neighbor_links(saved.crystal_kpoints)
+```
+
+Both `path_indices` and each link's source/target indices refer to the same
+original QE XML ordering. This integration is covered by a synthetic XML
+fixture with deliberately non-lexicographic k-point order. It does not imply
+that a real QE save directory or `pw2wannier90.x` overlap calculation has
+already been tested. The saved list must still be a complete full regular
+mesh, not a symmetry-reduced irreducible mesh.
