@@ -1037,10 +1037,11 @@ def test_wannier_eig_file_reader_and_degeneracy_path_integration(tmp_path):
     )
 
     eig_path = tmp_path / "seed.eig"
-    eig_path.write_text(
-        "1 1 0.0\\n2 1 0.0001\\n1 2 -0.2\\n2 2 0.2\\n",
-        encoding="utf-8",
-    )
+    eig_path.write_text("""1 1 0.0
+2 1 0.0001
+1 2 -0.2
+2 2 0.2
+""", encoding="utf-8")
     data = read_wannier_eig(eig_path)
     overlap = QEBlochOverlapBlock(
         0, 1, (0, 0, 0), 0,
