@@ -1210,3 +1210,14 @@ link order. Missing, extra, duplicate or mismatched links fail. Synthetic
 tests cover valid reordered graphs, missing edges, incorrect G shifts,
 duplicates and invalid saved-data type. CI pending; WOV-26 remains ACTIVE
 until both test jobs pass.
+
+
+**WOV-26 completion (2026-12-02):** Added and exported
+`validate_qe_neighbor_links(saved_kpoints, neighbor_links, tolerance=1e-8)`.
+It rebuilds the expected regular six-neighbor graph from QE XML coordinates
+and compares full edge identity, including reciprocal G and signed
+direction. CI passed on run
+[46817638826](https://github.com/benimprojem/MolecularLab/actions/runs/46817638826):
+**421 passed, 1 skipped** with RDKit and **416 passed, 6 skipped** without.
+WOV-26 is closed. Actual QE/Wannier90 execution remains the external
+validation blocker for WOV-12/WOV-13.
