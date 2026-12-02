@@ -82,3 +82,39 @@ patch or another direct wavefunction-overlap backend is needed.
 No .nnkp path generator or end-to-end overlap execution is implemented yet.
 The MMN parser remains a format-level foundation tested with synthetic files;
 no real QE/Wannier90 calculation has been run.
+
+## Regular-mesh path compatibility preflight
+
+The parser module now also exports
+`map_path_kpoints_to_regular_mesh(mesh_kpoints, path_kpoints, tolerance=1e-8)`.
+It is a preflight helper for the regular-NSCF-mesh route:
+
+- verifies that the supplied saved k-points form a complete Cartesian product
+  of three fractional reciprocal-coordinate levels;
+- treats coordinates differing by an integer reciprocal-lattice vector as
+  equivalent;
+- maps each requested path point to exactly one saved mesh index;
+- rejects incomplete meshes, duplicate reciprocal-equivalent points, and
+  path points absent from the mesh.
+
+The returned tuple contains zero-based indices in the original saved-mesh
+ordering. It does not generate a QE mesh, read QE XML, create .nnkp files, or
+run pw2wannier90.x. The caller must supply the actual saved k-point order;
+this is important because the MMN block indices refer to that order.
+
+Example:
+
+```python
+from molecular_lab.calculations import map_path_kpoints_to_regular_mesh
+
+path_indices = map_path_kpoints_to_regular_mesh(
+    saved_mesh_kpoints,
+    requested_band_path_kpoints,
+    tolerance=1e-8,
+)
+```
+
+Synthetic tests cover reciprocal-boundary equivalence, a complete 2x2x1
+mesh, incomplete Cartesian products, missing path points, duplicate points,
+and invalid tolerances. This preflight narrows the next implementation step
+but is not yet an end-to-end overlap workflow.
