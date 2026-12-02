@@ -65,6 +65,23 @@ Backend-neutral DFT settings are described in [docs/DFT_SETTINGS.md](docs/DFT_SE
 
 The common execution entry point is `execute_dft_calculation`, with explicit backend selection (`qe` or `gpaw`). SCF returns total energy. A successful fixed-cell RELAX returns the final total energy, a separate optimized `CrystalStructure`, and per-site forces in eV/angstrom. The original structure is not mutated. QE requires a local `pw.x` executable and all referenced UPF files in the caller's `pseudo` directory; its final coordinates and forces must be present in the output before a RELAX result is accepted. GPAW is imported lazily and uses ASE BFGS for ionic optimization. Both backends require an explicit force tolerance for RELAX. Variable-cell optimization is not yet exposed through the common execution API.
 
+### Application dependencies
+
+Dependencies are optional by workflow; importing the core data models does not install or launch scientific backends.
+
+| Component / workflow | Dependencies |
+|---|---|
+| Core chemistry, formula and material models | Python standard library |
+| RDKit graph-identification adapter | Optional **RDKit** |
+| ASE structure bridge and QE input preparation | Optional **ASE** |
+| Quantum ESPRESSO calculations | **ASE**, local QE executables (`pw.x`; additionally `bands.x`, `dos.x` or `projwfc.x` for the requested workflow), and compatible UPF files in `pseudo/` |
+| GPAW calculations | **GPAW + ASE**, with the required GPAW PAW setups available locally |
+| Automated tests | **pytest**; **RDKit** is installed only for the RDKit-enabled test job |
+| Desktop UI | Framework not selected yet; no UI dependency is fixed |
+
+See [the dependency guide](docs/DEPENDENCIES.md) for component boundaries and setup notes.
+
+
 ## 5. Large systems and metamaterials
 
 Large molecular systems require hierarchical fragment construction rather than exhaustive atom-by-atom enumeration. See [docs/LARGE_SYSTEMS.md](docs/LARGE_SYSTEMS.md) and [docs/FRAGMENTS.md](docs/FRAGMENTS.md).
@@ -94,8 +111,3 @@ Metamaterials are modeled as periodic geometries linked to constituent materials
 ## 8. License
 
 This project is distributed under the MIT License. See [LICENSE](LICENSE).
-
-
-### DFT execution update (Rev. 23)
-
-The common DFT execution layer now includes SCF, fixed-cell RELAX and variable-cell VC_RELAX for Quantum ESPRESSO and GPAW. Structural results preserve the original input structure and return optimized structures separately. Requested stress tensors are normalized to GPa with a documented tension-positive sign convention. VC_RELAX requires explicit atomic-force and stress tolerances; GPAW's final stress residual is independently checked after ASE cell-filter optimization. This is an execution prototype, not evidence that a real backend calculation has been run or scientifically converged for any particular material.
