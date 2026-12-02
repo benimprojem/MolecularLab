@@ -852,6 +852,108 @@ def assign_bands_by_overlap(
     return QEBandOverlapAssignment(mapping, scores, total)
 
 
+@dataclass(frozen=True, slots=True)
+class QEBandPathTracking:
+    """Band-index propagation across an ordered sequence of k-point edges."""
+
+    kpoint_indices: tuple[int, ...]
+    bands_by_kpoint: tuple[tuple[int, ...], ...]
+    edge_assignments: tuple[QEBandOverlapAssignment, ...]
+
+    def __post_init__(self) -> None:
+        kpoints = tuple(self.kpoint_indices)
+        bands = tuple(tuple(row) for row in self.bands_by_kpoint)
+        assignments = tuple(self.edge_assignments)
+        if len(kpoints) < 2 or len(bands) != len(kpoints):
+            raise ValueError("path tracking requires matching records for at least two k-points")
+        if len(assignments) != len(kpoints) - 1:
+            raise ValueError("one edge assignment is required between each pair of k-points")
+        if any(isinstance(index, bool) or not isinstance(index, int) or index < 0
+               for index in kpoints):
+            raise ValueError("k-point indices must be non-negative integers")
+        selected_count = len(bands[0])
+        if selected_count < 1 or any(len(row) != selected_count for row in bands):
+            raise ValueError("each path point must contain the same non-zero number of tracked bands")
+        if any(
+            isinstance(index, bool) or not isinstance(index, int) or index < 0
+            for row in bands for index in row
+        ):
+            raise ValueError("tracked band indices must be non-negative integers")
+        if any(not isinstance(item, QEBandOverlapAssignment) for item in assignments):
+            raise ValueError("edge_assignments must contain QEBandOverlapAssignment records")
+        for edge_index, assignment in enumerate(assignments):
+            if any(index >= len(assignment.source_to_target) for index in bands[edge_index]):
+                raise ValueError("tracked source band is outside an edge assignment")
+            if bands[edge_index + 1] != tuple(
+                assignment.source_to_target[index] for index in bands[edge_index]
+            ):
+                raise ValueError("tracked bands do not match composed edge assignments")
+        object.__setattr__(self, "kpoint_indices", kpoints)
+        object.__setattr__(self, "bands_by_kpoint", bands)
+        object.__setattr__(self, "edge_assignments", assignments)
+
+
+def track_bands_along_path(
+    overlap_blocks: Sequence[QEBlochOverlapBlock],
+    *,
+    initial_bands: Sequence[int] | None = None,
+) -> QEBandPathTracking:
+    """Compose maximum-overlap edge permutations along a connected k-path.
+
+    Each block must represent the next directed edge in path order. The
+    returned bands_by_kpoint rows follow the selected initial band identities
+    through every edge. By default all bands are tracked; initial_bands may
+    select a unique subset of zero-based starting band indices.
+    """
+    if isinstance(overlap_blocks, (str, bytes)) or not overlap_blocks:
+        raise QEWannierMeshError("overlap_blocks cannot be empty")
+    blocks = tuple(overlap_blocks)
+    if any(not isinstance(block, QEBlochOverlapBlock) for block in blocks):
+        raise QEWannierMeshError("overlap_blocks must contain QEBlochOverlapBlock records")
+    number_of_bands = blocks[0].number_of_bands
+    for edge_index, block in enumerate(blocks):
+        if block.number_of_bands != number_of_bands:
+            raise QEWannierMeshError(
+                f"overlap matrix dimensions differ at path edge {edge_index}"
+            )
+        if edge_index and blocks[edge_index - 1].neighbor_kpoint_index != block.kpoint_index:
+            raise QEWannierMeshError(
+                f"path edges are disconnected between edge {edge_index - 1} and {edge_index}"
+            )
+
+    if initial_bands is None:
+        tracked = tuple(range(number_of_bands))
+    else:
+        if isinstance(initial_bands, (str, bytes)):
+            raise QEWannierMeshError("initial_bands must contain unique zero-based band indices")
+        tracked = tuple(initial_bands)
+        if not tracked:
+            raise QEWannierMeshError("initial_bands cannot be empty")
+        if any(
+            isinstance(index, bool) or not isinstance(index, int)
+            or index < 0 or index >= number_of_bands
+            for index in tracked
+        ):
+            raise QEWannierMeshError("initial_bands contains an out-of-range band index")
+        if len(set(tracked)) != len(tracked):
+            raise QEWannierMeshError("initial_bands must not contain duplicates")
+
+    kpoint_indices = [blocks[0].kpoint_index]
+    bands_by_kpoint = [tracked]
+    assignments = []
+    current = tracked
+    for block in blocks:
+        assignment = assign_bands_by_overlap(block)
+        current = tuple(assignment.source_to_target[index] for index in current)
+        assignments.append(assignment)
+        bands_by_kpoint.append(current)
+        kpoint_indices.append(block.neighbor_kpoint_index)
+
+    return QEBandPathTracking(
+        tuple(kpoint_indices), tuple(bands_by_kpoint), tuple(assignments)
+    )
+
+
 def parse_wannier_mmn(text: str) -> QEBlochOverlapData:
     """Parse a Wannier90 .mmn file produced by QE pw2wannier90.x.
 
