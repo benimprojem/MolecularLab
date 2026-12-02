@@ -37,9 +37,10 @@ CI:
 - [x] Add QE input-deck and GPAW parameter previews using existing preparation adapters; no solver is launched
 - [ ] Add explicit working-directory, executable and pseudopotential-file preflight before enabling job submission
 - [x] Bind controls to existing `DFTCalculationSettings`, `BandPath` and `DOSSettings` domain records
-- [ ] Reuse structure-aware and backend-specific validation; do not duplicate it in Qt forms
-- [ ] Show declared solver capability separately from actual backend availability
-- [ ] Preview generated input decks and working directory before submission
+- [x] Reuse structure-aware and backend-specific validation from the domain/input adapters; do not duplicate it in Qt forms
+- [x] Show declared solver capability separately from actual backend/package availability
+- [x] Preview generated backend input decks/parameters through existing adapters
+- [ ] Add working-directory and file-presence preview before submission
 - [ ] Do not launch calculations from setup forms
 
 ## UI-04 — Job manager

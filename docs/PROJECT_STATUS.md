@@ -1351,3 +1351,22 @@ selected, without requiring GPAW execution.
 CI on commit aed975b9dcfe2d1225611d51290de98b89a38daa:
 core tests **438 passed, 2 skipped** with RDKit; **433 passed, 7 skipped**
 without. Desktop smoke [46901142692](https://github.com/benimprojem/MolecularLab/actions/runs/46901142692) passed.
+
+## UI-03B — Backend input preview (2026-12-02)
+
+Added **Preview Backend Input**. QE previews use the existing
+`prepare_pw_input` and the existing `bands.x`, `dos.x`, and `projwfc.x`
+input helpers. BANDS and DOS previews show their SCF prerequisite and follow-on
+input stages. GPAW preview uses `prepare_gpaw_input` and displays the prepared
+calculator parameters. ASE is an optional UI extra (`ui[input-preview]`).
+
+The preview never launches a solver. It does not check executable versions,
+UPF file contents, PAW setup availability, convergence or scientific
+suitability. These checks belong to the next UI-03 preflight slice.
+
+CI on commit c77a7d90a2fdc4815363f745a8e3901077e9085f:
+Qt/OpenGL + input-preview tests **2 passed** in run
+[46904066473](https://github.com/benimprojem/MolecularLab/actions/runs/46904066473).
+Core tests **438 passed, 2 skipped** with RDKit and **433 passed, 7 skipped**
+without RDKit in run
+[46904066448](https://github.com/benimprojem/MolecularLab/actions/runs/46904066448).
