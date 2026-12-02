@@ -844,9 +844,7 @@ def test_analyze_degenerate_band_path_tracks_degeneracy_splitting_without_forced
     assert len(result.edge_subspace_comparisons) == 1
     comparisons = result.edge_subspace_comparisons[0]
     assert tuple(item.target_bands for item in comparisons) == ((0,), (1,))
-    assert tuple(item.singular_values for item in comparisons) == pytest.approx(
-        ((1.0,), (1.0,))
-    )
+    assert tuple(item.singular_values for item in comparisons) == ((1.0,), (1.0,))
 
 
 def test_analyze_degenerate_band_path_tracks_degeneracy_merging():
