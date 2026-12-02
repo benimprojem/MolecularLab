@@ -1489,3 +1489,13 @@ The renderer is dependency-free, emits SVG, preserves source values, and labels
 energy and DOS units. Tests parse generated SVG from synthetic records; these
 are visualization fixtures, not solver results. The Results dock is not yet
 connected to these plots. Fat-band remains on its existing path-aware renderer.
+
+
+The Results panel's **Plot** tab now scans a job's output list for the supported
+versioned electronic-structure artifacts and renders band structure, DOS or
+PDOS SVGs. Relative output paths are resolved against the project root.
+Fat-band is intentionally not auto-rendered because the current dataset alone
+does not carry the required explicit reciprocal-space path and lattice input.
+
+The UI integration tests use a synthetic DOS artifact. Python tests passed on
+commit \`0e0f4c7d\` (run [46935816807](https://github.com/benimprojem/MolecularLab/actions/runs/46935816807)); the follow-up relative-path handling and documentation are in CI.
