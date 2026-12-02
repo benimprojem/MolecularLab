@@ -250,7 +250,7 @@ def test_qe_kpoint_cartesian_to_crystal_conversion_for_orthorhombic_cell():
         ((4.0, 0.0, 0.0), (0.0, 6.0, 0.0), (0.0, 0.0, 8.0)),
         alat_bohr=4.0,
     )
-    assert converted == pytest.approx(((0.25, 0.75, 1.5),))
+    assert converted[0] == pytest.approx((0.25, 0.75, 1.5))
 
 
 def test_qe_kpoint_cartesian_to_crystal_conversion_handles_triclinic_cell():
@@ -263,7 +263,7 @@ def test_qe_kpoint_cartesian_to_crystal_conversion_handles_triclinic_cell():
         ((2.0, 0.0, 0.0), (1.0, 3.0, 0.0), (0.0, 0.0, 4.0)),
         alat_bohr=2.0,
     )
-    assert converted == pytest.approx(((0.25, 0.875, 1.5),))
+    assert converted[0] == pytest.approx((0.25, 0.875, 1.5))
 
 
 def test_qe_kpoint_cartesian_to_crystal_rejects_singular_lattice():
