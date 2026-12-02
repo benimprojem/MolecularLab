@@ -1186,3 +1186,16 @@ XML crystal-coordinate sequence into an explicit Wannier90 `.win`
 round-trip-safe 16-significant-digit formatting. Tests parse the rendered
 block back and validate it against the QE XML sequence. CI pending; WOV-25
 remains ACTIVE until both test jobs pass.
+
+
+**WOV-25 completion (2026-12-02):** Added and exported
+`render_wannier_win_kpoints(saved_kpoints)`. It renders the QE XML
+crystal-coordinate list as an explicit `.win` kpoints block with unchanged
+ordering and 16-significant-digit coordinate formatting. The synthetic
+round-trip test parses the block and confirms it validates against the same
+QE XML record. CI passed on run
+[46817462855](https://github.com/benimprojem/MolecularLab/actions/runs/46817462855):
+**418 passed, 1 skipped** with RDKit and **413 passed, 6 skipped** without.
+WOV-25 is closed. The explicit QE → `.win` → parser → order-validator
+round-trip is now covered; WOV-12/WOV-13 remain blocked on actual external
+QE/Wannier90 execution.
