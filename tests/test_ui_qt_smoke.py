@@ -14,6 +14,8 @@ from molecular_lab.structures.molecule import MolecularAtom, MolecularBond, Mole
 from molecular_lab.calculations.dft_settings import DFTTask, DFTOutput
 from molecular_lab_ui.widgets.structure_viewer import StructureViewer
 from molecular_lab_ui.widgets.calculation_setup import CalculationSetupPanel
+from molecular_lab_ui.main_window import MainWindow
+from molecular_lab_ui.project import Project
 
 def test_qt_structure_viewer_creates_and_renders_3d_widget():
     app = QApplication.instance() or QApplication([])
@@ -72,3 +74,19 @@ def test_qt_structure_viewer_creates_and_renders_3d_widget():
     assert dos.dos.energy_min_ev == -10.0
     assert DFTOutput.PROJECTED_DOS in dos.requested_outputs
     viewer.close()
+
+def test_main_window_routes_molecular_project_structure_to_viewer(tmp_path):
+    from molecular_lab.structures.io import write_molecular_structure
+    molecule = MolecularStructure(
+        "h2",
+        (MolecularAtom("H1","H",(0.0,0.0,0.0)), MolecularAtom("H2","H",(0.74,0.0,0.0))),
+        (MolecularBond("H1","H2"),),
+    )
+    path = write_molecular_structure(molecule, tmp_path / "structures" / "h2.json")
+    window = MainWindow()
+    window._project = Project(tmp_path, "molecule project", (path,))
+    window._structure_panel.selector.addItem(path.name, str(path))
+    window._load_selected_structure(0)
+    assert window._structure_viewer.table.rowCount() == 2
+    assert window._calculation_setup._structure is None
+    window.close()
