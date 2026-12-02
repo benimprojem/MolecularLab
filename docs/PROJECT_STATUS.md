@@ -1332,3 +1332,22 @@ but does not block UI-02.
 
 **Next:** UI-03 calculation setup, based on existing `DFTCalculationSettings`
 and solver capability/availability contracts.
+
+## UI-03A — Calculation settings form (2026-12-02)
+
+Added a Calculation Setup dock with backend/task selectors, exchange-correlation
+identifier, cutoff/unit, k-point mesh, spin/SOC, smearing, convergence fields,
+QE pseudopotential reference table, BANDS path editor and DOS/PDOS settings.
+The form constructs existing `DFTCalculationSettings`, `BandPath` and
+`DOSSettings` objects and reuses structure-aware k-mesh/pseudopotential checks.
+It reports declared task subsets separately from local executable/package
+presence.
+
+The form does not submit calculations and does not yet generate backend input
+decks or claim runtime preflight passed. Those are the next UI-03 slice.
+The Qt/OpenGL smoke test also constructs an SCF settings object with GPAW
+selected, without requiring GPAW execution.
+
+CI on commit aed975b9dcfe2d1225611d51290de98b89a38daa:
+core tests **438 passed, 2 skipped** with RDKit; **433 passed, 7 skipped**
+without. Desktop smoke [46901142692](https://github.com/benimprojem/MolecularLab/actions/runs/46901142692) passed.

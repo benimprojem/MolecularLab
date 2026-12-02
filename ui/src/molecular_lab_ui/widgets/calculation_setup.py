@@ -77,6 +77,7 @@ class CalculationSetupPanel(QWidget):
         self.pseudo_table.setHorizontalHeaderLabels(("Element","UPF file","Family","Source"))
         self.pseudo_table.horizontalHeader().setStretchLastSection(True)
         pseudo_box=QGroupBox("QE pseudopotential references (required for QE; not used by GPAW)")
+        self.pseudo_box=pseudo_box
         pseudo_layout=QVBoxLayout(pseudo_box);pseudo_layout.addWidget(self.pseudo_table)
         root.addWidget(pseudo_box)
 
@@ -134,6 +135,7 @@ class CalculationSetupPanel(QWidget):
         self.task.setCurrentIndex(idx if idx>=0 else 0)
         self.task.blockSignals(False)
         self._update_task_sections()
+        self.pseudo_box.setVisible(backend == "qe")
         self._refresh_backend_status()
 
     def _update_task_sections(self,*_):

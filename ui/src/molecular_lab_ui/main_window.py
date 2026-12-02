@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from PySide6.QtCore import QDir, Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QFileDialog, QFileSystemModel, QDockWidget, QLabel, QMainWindow, QMessageBox, QTreeView, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFileDialog, QFileSystemModel, QDockWidget, QLabel, QMainWindow, QMessageBox, QScrollArea, QTreeView, QVBoxLayout, QWidget
 from molecular_lab.structures.io import read_crystal_structure
 from molecular_lab_ui.project import Project, initialize_project
 from molecular_lab_ui.widgets.job_panel import JobPanel
@@ -52,7 +52,10 @@ class MainWindow(QMainWindow):
         self._calculation_setup.settingsValidated.connect(self._on_settings_validated)
         dock = QDockWidget("Calculation Setup", self)
         dock.setObjectName("calculationSetupDock")
-        dock.setWidget(self._calculation_setup)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(self._calculation_setup)
+        dock.setWidget(scroll)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
         self.tabifyDockWidget(self._structure_dock, dock)
 

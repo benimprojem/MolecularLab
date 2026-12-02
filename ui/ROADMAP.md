@@ -28,10 +28,14 @@ CI:
 
 **Scope:** read-only viewing only. Structure editing, cell editing, bond inference and geometry optimization are not part of UI-02. Windows/macOS manual visual smoke is recommended.
 
-## UI-03 — Calculation setup: NEXT
+## UI-03 — Calculation setup: ACTIVE
 
-- [ ] Create calculation setup workspace for supported SCF, RELAX, VC_RELAX, BANDS and DOS/PDOS flows
-- [ ] Bind controls to existing `DFTCalculationSettings`, `BandPath` and `DOSSettings` domain records
+- [x] Add a Calculation Setup dock with backend/task selection and fields bound to the existing DFT settings model
+- [x] Build SCF/RELAX/VC_RELAX/BANDS/DOS settings objects; QE exposes PDOS as an optional DOS output
+- [x] Show installed executable/package status separately from declared backend capability
+- [x] Validate k-mesh and QE pseudopotential element coverage using the domain settings API
+- [ ] Add backend-specific input-deck preview and runtime preflight for supported workflows
+- [x] Bind controls to existing `DFTCalculationSettings`, `BandPath` and `DOSSettings` domain records
 - [ ] Reuse structure-aware and backend-specific validation; do not duplicate it in Qt forms
 - [ ] Show declared solver capability separately from actual backend availability
 - [ ] Preview generated input decks and working directory before submission
