@@ -621,3 +621,11 @@ The validator reports missing and unexpected edges and rejects duplicates.
 Use it before rendering `.nnkp` when the neighbor graph was assembled or
 modified outside `build_regular_mesh_neighbor_links()`. This is a structural
 mesh check and does not substitute for running `pw2wannier90.x`.
+
+
+### WOV-26 CI result
+
+Both CI environments passed on
+https://github.com/benimprojem/MolecularLab/actions/runs/46817638826:
+- RDKit enabled: **421 passed, 1 skipped**.
+- Without RDKit: **416 passed, 6 skipped**.
