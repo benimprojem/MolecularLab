@@ -865,7 +865,8 @@ above; do not rewrite completed history merely to make the board look current.
 - **Last completed item:** WOV-17 — `.eig`/`.mmn` dimension compatibility guard.
 - **Last completed item:** WOV-18 — integrated parsed-file path analysis.
 - **Last completed item:** WOV-19 — `.amn` projection parser and reader.
-- **Current active item:** WOV-20 — validate `.amn` dimensions against `.eig`/`.mmn` datasets.
+- **Last completed item:** WOV-20 — three-file `.amn`/`.eig`/`.mmn` dimension compatibility.
+- **Current active item:** WOV-21 — match `.amn` Wannier projection count to explicit `.nnkp` projection definitions.
 - **WOV-20 commits:** `4264af12cca66bae7b20d74dc0bdefbc25548c2a` (validator), `05a7cfab47da7155ef9918d16c197e9e3f30b947` (tests), `077c1be8ad439f4b5759f401ac4f6f389d5e1937` (fixture correction), `70206a81d4125ed06aeada271034813e5edfa7e2` (technical docs).
 - **WOV-19 commits:** `abcd09a059494c88417d96368d4ee19d90048ae6` (parser/model), `3fbdb9de05402dfbf24139d3a20ee79bf5852a39` (tests), `82427f0b83b254888c684cd33d5ebff5ee81c0ad` (exports), `0e3a8466635b1fb981c82bcba10ef70841e62e1b` (reader/public API tests), `aa26734469a3d15f3d2b652320c5401f3f745468` and `6a9ee28490e02a0f8b3ceac6d4d8186ba88eb3e3` (docs).
 - **WOV-18 implementation commits:** `192739d271a2a6b61c173bd7a5cc0f9ffc31ac1d` (orchestration helper), `682998f0e67360a36d9738dc29deb6ad51d65f57` (tests), `3a349fea1c817807d308cb43f502daaa80d53fc6` (public export), `0b2359e7d84af81ffe1afdce8c02c1a48158084f` (technical docs).
@@ -882,7 +883,7 @@ above; do not rewrite completed history merely to make the board look current.
   — RDKit enabled: 400 passed, 1 skipped; without RDKit: 395 passed, 6 skipped.
 - **Real calculation status:** no real QE/Wannier90 calculation has been run.
   Do not request or imply that a real QE XML fixture already exists.
-- **No-repeat rule:** WOV-01 through WOV-11 and WOV-15 through WOV-19 are closed. Reopen only for a reproducible regression; WOV-20 is a new cross-file validation task. Reopen only if a
+- **No-repeat rule:** WOV-01 through WOV-11 and WOV-15 through WOV-20 are closed. Reopen only for a reproducible regression; WOV-21 is a new projection-definition consistency task. Reopen only if a
   reproducible regression or newly discovered interface incompatibility is
   recorded, and link it to a new issue/task rather than silently restarting it.
 
@@ -1083,3 +1084,15 @@ to accept optional parsed `.amn` data. It now verifies `.amn` band and
 k-point counts against `.eig`/`.mmn`, and rejects a Wannier projection
 count larger than the band count. Tests cover matching three-file datasets,
 band mismatch, k-point mismatch and invalid projection count. CI pending.
+
+
+**WOV-20 completion (2026-12-02):** Extended
+`validate_wannier_dataset_compatibility(eigenvalues, overlaps, projections=None)`
+to validate optional `.amn` data against `.eig` and `.mmn`. It checks
+band count, k-point count and `num_wann <= num_bands`, with descriptive
+errors. Synthetic tests cover a matching three-file set, AMN band mismatch,
+AMN k-point mismatch and excessive projection count.
+CI passed on run
+[46806494117](https://github.com/benimprojem/MolecularLab/actions/runs/46806494117):
+**402 passed, 1 skipped** with RDKit and **397 passed, 6 skipped** without.
+WOV-20 is closed; WOV-21 is active.
