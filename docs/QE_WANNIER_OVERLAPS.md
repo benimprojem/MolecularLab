@@ -155,3 +155,35 @@ The graph implementation and public exports pass both CI environments:
 A singleton reciprocal axis is treated as one full-period step (gap 1.0),
 which yields the expected distinct +G and -G self-links. The graph is
 therefore covered for one-point, two-point and nontrivial axis dimensions.
+
+## Serializing the regular-mesh neighbor block
+
+The module now exports `render_wannier_nnkpts_block(neighbor_links, number_of_kpoints=...)`.
+It serializes the in-memory graph as the Wannier90 `begin nnkpts` / `end nnkpts`
+block, converting Python's zero-based indices to the one-based indices used by
+the file format.
+
+The renderer checks source/target index bounds, duplicate links, and the
+fixed positive neighbor count required for every source k-point. It emits the
+neighbor count once, followed by source index, target index, and the three
+integer reciprocal-shift components for each directed link.
+
+Example:
+
+```python
+from molecular_lab.calculations import (
+    build_regular_mesh_neighbor_links,
+    render_wannier_nnkpts_block,
+)
+
+links = build_regular_mesh_neighbor_links(saved_fractional_kpoints)
+nnkpts = render_wannier_nnkpts_block(
+    links,
+    number_of_kpoints=len(saved_fractional_kpoints),
+)
+```
+
+This returns only the `nnkpts` block, not a complete `.nnkp` file. Required
+lattice, k-point, projection, and excluded-band blocks still need to be
+assembled from verified QE/Wannier90 inputs. The zero-projection strategy
+must not be assumed valid until the installed QE interface is tested.
