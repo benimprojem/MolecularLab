@@ -64,8 +64,8 @@ CI:
 
 - [x] Read persisted execution summaries and preserve units/provenance
 - [x] Link job selection to the Results dock
-- [ ] Persist band structure, DOS, PDOS and fat-band data in versioned result artifacts
-- [ ] Render band structure / DOS / PDOS and reuse existing fat-band plot-data + SVG renderer
+- [x] Add versioned JSON persistence/readback for band structure, DOS, PDOS and fat-band domain records (UI-05B data layer)
+- [ ] Connect persisted datasets to the Results UI; render band structure / DOS / PDOS and reuse existing fat-band plot-data + SVG renderer
 - [ ] Add synchronized selection and material/result comparison
 
 ## UI-06 — Material discovery
@@ -82,3 +82,5 @@ CI:
 - Long-running work never blocks the Qt event loop.
 - Numerical results require units, method, provenance and convergence status.
 - Placeholder/mock output must never be represented as a completed scientific calculation.
+
+**UI-05B (2026-12-02):** Added `molecular_lab.calculations.result_artifacts` with the versioned `molecular-lab-electronic-structure/v1` JSON format. Supports band structures, DOS, PDOS and fat-band datasets using an explicit type whitelist, domain-record reconstruction/validation, strict JSON (no NaN/Infinity), provenance metadata, and atomic file replacement. Round-trip tests use synthetic data. No solver output was generated.
