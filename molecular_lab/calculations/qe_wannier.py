@@ -2026,6 +2026,20 @@ def validate_wannier_win_kpoint_order(
     )
 
 
+
+def render_wannier_win_kpoints(saved_kpoints: QESavedKPointData) -> str:
+    """Render the QE XML k-point sequence as an explicit Wannier90 .win block."""
+    if not isinstance(saved_kpoints, QESavedKPointData):
+        raise TypeError("saved_kpoints must be QESavedKPointData from the QE XML parser")
+    lines = ["begin kpoints"]
+    lines.extend(
+        "  " + "  ".join(f"{coordinate:.16g}" for coordinate in point)
+        for point in saved_kpoints.crystal_kpoints
+    )
+    lines.append("end kpoints")
+    return "\n".join(lines) + "\n"
+
+
 def read_qe_data_file_schema(path: str | Path) -> QESavedKPointData:
     """Read QE data-file-schema.xml and extract ordered reciprocal k-points."""
     try:
