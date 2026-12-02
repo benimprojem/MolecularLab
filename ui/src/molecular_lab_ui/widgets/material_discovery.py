@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-import shutil
 
 from PySide6.QtWidgets import (
     QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
@@ -160,4 +159,4 @@ class MaterialDiscoveryPanel(QWidget):
                 f"  Source: {prop.source or 'not recorded'}",
                 f"  Method: {prop.method or 'not recorded'}",
             ))
-        self.details.setPlainText("\\n".join(lines))
+        self.details.setPlainText("\n".join(lines))
