@@ -1,5 +1,5 @@
 """Unit tests for crystal-to-renderer coordinate and cell conversion."""
-from math import isclose
+import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ui" / "src"))\nfrom math import isclose
 from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
 from molecular_lab_ui.structure_adapter import crystal_cell_parameters, crystal_to_render_atoms
 
