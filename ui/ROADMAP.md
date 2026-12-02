@@ -70,12 +70,13 @@ CI:
 - [x] Integrate existing fat-band plot-data + SVG renderer using explicitly persisted BandPath + lattice context
 - [x] Synchronize selected job with the Results panel; add multi-job persisted-result comparison with energy deltas only when recorded backend/task/structure/method/settings match
 
-## UI-06 — Material discovery
+## UI-06 — Material discovery: ACTIVE (UI-06A local catalog MVP implemented)
 
-- [ ] Formula and element filters
-- [ ] Property/target constraints
-- [ ] Candidate list and details
-- [ ] Clearly distinguish generated, calculated, literature and experimentally validated evidence
+- [x] Formula and element filters
+- [x] Numeric property range constraint with exact-unit matching (first UI increment supports one active property constraint)
+- [x] Candidate list and provenance/details view
+- [x] Clearly distinguish generated, calculated, literature and experimentally validated evidence
+- [ ] UI-06B: add maintained external material-source adapters/search, with source licensing, caching and API-key policy decided before integration
 
 ## Guardrails
 
@@ -98,4 +99,7 @@ CI:
 
 ## UI-06 — Material discovery: STARTED
 
-**UI-06A (2026-12-03):** Implemented `molecular_lab/materials/catalog.py` with versioned `molecular-lab-material-catalog/v1` records, property units, source/method and evidence categories; added the Material Discovery dock with catalog import, formula/required-element filters, optional numeric property bounds, candidate list and provenance detail view. Project catalog path is `.molecular-lab/materials.json`. Missing properties remain unknown; no external source or scientific value is invented. Schema documented in `docs/MATERIAL_CATALOG_FORMAT.md`. UI-06A code is in place; its new regression tests and the collective UI test pass are still pending.
+**UI-06A (2026-12-03):** Implemented `molecular_lab/materials/catalog.py` with versioned `molecular-lab-material-catalog/v1` records, property units, source/method and evidence categories; added the Material Discovery dock with catalog import, formula/required-element filters, optional numeric property bounds, candidate list and provenance detail view. Project catalog path is `.molecular-lab/materials.json`. Missing properties remain unknown; no external source or scientific value is invented. Schema documented in `docs/MATERIAL_CATALOG_FORMAT.md`. UI-06A code is in place. Python tests passed on commit `f5769430` (run [46994807348](https://github.com/benimprojem/MolecularLab/actions/runs/46994807348)); desktop Qt/OpenGL smoke passed on the same commit (run [46994807272](https://github.com/benimprojem/MolecularLab/actions/runs/46994807272)). Catalog-specific regression coverage will be added in the agreed collective test pass.
+
+
+**UI-03/04/05 CI closure:** Python tests passed after the queued-cancel assertion fix (run [46994511119](https://github.com/benimprojem/MolecularLab/actions/runs/46994511119)); Qt/OpenGL desktop smoke passed (run [46994511195](https://github.com/benimprojem/MolecularLab/actions/runs/46994511195)). The first failing smoke run was a test-string mismatch, not a cancellation-state defect; the assertion was corrected and rerun successfully.
