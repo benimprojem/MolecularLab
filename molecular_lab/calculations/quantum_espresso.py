@@ -395,9 +395,9 @@ def prepare_qe_fatband_projection_input(
         raise QuantumEspressoInputError(
             "fat-band projection requires a BANDS task with a structured BandPath"
         )
-    if settings.spin_polarized or settings.spin_orbit_coupling:
+    if settings.spin_orbit_coupling:
         raise QuantumEspressoInputError(
-            "fat-band execution currently supports non-spin-polarized scalar projections only"
+            "fat-band projections do not yet support non-collinear/SOC spinor data"
         )
     prefix = _token(prefix, "prefix")
     text = "\n".join([
@@ -414,6 +414,7 @@ def prepare_qe_fatband_projection_input(
         warnings=(
             "projwfc.x must read the same completed pw.x BANDS wavefunctions used by bands.x.",
             "atomic_proj.xml contains raw per-state projections; these are distinct from energy-binned PDOS.",
+            "Collinear spin-polarized calculations retain separate spin-up and spin-down channels.",
             "The caller must preserve original QE eigenstate ordering when joining weights to energies.",
         ),
     )
