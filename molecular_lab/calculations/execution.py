@@ -29,7 +29,8 @@ from molecular_lab.calculations.qe_output import (
     parse_qe_total_dos, parse_qe_projected_dos,
 )
 from molecular_lab.materials.electronic_structure import (
-    BandChannelData, BandStructureData, DensityOfStatesChannel, DensityOfStatesData, KPoint, ProjectedDensityOfStatesData,
+    BandChannelData, BandStructureData, DensityOfStatesChannel, DensityOfStatesData, KPoint,
+    ProjectedDensityOfStatesData, ProjectedDOSComponent, ProjectedDOSRecord,
 )
 from molecular_lab.calculations.qe_projection import (
     parse_qe_atomic_proj_xml, parse_qe_projwfc_band_output,
@@ -627,6 +628,79 @@ def execute_gpaw(
                         "GPAW PAW setups are selected from the local installation.",
                     ),
                 )
+                projected_data = None
+                if DFTOutput.PROJECTED_DOS in settings.requested_outputs:
+                    records = []
+                    spin_specs = (
+                        ((0, "spin_up"), (1, "spin_down"))
+                        if settings.spin_polarized else ((None, "total"),)
+                    )
+                    component_labels = {
+                        0: ("s",),
+                        1: ("p_y", "p_z", "p_x"),
+                        2: ("d_xy", "d_yz", "d_3z2-r2", "d_zx", "d_x2-y2"),
+                        3: tuple(f"f_m{m}" for m in range(7)),
+                    }
+                    for atom_index, site in enumerate(structure.sites):
+                        for angular_momentum in range(4):
+                            for spin_index, spin_label in spin_specs:
+                                component_values = []
+                                available = True
+                                for component_index in range(2 * angular_momentum + 1):
+                                    try:
+                                        values = dos_calculator.raw_pdos(
+                                            energies,
+                                            a=atom_index,
+                                            l=angular_momentum,
+                                            m=component_index,
+                                            spin=spin_index,
+                                            width=dos_settings.broadening_ev,
+                                        )
+                                    except (IndexError, KeyError, ValueError):
+                                        available = False
+                                        break
+                                    component_values.append(tuple(float(v) for v in values)
+                                if not available:
+                                    continue
+                                components = tuple(
+                                    ProjectedDOSComponent(
+                                        component_index=m,
+                                        component_label=component_labels[angular_momentum][m],
+                                        density_states_per_ev=values,
+                                    )
+                                    for m, values in enumerate(component_values)
+                                )
+                                local_values = tuple(
+                                    sum(values[i] for values in component_values)
+                                    for i in range(len(energies))
+                                )
+                                records.append(ProjectedDOSRecord(
+                                    atom_index=atom_index + 1,
+                                    element=site.element,
+                                    wavefunction_index=angular_momentum + 1,
+                                    angular_momentum=angular_momentum,
+                                    spin_channel=spin_label,
+                                    local_dos_states_per_ev=local_values,
+                                    components=components,
+                                ))
+                    if not records:
+                        raise ValueError(
+                            "GPAW returned no atomic-orbital PDOS; check the installed PAW setups and GPAW DOSCalculator API"
+                        )
+                    projected_data = ProjectedDensityOfStatesData(
+                        energies_ev=tuple(float(value) for value in energies),
+                        records=tuple(records),
+                        fermi_level_ev=fermi_level,
+                        method="GPAW DOSCalculator raw_pdos atomic-orbital projections",
+                        backend="gpaw",
+                        backend_version=str(gpaw_version),
+                        notes=(
+                            "Atomic orbital projections use GPAW PAW projectors and are not a complete orthonormal decomposition.",
+                            "Each record is one atom and angular-momentum shell; component curves use GPAW's documented m ordering.",
+                            "wavefunction_index is a shell ordinal for this backend, not a QE pseudopotential wavefunction index.",
+                            f"Gaussian broadening width: {dos_settings.broadening_ev:g} eV.",
+                        ),
+                    )
                 return DFTExecutionResult(
                     "gpaw", DFTExecutionStatus.SUCCEEDED,
                     "GPAW SCF and total DOS post-processing completed.",
@@ -634,6 +708,7 @@ def execute_gpaw(
                     converged=scf_state is True,
                     backend_version=str(gpaw_version),
                     density_of_states=dos_data,
+                    projected_density_of_states=projected_data,
                 )
             return DFTExecutionResult(
                 "gpaw", DFTExecutionStatus.SUCCEEDED,
