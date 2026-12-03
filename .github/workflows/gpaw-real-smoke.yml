@@ -11,7 +11,7 @@ on:
       - "examples/gpaw_silicon_bands.py"
       - "examples/gpaw_silicon_kmesh.py"
       - "examples/gpaw_alpha_fe_spin_bands.py"
-      - "examples/gpaw_h2_molecular_relax.py"
+      - "examples/gpaw_h2_molecular_relax.py"\n      - "examples/gpaw_h2_vibrations.py"\n      - "molecular_lab/calculations/vibrations.py"
       - "molecular_lab/calculations/molecular_dft.py"
       - "molecular_lab/calculations/gpaw.py"
       - "molecular_lab/calculations/execution.py"
@@ -87,7 +87,7 @@ jobs:
         run: |
           python examples/gpaw_h2_molecular_relax.py
 
-      - name: Upload real solver outputs and logs
+      - name: Run real GPAW PBE H2 harmonic vibrations\n        env:\n          OMP_NUM_THREADS: "1"\n          OPENBLAS_NUM_THREADS: "1"\n        run: |\n          python examples/gpaw_h2_vibrations.py\n\n      - name: Upload real solver outputs and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -98,6 +98,6 @@ jobs:
             calculations/gpaw-silicon-bands/
             calculations/gpaw-silicon-kmesh/
             calculations/gpaw-alpha-fe-spin-bands/
-            calculations/gpaw-h2-molecular/
+            calculations/gpaw-h2-molecular/\n            calculations/gpaw-h2-vibrations/
           if-no-files-found: warn
           retention-days: 30
