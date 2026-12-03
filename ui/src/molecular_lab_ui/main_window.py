@@ -242,7 +242,8 @@ class MainWindow(QMainWindow):
         try:
             if not destination.exists():
                 write_crystal_structure(structure, destination)
-            self._project = self._project.add_structure_file(destination)
+            if destination.resolve() not in set(self._project.structure_files):
+                self._project = self._project.add_structure_file(destination)
         except (OSError, ValueError, FileExistsError) as exc:
             QMessageBox.warning(self, "Cannot import candidate", str(exc))
             return
