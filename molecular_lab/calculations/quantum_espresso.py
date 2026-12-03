@@ -6,7 +6,10 @@ calculations. Unsupported settings are rejected rather than silently dropped.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 import re
+from types import MappingProxyType
+from typing import Mapping
 
 from molecular_lab.calculations.ase_bridge import to_ase_atoms
 from molecular_lab.calculations.dft_settings import (
@@ -17,8 +20,12 @@ from molecular_lab.calculations.dft_settings import (
     EnergyUnit,
     KPointScheme,
     SmearingScheme,
+    EnergyCutoff,
+    PseudopotentialReference,
 )
 from molecular_lab.structures.crystal import CrystalStructure
+from molecular_lab.structures.molecule import MolecularStructure
+from molecular_lab.chemistry.elements import get_element
 
 
 class QuantumEspressoInputError(ValueError):
@@ -471,5 +478,201 @@ def prepare_qe_projected_dos_postprocess_input(
         warnings=(
             "projwfc.x requires compatible saved NSCF wavefunctions in the same prefix and outdir.",
             "Atomic projections depend on the pseudopotential's atomic wavefunctions and are not a unique observable decomposition.",
+        ),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class MolecularQESettings:
+    """Conservative pw.x settings for an isolated molecule in a cubic box."""
+    exchange_correlation: str
+    energy_cutoff: EnergyCutoff
+    pseudopotentials: Mapping[str, PseudopotentialReference]
+    task: str = "scf"
+    vacuum_angstrom: float = 8.0
+    charge_density_cutoff: EnergyCutoff | None = None
+    energy_tolerance_ev: float = 1e-6
+    force_tolerance_ev_per_angstrom: float = 0.02
+    max_scf_iterations: int = 150
+    max_ionic_steps: int = 100
+
+    def __post_init__(self) -> None:
+        if self.task not in {"scf", "relax"}:
+            raise QuantumEspressoInputError("molecular QE task must be 'scf' or 'relax'")
+        if not self.exchange_correlation.strip():
+            raise QuantumEspressoInputError("exchange_correlation cannot be empty")
+        if not isinstance(self.energy_cutoff, EnergyCutoff):
+            raise TypeError("energy_cutoff must be EnergyCutoff")
+        if self.charge_density_cutoff is not None:
+            if not isinstance(self.charge_density_cutoff, EnergyCutoff):
+                raise TypeError("charge_density_cutoff must be EnergyCutoff or None")
+            if self.charge_density_cutoff.value_ev < self.energy_cutoff.value_ev:
+                raise QuantumEspressoInputError(
+                    "charge_density_cutoff must be >= energy_cutoff"
+                )
+        for name, value in (
+            ("vacuum_angstrom", self.vacuum_angstrom),
+            ("energy_tolerance_ev", self.energy_tolerance_ev),
+            ("force_tolerance_ev_per_angstrom", self.force_tolerance_ev_per_angstrom),
+        ):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value) or value <= 0:
+                raise QuantumEspressoInputError(f"{name} must be finite and positive")
+        for name, value in (
+            ("max_scf_iterations", self.max_scf_iterations),
+            ("max_ionic_steps", self.max_ionic_steps),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise QuantumEspressoInputError(f"{name} must be a positive integer")
+        pseudo = dict(self.pseudopotentials)
+        if any(not isinstance(value, PseudopotentialReference) for value in pseudo.values()):
+            raise TypeError("pseudopotentials must contain PseudopotentialReference values")
+        if any(key != value.element for key, value in pseudo.items()):
+            raise QuantumEspressoInputError("pseudopotential keys must match their element")
+        object.__setattr__(self, "pseudopotentials", MappingProxyType(pseudo))
+
+
+def _qe_molecular_atomic_mass(element: str) -> float:
+    """Return ASE's standard atomic mass for a canonical element symbol."""
+    try:
+        from ase.data import atomic_masses
+    except ImportError as exc:
+        raise RuntimeError("ASE is required to prepare Quantum ESPRESSO molecular inputs") from exc
+    return float(atomic_masses[get_element(element).atomic_number])
+
+
+def prepare_qe_molecular_input(
+    structure: MolecularStructure,
+    settings: MolecularQESettings,
+    *,
+    prefix: str = "molecular_lab_molecule",
+    outdir: str = "./tmp",
+    pseudo_dir: str = "./pseudo",
+) -> PreparedQEInput:
+    """Prepare a pw.x isolated-molecule SCF/RELAX deck.
+
+    Uses a centered cubic supercell, Gamma-only sampling and QE's
+    Martyna-Tuckerman isolated-system correction. This is input generation only;
+    vacuum, cutoff and pseudopotential convergence remain the caller's duty.
+    """
+    if not isinstance(structure, MolecularStructure):
+        raise TypeError("structure must be MolecularStructure")
+    if not isinstance(settings, MolecularQESettings):
+        raise TypeError("settings must be MolecularQESettings")
+    if structure.net_charge is None or structure.spin_multiplicity is None:
+        raise QuantumEspressoInputError(
+            "molecular net_charge and spin_multiplicity must be explicit"
+        )
+    prefix = _token(prefix, "prefix")
+    xc = _token(settings.exchange_correlation, "exchange_correlation")
+    species = sorted({atom.element for atom in structure.atoms})
+    missing = set(species).difference(settings.pseudopotentials)
+    if missing:
+        raise QuantumEspressoInputError(
+            "missing pseudopotentials for: " + ", ".join(sorted(missing))
+        )
+    for element in species:
+        _token(settings.pseudopotentials[element].file_name, f"{element} pseudopotential file_name")
+
+    electron_count = sum(get_element(atom.element).atomic_number for atom in structure.atoms) - structure.net_charge
+    unpaired = structure.spin_multiplicity - 1
+    if electron_count < 1 or unpaired > electron_count or (electron_count - unpaired) % 2:
+        raise QuantumEspressoInputError(
+            f"charge/multiplicity are incompatible with {electron_count} electrons"
+        )
+
+    coordinates = [atom.cartesian_coordinates_angstrom for atom in structure.atoms]
+    minima = [min(point[axis] for point in coordinates) for axis in range(3)]
+    maxima = [max(point[axis] for point in coordinates) for axis in range(3)]
+    spans = [maxima[axis] - minima[axis] for axis in range(3)]
+    side = max(spans) + 2.0 * settings.vacuum_angstrom
+    padding = [(side - span) / 2.0 for span in spans]
+    centered = [
+        tuple(coordinates[index][axis] - minima[axis] + padding[axis] for axis in range(3))
+        for index in range(len(coordinates))
+    ]
+
+    masses = {element: _qe_molecular_atomic_mass(element) for element in species}
+    species_lines = [
+        f"{element:4s} {_number(masses[element]):>14s} "
+        f"{settings.pseudopotentials[element].file_name}"
+        for element in species
+    ]
+    cutoff_ry = settings.energy_cutoff.to(EnergyUnit.RYDBERG).value
+    conv_thr_ry = settings.energy_tolerance_ev / _RY_EV
+    force_thr_ry_bohr = (
+        settings.force_tolerance_ev_per_angstrom / _RY_EV * _BOHR_ANGSTROM
+    )
+    control = [
+        "&CONTROL",
+        f"  calculation = '{settings.task}'",
+        f"  prefix = '{prefix}'",
+        f"  outdir = {_quoted_path(outdir, 'outdir')}",
+        f"  pseudo_dir = {_quoted_path(pseudo_dir, 'pseudo_dir')}",
+        f"  tprnfor = {'.true.' if settings.task == 'relax' else '.false.'}",
+    ]
+    if settings.task == "relax":
+        control.extend([
+            f"  forc_conv_thr = {_number(force_thr_ry_bohr)}",
+            f"  etot_conv_thr = {_number(settings.energy_tolerance_ev / _RY_EV)}",
+        ])
+    control.extend(["/", ""])
+
+    system = [
+        "&SYSTEM",
+        "  ibrav = 0",
+        f"  nat = {len(structure.atoms)}",
+        f"  ntyp = {len(species)}",
+        f"  ecutwfc = {_number(cutoff_ry)}",
+        *([f"  ecutrho = {_number(settings.charge_density_cutoff.to(EnergyUnit.RYDBERG).value)}"] if settings.charge_density_cutoff is not None else []),
+        f"  input_dft = '{xc}'",
+        "  assume_isolated = 'mt'",
+        "  occupations = 'fixed'",
+        "  nosym = .true.",
+        f"  tot_charge = {_number(float(structure.net_charge))}",
+    ]
+    if structure.spin_multiplicity > 1:
+        system.extend(["  nspin = 2", f"  tot_magnetization = {unpaired}"])
+    system.extend(["/", ""])
+
+    electrons = [
+        "&ELECTRONS",
+        f"  conv_thr = {_number(conv_thr_ry)}",
+        f"  electron_maxstep = {settings.max_scf_iterations}",
+        "/",
+        "",
+    ]
+    sections = control + system + electrons
+    if settings.task == "relax":
+        sections.extend([
+            "&IONS",
+            "  ion_dynamics = 'bfgs'",
+            f"  upscale = 100",
+            "/",
+            "",
+        ])
+    sections.extend(["ATOMIC_SPECIES", *species_lines, "", "CELL_PARAMETERS angstrom"])
+    sections.extend([
+        f"  {_number(side)} 0 0",
+        f"  0 {_number(side)} 0",
+        f"  0 0 {_number(side)}",
+        "",
+        "ATOMIC_POSITIONS angstrom",
+    ])
+    sections.extend(
+        f"  {atom.element:4s} " + " ".join(_number(value) for value in position)
+        for atom, position in zip(structure.atoms, centered)
+    )
+    sections.extend(["", "K_POINTS gamma", ""])
+    return PreparedQEInput(
+        input_text="\n".join(sections),
+        required_pseudopotentials=tuple(
+            settings.pseudopotentials[element].file_name for element in species
+        ),
+        warnings=(
+            "Molecular input uses a cubic supercell, Gamma-only sampling and the QE Martyna-Tuckerman isolated-system correction.",
+            "The requested vacuum padding, plane-wave cutoffs and pseudopotentials require system-specific convergence checks.",
+            "Charged molecules use QE tot_charge; electrostatic finite-size behavior must be checked against vacuum/cell convergence.",
+            "Open-shell multiplicity is mapped to collinear nspin=2 and tot_magnetization=multiplicity-1; local spin density is not prescribed.",
+            "This function prepares an input deck only; it does not execute pw.x or parse convergence/results.",
         ),
     )
