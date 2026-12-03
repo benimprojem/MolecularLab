@@ -167,6 +167,46 @@
       "source_type": "molecular_species_reference",
       "accessed": "2026-12-03",
       "note": "Records hydrogen iodide (HI) and its molecular structure; supports molecular participation of hydrogen and iodine."
+    },
+    "cod-halite-9008678": {
+      "title": "COD 9008678 — Halite (NaCl)",
+      "url": "https://www.crystallography.net/cod/9008678.cif",
+      "publisher": "Crystallography Open Database (COD)",
+      "source_type": "crystallographic_reference",
+      "accessed": "2026-12-03",
+      "note": "COD record; public domain/CC0 data. Original publication attribution is preserved in the bundled structure record."
+    },
+    "cod-periclase-9008671": {
+      "title": "COD 9008671 — Periclase (MgO)",
+      "url": "https://www.crystallography.net/cod/9008671.cif",
+      "publisher": "Crystallography Open Database (COD)",
+      "source_type": "crystallographic_reference",
+      "accessed": "2026-12-03",
+      "note": "COD record; public domain/CC0 data. Original publication attribution is preserved in the bundled structure record."
+    },
+    "cod-sphalerite-9000107": {
+      "title": "COD 9000107 — Sphalerite (ZnS)",
+      "url": "https://www.crystallography.net/cod/9000107.cif",
+      "publisher": "Crystallography Open Database (COD)",
+      "source_type": "crystallographic_reference",
+      "accessed": "2026-12-03",
+      "note": "COD record; public domain/CC0 data. Original publication attribution is preserved in the bundled structure record."
+    },
+    "cod-gaas-9008845": {
+      "title": "COD 9008845 — Gallium arsenide (GaAs)",
+      "url": "https://www.crystallography.net/cod/9008845.cif",
+      "publisher": "Crystallography Open Database (COD)",
+      "source_type": "crystallographic_reference",
+      "accessed": "2026-12-03",
+      "note": "COD record; public domain/CC0 data. Original publication attribution is preserved in the bundled structure record."
+    },
+    "cod-rutile-9009083": {
+      "title": "COD 9009083 — Rutile (TiO2)",
+      "url": "https://www.crystallography.net/cod/9009083.cif",
+      "publisher": "Crystallography Open Database (COD)",
+      "source_type": "crystallographic_reference",
+      "accessed": "2026-12-03",
+      "note": "COD record; public domain/CC0 data. Original publication attribution is preserved in the bundled structure record."
     }
   },
   "elements": {
@@ -560,8 +600,27 @@
           "evidence": []
         },
         "compound_crystal_roles": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "cod-periclase-9008671-o-compound-role",
+              "statement": "The COD periclase (MgO) crystal record contains this element in a resolved compound crystal structure.",
+              "source_id": "cod-periclase-9008671",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "COD 9008671 conventional Fm-3m rock-salt structure; measurement temperature is not stated in the record.",
+              "confidence": "high",
+              "applies_to": "compound_crystal_roles"
+            },
+            {
+              "evidence_id": "cod-rutile-9009083-o-compound-role",
+              "statement": "The COD rutile (TiO2) crystal record contains this element in a resolved compound crystal structure.",
+              "source_id": "cod-rutile-9009083",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "COD 9009083 conventional P42/mnm rutile structure; measurement temperature is not stated in the record.",
+              "confidence": "high",
+              "applies_to": "compound_crystal_roles"
+            }
+          ]
         },
         "coordination_complex_chemistry": {
           "status": "unknown",
@@ -654,8 +713,18 @@
           "evidence": []
         },
         "compound_crystal_roles": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "cod-halite-9008678-na-compound-role",
+              "statement": "The COD halite (NaCl) crystal record contains this element in a resolved compound crystal structure.",
+              "source_id": "cod-halite-9008678",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "COD 9008678 conventional Fm-3m rock-salt structure; measurement temperature is not stated in the record.",
+              "confidence": "high",
+              "applies_to": "compound_crystal_roles"
+            }
+          ]
         },
         "coordination_complex_chemistry": {
           "status": "unknown",
@@ -679,8 +748,18 @@
           "evidence": []
         },
         "compound_crystal_roles": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "cod-periclase-9008671-mg-compound-role",
+              "statement": "The COD periclase (MgO) crystal record contains this element in a resolved compound crystal structure.",
+              "source_id": "cod-periclase-9008671",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "COD 9008671 conventional Fm-3m rock-salt structure; measurement temperature is not stated in the record.",
+              "confidence": "high",
+              "applies_to": "compound_crystal_roles"
+            }
+          ]
         },
         "coordination_complex_chemistry": {
           "status": "unknown",
@@ -837,8 +916,18 @@
           "evidence": []
         },
         "compound_crystal_roles": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "cod-sphalerite-9000107-s-compound-role",
+              "statement": "The COD sphalerite (ZnS) crystal record contains this element in a resolved compound crystal structure.",
+              "source_id": "cod-sphalerite-9000107",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "COD 9000107 conventional F-43m zinc-blende structure; synthetic sample according to the COD record.",
+              "confidence": "high",
+              "applies_to": "compound_crystal_roles"
+            }
+          ]
         },
         "coordination_complex_chemistry": {
           "status": "unknown",
@@ -872,8 +961,18 @@
           "evidence": []
         },
         "compound_crystal_roles": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "cod-halite-9008678-cl-compound-role",
+              "statement": "The COD halite (NaCl) crystal record contains this element in a resolved compound crystal structure.",
+              "source_id": "cod-halite-9008678",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "COD 9008678 conventional Fm-3m rock-salt structure; measurement temperature is not stated in the record.",
+              "confidence": "high",
+              "applies_to": "compound_crystal_roles"
+            }
+          ]
         },
         "coordination_complex_chemistry": {
           "status": "unknown",
@@ -997,8 +1096,18 @@
           "evidence": []
         },
         "compound_crystal_roles": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "cod-rutile-9009083-ti-compound-role",
+              "statement": "The COD rutile (TiO2) crystal record contains this element in a resolved compound crystal structure.",
+              "source_id": "cod-rutile-9009083",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "COD 9009083 conventional P42/mnm rutile structure; measurement temperature is not stated in the record.",
+              "confidence": "high",
+              "applies_to": "compound_crystal_roles"
+            }
+          ]
         },
         "coordination_complex_chemistry": {
           "status": "unknown",
@@ -1197,8 +1306,18 @@
           "evidence": []
         },
         "compound_crystal_roles": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "cod-sphalerite-9000107-zn-compound-role",
+              "statement": "The COD sphalerite (ZnS) crystal record contains this element in a resolved compound crystal structure.",
+              "source_id": "cod-sphalerite-9000107",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "COD 9000107 conventional F-43m zinc-blende structure; synthetic sample according to the COD record.",
+              "confidence": "high",
+              "applies_to": "compound_crystal_roles"
+            }
+          ]
         },
         "coordination_complex_chemistry": {
           "status": "unknown",
@@ -1222,8 +1341,18 @@
           "evidence": []
         },
         "compound_crystal_roles": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "cod-gaas-9008845-ga-compound-role",
+              "statement": "The COD gallium arsenide (GaAs) crystal record contains this element in a resolved compound crystal structure.",
+              "source_id": "cod-gaas-9008845",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "COD 9008845 conventional F-43m zinc-blende structure; measurement temperature is not stated in the record.",
+              "confidence": "high",
+              "applies_to": "compound_crystal_roles"
+            }
+          ]
         },
         "coordination_complex_chemistry": {
           "status": "unknown",
@@ -1272,8 +1401,18 @@
           "evidence": []
         },
         "compound_crystal_roles": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "cod-gaas-9008845-as-compound-role",
+              "statement": "The COD gallium arsenide (GaAs) crystal record contains this element in a resolved compound crystal structure.",
+              "source_id": "cod-gaas-9008845",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "COD 9008845 conventional F-43m zinc-blende structure; measurement temperature is not stated in the record.",
+              "confidence": "high",
+              "applies_to": "compound_crystal_roles"
+            }
+          ]
         },
         "coordination_complex_chemistry": {
           "status": "unknown",
