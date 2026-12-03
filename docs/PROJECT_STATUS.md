@@ -1,5 +1,12 @@
 # Molecular Lab — Project Status & Development Roadmap
 
+## Element research selection model (2026-12-03; CI pending)
+
+Clarified that no element receives a single binary eligibility label. All 118 periodic-table records remain available, including elements not commonly used in initial searches. Added overlapping curated starter sets in `molecular_lab/chemistry/data/research_starting_sets.json`: molecular-bonding starters, crystal/solid-structure starters, combined starters and all elements. These are convenient initial scopes, explicitly not exhaustive capability claims; the sets overlap and do not prohibit manually selecting any element.
+
+Added `molecular_lab/chemistry/research_sets.py` and `tests/test_chemistry_research_sets.py` to resolve these sets against the existing periodic-table records and verify full coverage, overlap, known symbols and invalid-set handling. Commit `2bdacddfdcf0e60868d297f55d1ef1eb8afe2400` contains the tests. Next MATLIB-01 work is to add evidence-backed, independent facets (molecular/chemical bonding types, crystal/solid roles, coordination chemistry, conditions and confidence), rather than a single purpose flag. CI is pending; do not mark MATLIB-01 complete until the runs pass.
+
+
 ## MATLIB-02A — Shared silicon structure implementation (2026-12-03; CI pending)
 
 Added a reusable two-site primitive diamond-Si structure at `molecular_lab/materials/data/structures/si_diamond_primitive.json` (space group Fd-3m, reference lattice parameter 5.431 Å; IUCr/NIST reference linked in the record). Added `molecular_lab/materials/silicon.py` to load the shared file and optionally scale the lattice parameter. The QE fat-band, GPAW SCF and convergence examples now call the shared builder instead of maintaining separate geometry copies. Regression tests cover cell/site data, scaling and invalid input in `tests/test_materials_silicon_reference.py`.
