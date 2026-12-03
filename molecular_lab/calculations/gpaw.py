@@ -108,7 +108,8 @@ def prepare_gpaw_input(
 
     supported_outputs = {
         DFTOutput.TOTAL_ENERGY, DFTOutput.FORCES, DFTOutput.STRESS,
-        DFTOutput.DENSITY_OF_STATES, DFTOutput.BAND_STRUCTURE,
+        DFTOutput.DENSITY_OF_STATES, DFTOutput.PROJECTED_DOS,
+        DFTOutput.BAND_STRUCTURE,
     }
     unsupported = set(settings.requested_outputs).difference(supported_outputs)
     if unsupported:
