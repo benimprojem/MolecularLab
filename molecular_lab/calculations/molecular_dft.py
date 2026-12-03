@@ -79,6 +79,19 @@ class MolecularOrbitalChannel:
 
 
 @dataclass(frozen=True, slots=True)
+class MolecularOrbitalGrid:
+    """Metadata for one exported GPAW pseudo-wavefunction grid."""
+    spin_channel: str
+    band_index: int
+    energy_ev: float
+    occupation: float
+    file_path: str
+    grid_shape: tuple[int, int, int]
+    minimum: float
+    maximum: float
+
+
+@dataclass(frozen=True, slots=True)
 class MolecularDFTResult:
     backend: str
     backend_version: str
@@ -93,6 +106,7 @@ class MolecularDFTResult:
     method: str
     notes: tuple[str, ...] = ()
     orbital_channels: tuple[MolecularOrbitalChannel, ...] = ()
+    orbital_grids: tuple[MolecularOrbitalGrid, ...] = ()
 
 
 def molecular_spin_setup(structure: MolecularStructure) -> tuple[bool, tuple[float, ...]]:
@@ -146,6 +160,8 @@ def execute_gpaw_molecular_calculation(
     settings: MolecularDFTSettings,
     *,
     log_file: str | Path | None = None,
+    orbital_cube_directory: str | Path | None = None,
+    orbital_indices: tuple[tuple[int, int], ...] = (),
 ) -> MolecularDFTResult:
     """Run GPAW LCAO molecular energy/force evaluation and optional relaxation.
 
@@ -215,6 +231,47 @@ def execute_gpaw_molecular_calculation(
             occupations=occupations,
             maximum_occupation=maximum_occupation,
         ))
+    orbital_grids = []
+    if orbital_cube_directory is not None or orbital_indices:
+        if orbital_cube_directory is None:
+            raise MolecularDFTInputError("orbital_cube_directory is required when orbital_indices are requested")
+        if not orbital_indices:
+            raise MolecularDFTInputError("orbital_indices must select at least one (spin, band) pair")
+        try:
+            import numpy as np
+            from ase.io import write as ase_write
+        except ImportError as exc:
+            raise RuntimeError("NumPy and ASE are required to export orbital cube files") from exc
+        cube_dir = Path(orbital_cube_directory)
+        cube_dir.mkdir(parents=True, exist_ok=True)
+        seen = set()
+        for spin_index, band_index in orbital_indices:
+            if (isinstance(spin_index, bool) or not isinstance(spin_index, int)
+                    or not 0 <= spin_index < spin_count):
+                raise MolecularDFTInputError("orbital spin index is outside the available spin channels")
+            if (isinstance(band_index, bool) or not isinstance(band_index, int)
+                    or not 0 <= band_index < len(orbital_channels[spin_index].energies_ev)):
+                raise MolecularDFTInputError("orbital band index is outside the available eigenstates")
+            if (spin_index, band_index) in seen:
+                raise MolecularDFTInputError("orbital_indices contains a duplicate spin/band pair")
+            seen.add((spin_index, band_index))
+            wavefunction = calculator.get_pseudo_wave_function(band=band_index, kpt=0, spin=spin_index)
+            if wavefunction is None:
+                raise RuntimeError("GPAW did not return the requested pseudo-wavefunction")
+            grid = np.asarray(wavefunction)
+            if grid.ndim != 3 or any(size < 2 for size in grid.shape) or not np.isfinite(grid).all():
+                raise RuntimeError("GPAW returned an invalid pseudo-wavefunction grid")
+            channel = orbital_channels[spin_index]
+            spin_name = channel.spin_channel
+            cube_path = cube_dir / f"orbital-{spin_name}-band-{band_index:03d}.cube"
+            ase_write(str(cube_path), atoms, data=grid)
+            orbital_grids.append(MolecularOrbitalGrid(
+                spin_channel=spin_name, band_index=band_index,
+                energy_ev=channel.energies_ev[band_index],
+                occupation=channel.occupations[band_index],
+                file_path=str(cube_path), grid_shape=tuple(int(v) for v in grid.shape),
+                minimum=float(grid.min()), maximum=float(grid.max()),
+            ))
     try:
         gpaw_version = version("gpaw")
     except PackageNotFoundError:
@@ -233,11 +290,12 @@ def execute_gpaw_molecular_calculation(
         geometry_converged=geometry_converged,
         method=f"{settings.exchange_correlation}/{settings.mode} ({settings.basis})",
         orbital_channels=tuple(orbital_channels),
+        orbital_grids=tuple(orbital_grids),
         notes=(
             "Finite molecule evaluated in a vacuum box with non-periodic ASE boundary conditions.",
             "Charge and multiplicity are explicit; the initial total magnetic moment is distributed uniformly over atoms.",
             "LCAO basis quality and vacuum size require system-specific convergence checks.",
             "Geometry convergence is separate from SCF convergence.",
-            "Orbital output contains Kohn-Sham eigenvalues and occupations only; it does not include real-space orbital wavefunctions or atom/orbital projections.",
+            "Real-space orbital export, when requested, contains GPAW pseudo-wavefunctions on the calculation grid in cube format; these are not all-electron wavefunctions or atom/orbital projections.",
         ),
     )
