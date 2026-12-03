@@ -1,6 +1,6 @@
 # CURRENT HAND-OFF — 2026-12-03 (authoritative update)
 
-Latest full Python test commit: `637e5bbb846df9a51c38aa08e82d2794d066437b` — **495 passed, 5 skipped** with RDKit and **490 passed, 10 skipped** without RDKit ([run 47014850361](https://github.com/benimprojem/MolecularLab/actions/runs/47014850361)). Qt/OpenGL verification of material class/phase/tag/evidence/structure filters and project overlays passed **15 tests** (run 47014552013).
+Latest full Python test commit: `637e5bbb846df9a51c38aa08e82d2794d066437b` — **495 passed, 5 skipped** with RDKit and **490 passed, 10 skipped** without RDKit ([run 47014850361](https://github.com/benimprojem/MolecularLab/actions/runs/47014850361)). Qt/OpenGL verification of material class/phase/tag/evidence/structure filters and project overlays passed **15 tests** (run 47014850467).
 
 Previous full baseline:
 - Python + RDKit: **470 passed, 4 skipped** — [run 47007501579](https://github.com/benimprojem/MolecularLab/actions/runs/47007501579).
