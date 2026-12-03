@@ -16,8 +16,16 @@ def test_silicon_pbe_reference_manifest_is_complete_and_explicitly_not_bundled()
     assert record["exchange_correlation"] == "PBE"
     assert record["pseudopotential_type"] == "ultrasoft"
     assert record["source_license"] == "GPL-2.0-or-later"
-    assert record["bundled"] is False
-    assert "requires the exact UPF file" in record["offline_status"]
+    assert record["bundled"] is True
+    assert "without network access" in record["offline_status"]
+    pseudo_path = ROOT / record["local_path"]
+    license_path = ROOT / record["license_file"]
+    assert pseudo_path.is_file()
+    assert license_path.is_file()
+    import hashlib
+    raw = pseudo_path.read_bytes()
+    assert len(raw) == record["file_size_bytes"]
+    assert hashlib.sha256(raw).hexdigest() == record["sha256"]
     assert record["file_size_bytes"] == 1_299_382
     assert re.fullmatch(r"[0-9a-f]{64}", record["sha256"])
     assert record["suggested_cutoffs_rydberg"] == {
