@@ -89,7 +89,7 @@ jobs:
             --pseudo-source "https://sources.debian.org/src/quantum-espresso-data-sssp/1.3.0-3/Si.pbe-n-rrkjus_psl.1.0.0.UPF" \
             --pseudo-license "GPL-2.0-or-later (PSlibrary 1.0.0)" \
             --ecutwfc-ry 44 --ecutrho-ry 176 \
-            --kmesh 4 --points-per-segment 6 --spin-polarized --total-magnetization 0 \
+            --kmesh 4 --points-per-segment 6 --spin-polarized \
             --workdir calculations/qe-silicon-spin-fatbands
 
       - name: Upload real solver outputs and logs
