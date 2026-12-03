@@ -1,0 +1,96 @@
+{
+  "format": "molecular-lab-crystal/v1",
+  "structure_id": "rutile-titanium-dioxide",
+  "lattice_vectors_angstrom": [
+    [
+      4.59373,
+      0,
+      0
+    ],
+    [
+      0,
+      4.59373,
+      0
+    ],
+    [
+      0,
+      0,
+      2.95812
+    ]
+  ],
+  "periodic_boundary_conditions": [
+    true,
+    true,
+    true
+  ],
+  "sites": [
+    {
+      "site_id": "Ti1",
+      "element": "Ti",
+      "fractional_coordinates": [
+        0,
+        0,
+        0
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "Ti2",
+      "element": "Ti",
+      "fractional_coordinates": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "O1",
+      "element": "O",
+      "fractional_coordinates": [
+        0.3053,
+        0.3053,
+        0
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "O2",
+      "element": "O",
+      "fractional_coordinates": [
+        0.6947,
+        0.6947,
+        0
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "O3",
+      "element": "O",
+      "fractional_coordinates": [
+        0.8053,
+        0.19469999999999998,
+        0.5
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "O4",
+      "element": "O",
+      "fractional_coordinates": [
+        0.19469999999999998,
+        0.8053,
+        0.5
+      ],
+      "occupancy": 1
+    }
+  ],
+  "space_group": "P42/mnm (No. 136)",
+  "source": "Crystallography Open Database (COD) 9009083; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 239–444. COD record: https://www.crystallography.net/cod/9009083.cif.",
+  "notes": [
+    "Rutile TiO2; tetragonal P42/mnm structure. Lattice parameters a=b=4.59373 Å, c=2.95812 Å; oxygen internal coordinate u=0.30530 as recorded in the COD entry.",
+    "Normalized to the complete conventional tetragonal cell with two Ti and four O sites; fractional coordinates are in the conventional unit cell.",
+    "COD data are public domain (CC0); preserve the COD record ID and original Wyckoff attribution. See https://www.crystallography.net/cod/ and https://creativecommons.org/publicdomain/zero/1.0/.",
+    "The COD record does not specify measurement temperature; treat the lattice parameters as source-record values, not universal temperature-independent constants."
+  ]
+}
