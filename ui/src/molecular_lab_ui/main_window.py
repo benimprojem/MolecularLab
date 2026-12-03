@@ -292,8 +292,8 @@ class MainWindow(QMainWindow):
                 self.refresh_jobs()
                 self.statusBar().showMessage(f"Queued job {job_id} cancelled; no solver process was started.")
                 return
-            if job.status is JobStatus.RUNNING:
-                if job.backend.strip().lower() not in ("qe", "quantum_espresso", "quantum-espresso"):
+            if job.status in (JobStatus.PREPARING, JobStatus.RUNNING):
+                if job.status is JobStatus.RUNNING and job.backend.strip().lower() not in ("qe", "quantum_espresso", "quantum-espresso"):
                     QMessageBox.information(
                         self,"Safe stop unavailable",
                         "This running backend does not yet expose a safe interruption point. The job will continue; it will not be force-killed.",
@@ -337,7 +337,8 @@ class MainWindow(QMainWindow):
 
     def _on_job_finished(self,job_id,succeeded,message):
         self._active_job_ids.discard(job_id);self._active_workers.pop(job_id, None);self._job_panel.run_button.setEnabled(True);self.refresh_jobs()
-        self.statusBar().showMessage(f"Job {job_id}: {'succeeded' if succeeded else 'failed'} — {message}")
+        status = self._job_store.get(job_id).status.value if self._job_store is not None else ('succeeded' if succeeded else 'failed')
+        self.statusBar().showMessage(f"Job {job_id}: {status} — {message}")
 
     def refresh_jobs(self):
         self._job_panel.set_jobs(self._job_store.list_jobs() if self._job_store is not None else ())
