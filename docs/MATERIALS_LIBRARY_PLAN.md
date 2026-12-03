@@ -41,6 +41,7 @@ Keep the scientific reference data needed by the project in the repository so ro
 ### MATLIB-02 — Elemental structures and complete silicon example
 - Add trusted crystal structures for commonly used elemental solids, with phase/polymorph and conditions; selection is based on evidence and utility, not natural occurrence.
 - Make silicon a fully bundled reference example: structure file, cell/coordinates, structure citation/license, calculation recipe, settings/provenance, expected output-artifact schema and explanatory notes.
+- **MATLIB-02B progress:** exact QE silicon PBE UPF identity, source, GPL-2.0-or-later license, file size, SHA-256 and recommended/verified smoke cutoffs are recorded in `molecular_lab/materials/data/pseudopotentials/si_pbe_sssp_1.3.0.json`. CI now rejects a changed download by size/hash. The 1.3 MB UPF is not yet vendored, so full offline QE preparation remains open.
 - Include other common elemental structures in a staged, evidence-ranked set; no unsupported blanket promise that all elements have ambient crystal structures.
 - Validate every structure with the existing domain parser and unit/cell checks.
 
@@ -88,4 +89,4 @@ The bundled baseline is considered complete for a release only when:
 
 ## Current checkpoint and next task
 
-MATLIB-00 is complete. The 118-element starter-set API/data/tests and package-data configuration are committed; the shared silicon primitive structure/loader is committed and the latest real QE/GPAW workflows pass. MATLIB-01 facet schema/API and initial evidence records are implemented. The expanded NIST-seeded molecular evidence update passes Python CI (478/473 passed; run 47009386243). Qt smoke is being checked separately. Continue broadening evidence source-by-source and integrating facet-aware filters; then complete MATLIB-02B through MATLIB-08 in order, preserving the offline/license/provenance gates.
+MATLIB-00 is complete. The 118-element starter-set API/data/tests and package-data configuration are committed; the shared silicon primitive structure/loader is committed and the latest real QE/GPAW workflows pass. MATLIB-01 facet schema/API and initial evidence records are implemented. The expanded NIST-seeded molecular evidence update passes Python CI (478 passed, 4 skipped with RDKit; 473 passed, 9 skipped without RDKit; run 47009386243). Continue broadening evidence source-by-source and integrating facet-aware filters; then complete MATLIB-02B through MATLIB-08 in order, preserving the offline/license/provenance gates.
