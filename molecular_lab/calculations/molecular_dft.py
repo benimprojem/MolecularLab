@@ -83,12 +83,12 @@ def molecular_spin_setup(structure: MolecularStructure) -> tuple[bool, tuple[flo
         raise MolecularDFTInputError(
             "molecular net_charge and spin_multiplicity must be explicit for DFT"
         )
-    from ase.data import atomic_numbers
+    from molecular_lab.chemistry.elements import get_element
 
     try:
-        electron_count = sum(atomic_numbers[atom.element] for atom in structure.atoms) - structure.net_charge
-    except KeyError as exc:
-        raise MolecularDFTInputError(f"unknown element symbol: {exc.args[0]}") from exc
+        electron_count = sum(get_element(atom.element).atomic_number for atom in structure.atoms) - structure.net_charge
+    except ValueError as exc:
+        raise MolecularDFTInputError(str(exc)) from exc
     multiplicity = structure.spin_multiplicity
     unpaired = multiplicity - 1
     if electron_count < 1 or multiplicity > electron_count + 1 or (electron_count - unpaired) % 2:
