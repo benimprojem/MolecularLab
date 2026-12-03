@@ -105,6 +105,8 @@ def apply_crystal_defects(
 
     sites = list(structure.sites)
     site_index = {site.site_id: index for index, site in enumerate(sites)}
+    if any(not isinstance(item, CrystalDefect) for item in selected):
+        raise TypeError("defects must contain CrystalDefect records")
     if len({item.defect_id for item in selected}) != len(selected):
         raise ValueError("defect IDs must be unique")
     applied_notes = []
@@ -112,8 +114,6 @@ def apply_crystal_defects(
     charge_known = structure.total_charge is not None
 
     for defect in selected:
-        if not isinstance(defect, CrystalDefect):
-            raise TypeError("defects must contain CrystalDefect records")
         if defect.charge_state is None:
             charge_known = False
         else:
