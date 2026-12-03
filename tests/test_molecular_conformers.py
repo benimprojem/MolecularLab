@@ -46,7 +46,6 @@ def test_generate_conformers_returns_sorted_finite_forcefield_results():
         assert item.method.startswith("ETKDGv3")
         assert item.force_field in {"MMFF94s", "UFF"}
         assert isfinite(item.energy_kcal_mol)
-        assert item.energy_kcal_mol >= 0 or isfinite(item.energy_kcal_mol)
         assert len(item.structure.atoms) >= len(source.atoms)
         assert all(
             isfinite(value)
@@ -70,13 +69,9 @@ def test_generation_is_seeded_and_does_not_mutate_input():
     assert [x.energy_kcal_mol for x in first] == pytest.approx(
         [x.energy_kcal_mol for x in second], abs=1e-8
     )
-    assert [
-        atom.cartesian_coordinates_angstrom
-        for atom in first[0].structure.atoms
-    ] == pytest.approx([
-        atom.cartesian_coordinates_angstrom
-        for atom in second[0].structure.atoms
-    ], abs=1e-7)
+    first_coordinates = [value for atom in first[0].structure.atoms for value in atom.cartesian_coordinates_angstrom]
+    second_coordinates = [value for atom in second[0].structure.atoms for value in atom.cartesian_coordinates_angstrom]
+    assert first_coordinates == pytest.approx(second_coordinates, abs=1e-7)
 
 
 @pytest.mark.parametrize(
