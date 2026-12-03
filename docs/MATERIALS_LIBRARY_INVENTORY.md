@@ -27,10 +27,10 @@ Related plan: [MATERIALS_LIBRARY_PLAN.md](MATERIALS_LIBRARY_PLAN.md)
 ## Immediate implementation sequence
 
 - **MATLIB-00 audit:** completed by this inventory and the plan.
-- **MATLIB-01A:** extend the existing 118 identity records with `discovery_relevance`, evidence/rationale and source references. Default molecule/crystal discovery should emphasize experimentally meaningful bonding/structure chemistry; reference-only or extremely short-lived cases remain accessible through advanced selection. Natural occurrence is not a required filter.
-- **MATLIB-01B:** validate classification coverage, uniqueness, provenance and default/advanced search behavior.
-- **MATLIB-02A (implementation committed; CI pending):** added `molecular_lab/materials/data/structures/si_diamond_primitive.json`, based on diamond-cubic Si-I (Fd-3m) and a cited room-temperature lattice parameter. Added `molecular_lab/materials/silicon.py` as the shared loader and switched the QE, GPAW and convergence examples to it. Keep the UI demo structure separate. Commit sequence ends at `4188446a74543b3d767cb21fc51f152814254597`; regression tests are in `tests/test_materials_silicon_reference.py`.
-- **MATLIB-02B:** link both QE/GPAW examples and the convergence workflow to that shared structure and add a local material record/manifest entry.
+- **MATLIB-01A:** add a versioned independent-facet data model to the existing 118-element identity table. Do not add a single eligibility/discovery-relevance field. Store evidence and sources per facet; represent unknown separately from a sourced negative. All 118 remain searchable/selectable. Natural occurrence is optional provenance.
+- **MATLIB-01B:** validate all 118 records, facet independence, uniqueness, provenance, unknown handling and default/advanced search behavior.
+- **MATLIB-02A (implemented and verified):** added `molecular_lab/materials/data/structures/si_diamond_primitive.json`, based on diamond-cubic Si-I (Fd-3m) and a cited room-temperature lattice parameter. Added `molecular_lab/materials/silicon.py` as the shared loader and switched the QE, GPAW and convergence examples to it. Keep the UI demo structure separate. Commit sequence ends at `4188446a74543b3d767cb21fc51f152814254597`; regression tests are in `tests/test_materials_silicon_reference.py`. Latest real QE and GPAW workflows pass (Actions 47007501783 and 47007502295).
+- **MATLIB-02B:** finish the silicon record, recipe/provenance/artifact expectations, and offline setup contract; examples already use the shared structure.
 - **MATLIB-04:** introduce the global manifest/checksum validator before bulk adding many structures.
 
 No physical-property values, bonding classifications or natural-occurrence claims are added by this audit document. Those require source-backed data in the implementation tasks.
