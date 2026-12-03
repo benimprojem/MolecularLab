@@ -184,3 +184,19 @@ This is a fixed-lattice energy-convergence check, not a lattice relaxation or
 a universal recommendation. The 5.431 Å cell remains an input assumption;
 other pseudopotentials, materials, structures and target properties require
 their own convergence studies.
+
+
+## Collinear spin-channel reference
+
+The real QE 7.6 silicon workflow now runs both non-spin and collinear
+spin-polarized fat-band cases using the bundled Si PBE UPF. The spin run
+exercises `nspin=2`, separate `bands.x` `spin_component=1/2` outputs,
+spin-resolved `projwfc.x` eigenvalues and atomic-projection joining, and
+produces the spin-channel SVG plus advisory tracking JSON.
+
+- Run: https://github.com/benimprojem/MolecularLab/actions/runs/47048486183
+- The Si reference is nonmagnetic; it validates channel plumbing, not
+  physically split magnetic bands.
+- `starting_magnetization` is a per-species QE fraction (range [-1,1]) and is
+  stored in the settings snapshot. QE 7.6 `bands.x` rejects constrained
+  `tot_magnetization`; constrained spin BANDS remains unsupported.
