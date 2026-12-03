@@ -1,10 +1,11 @@
 """Project workspace with manifest-driven structure inspection."""
 from __future__ import annotations
 from pathlib import Path
+import re
 from PySide6.QtCore import QDir, Qt, QThreadPool
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFileDialog, QFileSystemModel, QDockWidget, QLabel, QMainWindow, QMessageBox, QScrollArea, QTreeView, QVBoxLayout, QWidget
-from molecular_lab.structures.io import read_structure
+from molecular_lab.structures.io import read_structure, write_crystal_structure
 from molecular_lab.structures.crystal import CrystalStructure
 from molecular_lab.jobs import CalculationJob,JobStatus,JobStore
 from molecular_lab.calculations.settings_io import dft_settings_to_dict
@@ -120,6 +121,7 @@ class MainWindow(QMainWindow):
         self._material_discovery = MaterialDiscoveryPanel()
         dock.setWidget(self._material_discovery)
         self._material_discovery_dock = dock
+        self._material_discovery.useStructureRequested.connect(self._import_discovered_candidate)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
         self.tabifyDockWidget(self._structure_dock, dock)
 
@@ -215,6 +217,44 @@ class MainWindow(QMainWindow):
         else:
             self._structure_viewer.clear_structure()
             self._structure_panel.note.setText("No structures listed. Use Project → Add Structure JSON.")
+
+    def _import_discovered_candidate(self, structure, candidate_id: str, formula: str):
+        if self._project is None:
+            QMessageBox.information(self, "No project open", "Open a project before importing a discovered structure.")
+            return
+        if not isinstance(structure, CrystalStructure):
+            QMessageBox.warning(self, "Unsupported structure", "The selected material candidate is not a crystal structure.")
+            return
+        slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", candidate_id).strip("._-") or "candidate"
+        destination_dir = self._project.root / "structures"
+        destination_dir.mkdir(parents=True, exist_ok=True)
+        destination = destination_dir / f"material_{slug}.json"
+        suffix = 2
+        while destination.exists():
+            try:
+                existing = read_structure(destination)
+            except (OSError, ValueError):
+                existing = None
+            if existing == structure:
+                break
+            destination = destination_dir / f"material_{slug}_{suffix}.json"
+            suffix += 1
+        try:
+            if not destination.exists():
+                write_crystal_structure(structure, destination)
+            self._project = self._project.add_structure_file(destination)
+        except (OSError, ValueError, FileExistsError) as exc:
+            QMessageBox.warning(self, "Cannot import candidate", str(exc))
+            return
+        self.refresh_structures()
+        for index in range(self._structure_panel.selector.count()):
+            selected = self._structure_panel.selector.itemData(index)
+            if selected and Path(selected).resolve() == destination.resolve():
+                self._structure_panel.selector.setCurrentIndex(index)
+                break
+        self.statusBar().showMessage(
+            f"Imported {formula} ({candidate_id}) into the project and selected it for calculation setup."
+        )
 
     def _load_selected_structure(self, index: int):
         if index < 0 or self._project is None:
