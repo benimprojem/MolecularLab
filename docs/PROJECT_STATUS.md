@@ -1,8 +1,27 @@
 # Molecular Lab — Project Status & Development Roadmap
 
+## 0. Current hand-off update — 2026-12-03
+
+The latest full regression CI is green, including material catalog regression coverage:
+
+- Python + RDKit: 463 passed, 4 skipped; Python without RDKit: 458 passed, 9 skipped — [run 47002797323](https://github.com/benimprojem/MolecularLab/actions/runs/47002797323).
+- Qt/OpenGL desktop smoke: passed — [run 47002797283](https://github.com/benimprojem/MolecularLab/actions/runs/47002797283).
+- Catalog tests added in commit `1574e95237da1a06d835797681bf6ddd104026fe`.
+
+**New active workstream: bundled offline materials library.** The user requires project-local reference files so ordinary material/structure lookup does not depend on finding external documents. Plan and inventory:
+
+- `docs/MATERIALS_LIBRARY_PLAN.md` — ordered MATLIB-00 through MATLIB-08 plan and release completion gate.
+- `docs/MATERIALS_LIBRARY_INVENTORY.md` — audit of existing element identity data, synthetic UI fixture, Si scripts, catalog and missing bundled structure/manifest.
+- `ui/ROADMAP.md` — UI-06 and MATLIB sequence, current CI links and next task.
+
+Audit findings: `molecular_lab/chemistry/data/elements.json` already contains identity metadata for all 118 elements; do not duplicate it. It does not classify natural occurrence or provide structures/properties. The demo crystal is synthetic and must remain a viewer fixture. Silicon geometry is constructed in example scripts but is not yet a reusable, source/license-reviewed structure file. The current project catalog is import-driven and not a bundled offline database.
+
+**Next exact step:** MATLIB-01A, extend the existing element data with carefully sourced natural-occurrence classification (including trace/radioactive cases) while retaining all 118 identity rows; then add coverage/provenance tests. Next extract the shared silicon primitive-cell structure from existing examples, source/license review it, and link the QE/GPAW/convergence examples to that file. Do not label the silicon file or recipe complete until source, license and offline requirements are satisfied.
+
+
 **Project:** Molecular Lab  
 **Repository:** [benimprojem/MolecularLab](https://github.com/benimprojem/MolecularLab)  
-**Status date:** 2026-12-02  
+**Status date:** 2026-12-03  
 **Document role:** Canonical cross-chat progress record  
 **Current workstream:** Periodic electronic structure → QE/Wannier90 Bloch overlaps and overlap-based band tracking
 
