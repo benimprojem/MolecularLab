@@ -35,23 +35,16 @@ Added the reusable two-site primitive diamond-Si structure at `molecular_lab/mat
 All 118 elements remain selectable. Natural occurrence is optional provenance, not a discovery gate. No binary or mutually exclusive eligibility class is permitted. Complete MATLIB-01 through MATLIB-08 first; then close all remaining items in §6 “Next milestones after fat-band execution”; only then begin “Discovery modes”, including large-system workflows.
 
 
-## 0. Current hand-off update — 2026-12-03
+## 0. Historical hand-off baseline and current state
 
-The latest full regression CI is green, including material catalog regression coverage:
+The earlier catalog regression baseline was Python + RDKit 463 passed/4 skipped, Python without RDKit 458 passed/9 skipped, and Qt/OpenGL smoke passed (Actions 47002797323 and 47002797283). It has since been superseded by the newer verified baseline recorded at the top of this document: Python 470/465 passed, Qt smoke 7 passed, and real QE/GPAW silicon workflows passed.
 
-- Python + RDKit: 463 passed, 4 skipped; Python without RDKit: 458 passed, 9 skipped — [run 47002797323](https://github.com/benimprojem/MolecularLab/actions/runs/47002797323).
-- Qt/OpenGL desktop smoke: passed — [run 47002797283](https://github.com/benimprojem/MolecularLab/actions/runs/47002797283).
-- Catalog tests added in commit `1574e95237da1a06d835797681bf6ddd104026fe`.
+The original inventory and implementation plan remain in:
+- `docs/MATERIALS_LIBRARY_PLAN.md` — MATLIB-00 through MATLIB-08 and release completion gate.
+- `docs/MATERIALS_LIBRARY_INVENTORY.md` — bundled-data audit and implementation checkpoints.
+- `ui/ROADMAP.md` — UI and MATLIB progress.
 
-**New active workstream: bundled offline materials library.** The user requires project-local reference files so ordinary material/structure lookup does not depend on finding external documents. Plan and inventory:
-
-- `docs/MATERIALS_LIBRARY_PLAN.md` — ordered MATLIB-00 through MATLIB-08 plan and release completion gate.
-- `docs/MATERIALS_LIBRARY_INVENTORY.md` — audit of existing element identity data, synthetic UI fixture, Si scripts, catalog and missing bundled structure/manifest.
-- `ui/ROADMAP.md` — UI-06 and MATLIB sequence, current CI links and next task.
-
-Audit findings: `molecular_lab/chemistry/data/elements.json` already contains identity metadata for all 118 elements; do not duplicate it. It does not classify natural occurrence or provide structures/properties. The demo crystal is synthetic and must remain a viewer fixture. Silicon geometry is constructed in example scripts but is not yet a reusable, source/license-reviewed structure file. The current project catalog is import-driven and not a bundled offline database.
-
-**Next exact step:** MATLIB-01A, extend the existing element data with carefully sourced natural-occurrence classification (including trace/radioactive cases) while retaining all 118 identity rows; then add coverage/provenance tests. Next extract the shared silicon primitive-cell structure from existing examples, source/license review it, and link the QE/GPAW/convergence examples to that file. Do not label the silicon file or recipe complete until source, license and offline requirements are satisfied.
+The earlier proposal to classify elements by natural occurrence or a single discovery-relevance flag is superseded and must not be revived. The current model has independent evidence-backed facets; unknown is not negative, and all 118 elements remain selectable. The shared silicon structure and loader are implemented. Current MATLIB-01 facet implementation and CI state are recorded in the authoritative hand-off at the top of this document.
 
 
 **Project:** Molecular Lab  
