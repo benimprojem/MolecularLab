@@ -28,7 +28,7 @@ from molecular_lab.calculations.qe_output import (
     parse_qe_total_dos, parse_qe_projected_dos,
 )
 from molecular_lab.materials.electronic_structure import (
-    BandStructureData, DensityOfStatesData, ProjectedDensityOfStatesData,
+    BandStructureData, DensityOfStatesChannel, DensityOfStatesData, ProjectedDensityOfStatesData,
 )
 from molecular_lab.calculations.qe_projection import (
     parse_qe_atomic_proj_xml, parse_qe_projwfc_band_output,
@@ -511,6 +511,62 @@ def execute_gpaw(
                     "GPAW returned an energy but its SCF state is not converged.",
                     backend_version=str(gpaw_version),
                     stress_gpa=stress,
+                )
+            if settings.task is DFTTask.DOS:
+                dos_settings = settings.dos
+                if dos_settings is None:
+                    raise ValueError("GPAW DOS task requires DOSSettings")
+                dos_calculator = calculator.dos(shift_fermi_level=False)
+                energies = dos_calculator.get_energies(
+                    emin=dos_settings.energy_min_ev,
+                    emax=dos_settings.energy_max_ev,
+                    npoints=dos_settings.points,
+                )
+                if settings.spin_polarized:
+                    channels = (
+                        DensityOfStatesChannel("spin_up", tuple(
+                            float(value) for value in dos_calculator.raw_dos(
+                                energies, spin=0, width=dos_settings.broadening_ev
+                            )
+                        )),
+                        DensityOfStatesChannel("spin_down", tuple(
+                            float(value) for value in dos_calculator.raw_dos(
+                                energies, spin=1, width=dos_settings.broadening_ev
+                            )
+                        )),
+                    )
+                else:
+                    channels = (DensityOfStatesChannel("total", tuple(
+                        float(value) for value in dos_calculator.raw_dos(
+                            energies, spin=None, width=dos_settings.broadening_ev
+                        )
+                    )),)
+                fermi_level = None
+                get_fermi = getattr(calculator, "get_fermi_level", None)
+                if callable(get_fermi):
+                    fermi_level = float(get_fermi())
+                dos_data = DensityOfStatesData(
+                    energies_ev=tuple(float(value) for value in energies),
+                    channels=channels,
+                    fermi_level_ev=fermi_level,
+                    projection="total",
+                    normalization="per_cell",
+                    method="GPAW DOSCalculator Gaussian broadening",
+                    backend="gpaw",
+                    backend_version=str(gpaw_version),
+                    notes=(
+                        "Energy grid is absolute (not shifted to the Fermi level).",
+                        f"Gaussian broadening width: {dos_settings.broadening_ev:g} eV.",
+                        "GPAW PAW setups are selected from the local installation.",
+                    ),
+                )
+                return DFTExecutionResult(
+                    "gpaw", DFTExecutionStatus.SUCCEEDED,
+                    "GPAW SCF and total DOS post-processing completed.",
+                    total_energy_ev=energy,
+                    converged=scf_state is True,
+                    backend_version=str(gpaw_version),
+                    density_of_states=dos_data,
                 )
             return DFTExecutionResult(
                 "gpaw", DFTExecutionStatus.SUCCEEDED,
