@@ -102,16 +102,19 @@ def _validate_request(
         raise TypeError("structure must be a CrystalStructure")
     if not isinstance(settings, DFTCalculationSettings):
         raise TypeError("settings must be DFTCalculationSettings")
-    if settings.task not in (DFTTask.SCF, DFTTask.RELAX, DFTTask.VC_RELAX, DFTTask.DOS):
-        raise ValueError("execution currently supports SCF, RELAX, VC_RELAX and DOS only")
+    if settings.task not in (DFTTask.SCF, DFTTask.RELAX, DFTTask.VC_RELAX, DFTTask.DOS, DFTTask.BANDS):
+        raise ValueError("execution currently supports SCF, RELAX, VC_RELAX, DOS and BANDS only")
     allowed = {
         DFTTask.SCF: {DFTOutput.TOTAL_ENERGY, DFTOutput.STRESS},
         DFTTask.RELAX: {DFTOutput.TOTAL_ENERGY, DFTOutput.FORCES, DFTOutput.STRESS},
         DFTTask.VC_RELAX: {DFTOutput.TOTAL_ENERGY, DFTOutput.FORCES, DFTOutput.STRESS},
         DFTTask.DOS: {DFTOutput.TOTAL_ENERGY, DFTOutput.DENSITY_OF_STATES},
+        DFTTask.BANDS: {DFTOutput.TOTAL_ENERGY, DFTOutput.BAND_STRUCTURE},
     }.get(settings.task, set())
     if settings.task is DFTTask.DOS and settings.dos is None:
         raise ValueError("DOS execution requires DOSSettings")
+    if settings.task is DFTTask.BANDS and (settings.band_path is None or settings.number_of_bands is None):
+        raise ValueError("GPAW BANDS requires a BandPath and explicit number_of_bands")
     unsupported = set(settings.requested_outputs).difference(allowed)
     if unsupported:
         if settings.task is DFTTask.SCF:
