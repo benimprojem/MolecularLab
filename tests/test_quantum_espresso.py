@@ -295,7 +295,7 @@ def test_fatband_projection_input_uses_same_saved_bands_calculation():
     assert prepared.required_saved_calculation == "./tmp/molecular_lab.save"
 
 
-def test_fatband_projection_input_rejects_spin_polarized_for_now():
+def test_fatband_projection_input_accepts_collinear_spin_and_rejects_soc():
     path = BandPath((
         BandPathPoint((0.0, 0.0, 0.0), "GAMMA", 1),
         BandPathPoint((0.5, 0.0, 0.0), "X", 0),
@@ -304,5 +304,11 @@ def test_fatband_projection_input_rejects_spin_polarized_for_now():
         task=DFTTask.BANDS, band_path=path, spin_polarized=True,
         requested_outputs=(DFTOutput.FAT_BAND_STRUCTURE,),
     )
-    with pytest.raises(QuantumEspressoInputError, match="non-spin-polarized"):
-        prepare_qe_fatband_projection_input(value)
+    prepared = prepare_qe_fatband_projection_input(value)
+    assert "PROJWFC" in prepared.input_text
+    soc = settings(
+        task=DFTTask.BANDS, band_path=path, spin_orbit_coupling=True,
+        requested_outputs=(DFTOutput.FAT_BAND_STRUCTURE,),
+    )
+    with pytest.raises(QuantumEspressoInputError, match="spinor"):
+        prepare_qe_fatband_projection_input(soc)
