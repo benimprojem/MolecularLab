@@ -18,9 +18,9 @@ def main() -> int:
     work = Path("calculations/gpaw-h2-basis-vacuum").resolve()
     work.mkdir(parents=True, exist_ok=True)
     rows = []
-    for basis in ("dzp", "tzdp"):
+    for basis_label, basis in (("paw-default", None), ("dzp", "dzp")):
         for vacuum in (5.0, 8.0, 11.0):
-            label = f"{basis}-vacuum-{vacuum:g}A"
+            label = f"{basis_label}-vacuum-{vacuum:g}A"
             atoms = Atoms(
                 "H2",
                 positions=((0.0, 0.0, 0.0), (0.0, 0.0, 0.74)),
@@ -47,7 +47,7 @@ def main() -> int:
             if not math.isfinite(energy) or not math.isfinite(max_force):
                 raise RuntimeError(f"Non-finite GPAW result for {label}")
             rows.append({
-                "basis": basis,
+                "basis": basis_label,
                 "vacuum_angstrom": vacuum,
                 "bond_distance_angstrom": 0.74,
                 "total_energy_ev": energy,
@@ -70,12 +70,12 @@ def main() -> int:
             "charge": 0,
             "spin_multiplicity": 1,
         },
-        "basis_sets": ["dzp", "tzdp"],
+        "basis_sets": ["PAW pseudo-partial-wave default (basis=None)", "DZP"],
         "vacuum_values_angstrom": [5.0, 8.0, 11.0],
         "results": rows,
         "notes": [
             "Fixed-geometry single-point calculations; no ionic relaxation.",
-            "Basis-set and vacuum effects are reported separately.",
+            "Basis-set and vacuum effects are reported separately. basis=None uses the always-available PAW pseudo partial waves; DZP uses the installed H.dzp.basis file.",
             "Absolute GPAW and QE energies are not compared across different PAW/USPP references.",
             "This is a bounded H2 diagnostic, not a universal basis recommendation.",
         ],
