@@ -153,3 +153,24 @@ def test_bundled_catalog_property_search_uses_exact_units_and_source_evidence():
         item.properties["lattice_a"].evidence is EvidenceKind.LITERATURE
         for item in matches
     )
+
+
+
+def test_bundled_catalog_exposes_structured_phase_class_tags_and_license_metadata():
+    catalog = load_bundled_material_catalog()
+    assert [item.material_id for item in catalog.filter(
+        material_class="semiconductor"
+    )] == ["gaas-zincblende"]
+    assert [item.material_id for item in catalog.filter(phase="rutile")] == [
+        "tio2-rutile"
+    ]
+    assert {item.material_id for item in catalog.filter(tags=("oxide",))} == {
+        "mgo-periclase", "tio2-rutile"
+    }
+    assert all(
+        item.material_class and item.phase and item.structure_type
+        and item.space_group and item.conditions and item.tags and item.license
+        for item in catalog.candidates
+    )
+    restored = MaterialCatalog.from_dict(catalog.to_dict())
+    assert restored.to_dict() == catalog.to_dict()
