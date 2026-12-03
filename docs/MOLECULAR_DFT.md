@@ -69,20 +69,26 @@ and reports real, zero and imaginary harmonic modes. An optional dipole
 evaluator adds a central finite-difference dipole derivative for each mode.
 
 The current IR activity is a relative quantity in
-Debye²/(amu·Å²), not a calibrated absolute intensity in km/mol. The H2
-GPAW reference checks the stretching mode and the symmetry-forbidden IR
-activity. The first attempt exposed a missing finite ASE cell; the corrected
-10 Å non-periodic-cell rerun is pending. Displacement and basis/vacuum
-convergence are required before interpreting frequencies quantitatively.
+Debye²/(amu·Å²), not a calibrated absolute intensity in km/mol. Rigid-body
+translations and rotations can be projected out in mass-weighted coordinates;
+this is essential for a linear molecule such as H2. The corrected real GPAW
+26.11.0 reference (run [47180667346](https://github.com/benimprojem/MolecularLab/actions/runs/47180667346),
+artifact 15760534634) returns one H2 stretching mode at 4227.58385 cm⁻¹ and
+relative dipole activity 2.44776×10⁻⁶ Debye²/(amu·Å²), near zero as expected
+for homonuclear H2. This is a smoke result only; displacement, basis and
+vacuum convergence are still required before quantitative interpretation.
 
 ## Optical absorption
 
 The initial optical workflow uses GPAW linear-response TDDFT (Casida) for Na2.
 It calculates excited-state response and a broadened photoabsorption spectrum;
 it does not infer optical absorption from the ground-state Kohn-Sham gap.
-The real GPAW 26.11 CI run is pending. Ground-state grid, vacuum, unoccupied
-states, response settings and broadening require convergence studies before
-the spectrum is treated as a material prediction.
+The real GPAW 26.11.0 smoke workflow passed (run [47180667346](https://github.com/benimprojem/MolecularLab/actions/runs/47180667346),
+artifact 15760534634). It produced a finite spectrum over 0–8 eV with 161
+energy points, five data columns and maximum signal 3.4343908. This confirms
+that the real TDDFT response pipeline produces spectrum data; ground-state
+grid, vacuum, unoccupied states, response settings and broadening still need
+convergence studies before the spectrum is treated as a material prediction.
 
 ## Scope boundary
 
