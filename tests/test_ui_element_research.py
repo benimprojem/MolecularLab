@@ -191,7 +191,7 @@ def test_material_candidate_enables_structure_preview_and_verified_recipe():
     recipe = panel._find_bundled_recipe(panel._visible[row])
     assert recipe is not None
     assert recipe["status"] == "verified_smoke_recipe"
-    assert recipe["workflow"]["backend"] == "Quantum ESPRESSO"
+    assert recipe["workflow"]["backend"] == "GPAW"
     panel.close()
 
 
