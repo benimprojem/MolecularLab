@@ -55,6 +55,30 @@ class MolecularDFTSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class MolecularOrbitalChannel:
+    """Kohn-Sham orbital eigenvalues and occupations for one spin channel."""
+    spin_channel: str
+    energies_ev: tuple[float, ...]
+    occupations: tuple[float, ...]
+    maximum_occupation: float
+
+    def __post_init__(self) -> None:
+        energies = tuple(float(value) for value in self.energies_ev)
+        occupations = tuple(float(value) for value in self.occupations)
+        if not self.spin_channel.strip() or not energies or len(energies) != len(occupations):
+            raise ValueError("orbital channel requires a name and matching non-empty energy/occupation arrays")
+        if not isfinite(self.maximum_occupation) or self.maximum_occupation <= 0:
+            raise ValueError("maximum_occupation must be finite and positive")
+        if any(not isfinite(value) for value in energies):
+            raise ValueError("orbital eigenvalues must be finite")
+        if any(not isfinite(value) or value < 0 or value > self.maximum_occupation
+               for value in occupations):
+            raise ValueError("orbital occupations must be within the allowed range")
+        object.__setattr__(self, "energies_ev", energies)
+        object.__setattr__(self, "occupations", occupations)
+
+
+@dataclass(frozen=True, slots=True)
 class MolecularDFTResult:
     backend: str
     backend_version: str
@@ -68,6 +92,7 @@ class MolecularDFTResult:
     geometry_converged: bool | None
     method: str
     notes: tuple[str, ...] = ()
+    orbital_channels: tuple[MolecularOrbitalChannel, ...] = ()
 
 
 def molecular_spin_setup(structure: MolecularStructure) -> tuple[bool, tuple[float, ...]]:
@@ -178,6 +203,18 @@ def execute_gpaw_molecular_calculation(
         raise RuntimeError("GPAW returned non-finite molecular energy or forces")
     iterations_getter = getattr(calculator, "get_number_of_iterations", None)
     scf_iterations = int(iterations_getter()) if callable(iterations_getter) else 0
+    orbital_channels = []
+    spin_count = 2 if spin_polarized else 1
+    maximum_occupation = 1.0 if spin_polarized else 2.0
+    for spin_index in range(spin_count):
+        eigenvalues = tuple(float(value) for value in calculator.get_eigenvalues(kpt=0, spin=spin_index))
+        occupations = tuple(float(value) for value in calculator.get_occupation_numbers(kpt=0, spin=spin_index))
+        orbital_channels.append(MolecularOrbitalChannel(
+            spin_channel=("alpha" if spin_index == 0 else "beta") if spin_polarized else "restricted",
+            energies_ev=eigenvalues,
+            occupations=occupations,
+            maximum_occupation=maximum_occupation,
+        ))
     try:
         gpaw_version = version("gpaw")
     except PackageNotFoundError:
@@ -195,10 +232,12 @@ def execute_gpaw_molecular_calculation(
         scf_converged=True,
         geometry_converged=geometry_converged,
         method=f"{settings.exchange_correlation}/{settings.mode} ({settings.basis})",
+        orbital_channels=tuple(orbital_channels),
         notes=(
             "Finite molecule evaluated in a vacuum box with non-periodic ASE boundary conditions.",
             "Charge and multiplicity are explicit; the initial total magnetic moment is distributed uniformly over atoms.",
             "LCAO basis quality and vacuum size require system-specific convergence checks.",
             "Geometry convergence is separate from SCF convergence.",
+            "Orbital output contains Kohn-Sham eigenvalues and occupations only; it does not include real-space orbital wavefunctions or atom/orbital projections.",
         ),
     )
