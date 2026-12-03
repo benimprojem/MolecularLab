@@ -55,6 +55,46 @@
       "source_type": "molecular_species_reference",
       "accessed": "2026-12-03",
       "note": "Records carbon dioxide CO2 and its molecular structure; supports molecular participation of carbon and oxygen."
+    },
+    "nist-water-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Water (H2O)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records Water (H2O) with its molecular structure; used only to support element participation in a documented molecular species."
+    },
+    "nist-methane-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Methane (CH4)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?Name=CH4&cTR=on",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records Methane (CH4) with its molecular structure; used only to support element participation in a documented molecular species."
+    },
+    "nist-ammonia-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Ammonia (NH3)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?Name=ammonia&cIR=on",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records Ammonia (NH3) with its molecular structure; used only to support element participation in a documented molecular species."
+    },
+    "nist-hydrogen-chloride-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Hydrogen chloride (HCl)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?Name=HYDROCHLORIDE",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records Hydrogen chloride (HCl) with its molecular structure; used only to support element participation in a documented molecular species."
+    },
+    "nist-hydrogen-fluoride-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Hydrogen fluoride (HF)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664393",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records Hydrogen fluoride (HF) with its molecular structure; used only to support element participation in a documented molecular species."
     }
   },
   "elements": {
@@ -70,6 +110,51 @@
               "source_id": "nist-hydrogen-molecular-record",
               "evidence_type": "molecular_species_record",
               "conditions": "Gas-phase diatomic molecular hydrogen.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "h2o-nist-hydrogen-evidence",
+              "statement": "NIST records water (H2O), including its molecular structure.",
+              "source_id": "nist-water-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for H2O.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "ch4-nist-hydrogen-evidence",
+              "statement": "NIST records methane (CH4), including its molecular structure.",
+              "source_id": "nist-methane-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for CH4.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "nh3-nist-hydrogen-evidence",
+              "statement": "NIST records ammonia (NH3), including its molecular structure.",
+              "source_id": "nist-ammonia-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for NH3.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "hcl-nist-hydrogen-evidence",
+              "statement": "NIST records hydrogen chloride (HCl), including its molecular structure.",
+              "source_id": "nist-hydrogen-chloride-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for HCl.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "hf-nist-hydrogen-evidence",
+              "statement": "NIST records hydrogen fluoride (HF), including its molecular structure.",
+              "source_id": "nist-hydrogen-fluoride-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for HF.",
               "confidence": "high",
               "applies_to": "molecular_bonding"
             }
@@ -207,6 +292,15 @@
               "conditions": "Gas-phase carbon dioxide molecule.",
               "confidence": "high",
               "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "ch4-nist-carbon-evidence",
+              "statement": "NIST records methane (CH4), including its molecular structure.",
+              "source_id": "nist-methane-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for CH4.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
             }
           ]
         },
@@ -240,6 +334,15 @@
               "source_id": "nist-nitrogen-molecular-record",
               "evidence_type": "molecular_species_record",
               "conditions": "Gas-phase diatomic molecular nitrogen.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "nh3-nist-nitrogen-evidence",
+              "statement": "NIST records ammonia (NH3), including its molecular structure.",
+              "source_id": "nist-ammonia-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for NH3.",
               "confidence": "high",
               "applies_to": "molecular_bonding"
             }
@@ -277,6 +380,15 @@
               "conditions": "Gas-phase carbon dioxide molecule.",
               "confidence": "high",
               "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "h2o-nist-oxygen-evidence",
+              "statement": "NIST records water (H2O), including its molecular structure.",
+              "source_id": "nist-water-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for H2O.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
             }
           ]
         },
@@ -302,8 +414,18 @@
       "atomic_number": 9,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "hf-nist-fluorine-evidence",
+              "statement": "NIST records hydrogen fluoride (HF), including its molecular structure.",
+              "source_id": "nist-hydrogen-fluoride-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for HF.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
@@ -512,8 +634,18 @@
       "atomic_number": 17,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "hcl-nist-chlorine-evidence",
+              "statement": "NIST records hydrogen chloride (HCl), including its molecular structure.",
+              "source_id": "nist-hydrogen-chloride-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for HCl.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
