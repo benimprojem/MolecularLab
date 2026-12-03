@@ -175,6 +175,8 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
   - [x] Implement separate QE `bands.x` spin_component=1/2 runs and merge explicit spin-up/down channels; synthetic workflow tests pass.
   - [ ] Verify a real collinear magnetic QE reference, including spin-resolved `atomic_proj.xml` fat-band joins.
 - [ ] Add GPAW BANDS / DOS / projection capabilities where the backend supports them.
+  - [x] Implement GPAW total DOS post-processing for non-spin and spin-polarized calculations using the installed DOSCalculator API; energy grid, Fermi level, width and channel units are explicit.
+  - [ ] Validate total DOS against a real GPAW reference calculation; BANDS path sampling and atom/orbital PDOS remain open.
 - [ ] Add k-resolved and fully relativistic projection support as separate, explicitly tested extensions.
 - [ ] Add effective-mass and Fermi-surface analysis only after sampling/interpolation contracts are defined.
 
@@ -209,10 +211,10 @@ Verified latest full Python test matrix on commit
 RDKit. Desktop UI smoke also passed on this commit.
 
 
-Latest molecule/conformer/ASE and collinear-spin workflow test commit
-`f1f408f6441d6e3824f3e0a80806d965391d74fc` passed:
-**519 passed, 6 skipped** with RDKit and **505 passed, 12 skipped** without
-RDKit ([run 47045552253](https://github.com/benimprojem/MolecularLab/actions/runs/47045552253)).
+Latest molecule/conformer/ASE, collinear-spin and GPAW total-DOS test commit
+`e8020de32cca6e530feb09626c2dda0078bca7c1` passed:
+**521 passed, 6 skipped** with RDKit and **507 passed, 12 skipped** without
+RDKit ([run 47046067626](https://github.com/benimprojem/MolecularLab/actions/runs/47046067626)).
 The added ASE molecular bridge is data conversion only; it does not claim a
 calculator-backed molecular optimization.
 
