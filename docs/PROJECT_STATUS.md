@@ -183,7 +183,8 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
   - [x] Validate real GPAW silicon BANDS on run 47148022462 (19 path points, 8 bands/channel; smoke-level validation only).
   - [x] Implement GPAW atom/orbital PDOS extraction with spin and m-resolved angular components; synthetic tests and real silicon reference workflow added.
   - [x] Validate real GPAW silicon atom/orbital PDOS and confirm manifest/units in CI (run 47151019774; artifact 15749010621; 401-point grid, 8 atom/shell records).
-- [ ] Add k-resolved and fully relativistic projection support as separate, explicitly tested extensions.
+- [x] Add k-resolved atomic projection support for collinear QE calculations. The existing `qe_projection.py` parser reads both legacy `PROJECTIONS/K-POINT.N` and newer `EIGENSTATES/PROJS` layouts, retaining complex amplitudes and raw weights per spin/k-point/band/projector; it validates complete coefficient grids and k-point sequence alignment. This is distinct from the DOS projection path.
+- [ ] Add fully relativistic/non-collinear spinor projection support. The current parser explicitly rejects QE `NUMBER_OF_SPIN_COMPONENTS=4`; spinor coefficients, j-resolved metadata, and spinor-aware visualization/analysis need a dedicated contract and real solver reference.
 - [ ] Add effective-mass and Fermi-surface analysis only after sampling/interpolation contracts are defined.
 
 ### Broader project sequence
@@ -1704,3 +1705,17 @@ inventory of implemented capabilities, validation evidence, partial/incomplete
 features, missing workflows, technical debt, and prioritized remaining work;
 then use that inventory as the basis for the next roadmap rather than extending
 §6 indefinitely.
+
+
+### Projection scope clarification (2026-12-03)
+
+The §6 projection milestone was split to avoid duplicating an existing feature.
+Collinear k-resolved QE atomic projections are already implemented and explicitly
+validated in `qe_projection.py`: both legacy and EIGENSTATES/PROJS XML layouts
+are parsed, complex amplitudes and raw weights are retained for each
+spin/k-point/band/projector, and coefficient-grid completeness plus k-point
+sequence consistency are checked. The remaining open work is specifically
+fully relativistic/non-collinear spinor projections. Four-component QE spinor
+input is currently rejected intentionally; it must not be treated as supported
+until the data model, parser, analysis/visualization and a real solver reference
+are added.
