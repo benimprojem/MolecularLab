@@ -37,7 +37,7 @@ def main() -> int:
         force_tolerance_ev_per_angstrom=0.05,
         max_optimizer_steps=60,
     )
-    result = execute_gpaw_molecular_calculation(molecule, settings, log_file=log)
+    result = execute_gpaw_molecular_calculation(molecule, settings, log_file=log, orbital_cube_directory=work / 'orbitals', orbital_indices=((0, 0), (0, 1)))
     distance = math.dist(
         result.final_structure.atoms[0].cartesian_coordinates_angstrom,
         result.final_structure.atoms[1].cartesian_coordinates_angstrom,
@@ -65,6 +65,7 @@ def main() -> int:
             "force_tolerance_ev_per_angstrom": settings.force_tolerance_ev_per_angstrom,
             "max_optimizer_steps": settings.max_optimizer_steps,
         },
+        "orbital_grids": [{"spin_channel": g.spin_channel, "band_index": g.band_index, "energy_ev": g.energy_ev, "occupation": g.occupation, "file_path": g.file_path, "grid_shape": list(g.grid_shape), "minimum": g.minimum, "maximum": g.maximum} for g in result.orbital_grids],
         "orbital_channels": [
             {
                 "spin_channel": channel.spin_channel,
@@ -85,6 +86,8 @@ def main() -> int:
         json.dumps(manifest, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
         encoding="utf-8",
     )
+    if len(result.orbital_grids) != 2 or any(not Path(g.file_path).is_file() for g in result.orbital_grids):
+        raise RuntimeError("Expected real HOMO/LUMO pseudo-wavefunction cube files")
     if not result.scf_converged or result.geometry_converged is not True:
         raise RuntimeError("GPAW H2 SCF/geometry optimization did not converge")
     if not math.isfinite(result.total_energy_ev) or not 0.60 <= distance <= 0.90:
