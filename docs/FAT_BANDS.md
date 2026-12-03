@@ -364,3 +364,22 @@ This option is a continuity aid, not a proof of eigenstate identity. The
 energy-based bridge is deliberately conservative and cannot disambiguate
 degenerate states. No real QE solver calculation has yet validated this
 workflow; tests use synthetic QE output fixtures.
+
+
+### Collinear spin workflow boundary
+
+QE 7.6 `bands.x` refuses calculations with constrained total magnetization
+(`tot_magnetization`). The common BANDS runner therefore rejects an explicit
+`total_magnetization` constraint for spin-polarized BANDS rather than allowing
+the solver to fail midway. If a spin-polarized BANDS request omits smearing,
+the runner uses Fermi-Dirac smearing with a 0.02 eV width to avoid QE's
+fixed-occupation LSDA constraint; the effective input must be recorded in the
+run manifest.
+
+`DFTCalculationSettings.total_magnetization` is an optional integer, is
+persisted in settings snapshots, and is passed to QE for supported non-BANDS
+tasks. QE fixed-occupation spin-polarized input defaults to
+`tot_magnetization=0` when no explicit value is given. The current model does
+not yet expose per-species initial magnetization, so the real silicon spin
+smoke is a zero-magnetization channel-pipeline test, not a magnetic
+spin-splitting reference.
