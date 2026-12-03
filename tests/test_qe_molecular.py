@@ -70,7 +70,7 @@ def test_open_shell_and_charge_map_to_collinear_spin_and_charge():
     assert "tot_magnetization = 1" in prepared.input_text
 
     charged = prepare_qe_molecular_input(
-        molecule(("H",), positions=((0.0, 0.0, 0.0),), charge=1, multiplicity=2),
+        molecule(("H", "H"), positions=((0.0, 0.0, 0.0), (0.0, 0.0, 0.74)), charge=1, multiplicity=2),
         settings(),
     )
     assert "tot_charge = 1" in charged.input_text
