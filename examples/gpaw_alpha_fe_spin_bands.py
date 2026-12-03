@@ -76,17 +76,13 @@ def main() -> int:
         for value in band
     ):
         raise RuntimeError("GPAW Fe returned non-finite band energies")
+    up = bands.channels[0].energies_ev
+    down = bands.channels[1].energies_ev
+    band_count = min(len(up), len(down))
     maximum_spin_difference = max(
-        abs(up[k][b] - down[k][b])
-        for k in range(len(bands.kpoints))
-        for b in range(min(
-            len(bands.channels[0].energies_ev),
-            len(bands.channels[1].energies_ev),
-        ))
-        for up, down in [(
-            bands.channels[0].energies_ev,
-            bands.channels[1].energies_ev,
-        )]
+        abs(up[band][kpoint] - down[band][kpoint])
+        for band in range(band_count)
+        for kpoint in range(len(bands.kpoints))
     )
     if maximum_spin_difference < 1e-4:
         raise RuntimeError(
