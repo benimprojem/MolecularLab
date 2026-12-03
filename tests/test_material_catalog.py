@@ -129,7 +129,7 @@ def test_bundled_material_catalog_loads_offline_and_links_all_structure_records(
     for item in catalog.candidates:
         structure_path = root / item.structure_file
         assert structure_path.is_file()
-        assert item.source.startswith("http") or "IUCr" in item.source
+        assert item.source and ("COD" in item.source or "IUCr" in item.source)
         assert item.properties["lattice_a"].unit == "angstrom"
         assert item.properties["cell_volume"].unit == "angstrom^3"
         assert item.notes
