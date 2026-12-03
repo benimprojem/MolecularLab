@@ -190,4 +190,4 @@ Not implemented:
 - Crystal structure generation.
 - 3D geometry generation/optimization, stability assessment, or material-property calculations.
 
-Tests are authored in `tests/`. Execution verification remains pending.
+Regression coverage is implemented in `tests/test_forward_discovery.py`, `tests/test_composition_enumerator.py`, `tests/test_molecular_graphs.py` and related chemistry tests. Latest Python CI passed on run 47185151848. This verifies software behavior within the documented prototype scope; it does not establish general chemical validity, optimized geometry, stability or experimental existence.
