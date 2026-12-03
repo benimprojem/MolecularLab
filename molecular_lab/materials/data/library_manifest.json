@@ -2,7 +2,7 @@
   "format": "molecular-lab-library-manifest/v1",
   "version": "2026.12.03",
   "checksum_algorithm": "SHA-256",
-  "record_count": 20,
+  "record_count": 21,
   "records": [
     {
       "record_id": "silicon-diamond-primitive",
@@ -336,6 +336,23 @@
       "validation": {
         "status": "validated",
         "test": "tests/test_material_catalog.py"
+      }
+    },
+    {
+      "record_id": "si-gpaw-scf-smoke-recipe",
+      "kind": "calculation_recipe",
+      "file": "molecular_lab/materials/data/recipes/si_gpaw_pbe_scf_smoke.json",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "e9b275355b154368f24f9779286bebcdc724aece44213c3d6c8c506d7d7f53b8",
+        "size_bytes": 1620
+      },
+      "license": "MIT",
+      "source": "Project-authored verified GPAW 26.11.0 smoke recipe",
+      "validation": {
+        "status": "validated",
+        "test": "tests/test_materials_gpaw_recipe.py",
+        "real_solver_run": "https://github.com/benimprojem/MolecularLab/actions/runs/47012445359"
       }
     }
   ]
