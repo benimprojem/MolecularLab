@@ -105,8 +105,7 @@ will run successfully or that the pseudopotential is scientifically suitable.
 ## 7. Reproducible reference input supplied by the project
 
 A real-solver CI workflow is available at `.github/workflows/qe-real-smoke.yml`.
-It downloads the silicon UPF at run time (the pseudopotential is committed as a separately licensed data asset) and validates the UPF header before QE is
-started.
+It validates and uses the silicon UPF bundled in the repository as a separately licensed data asset; no pseudopotential download is required.
 
 Pinned reference file:
 
@@ -118,7 +117,7 @@ Pinned reference file:
 - CI smoke-test values: `ecutwfc=44 Ry`, `ecutrho=176 Ry` (rounded upward)
 - PSlibrary 1.0.0 license: GPL-2.0-or-later; cite A. Dal Corso, Comput. Mater. Sci. 95, 337 (2014).
 
-The downloaded file is now identity-pinned by both byte size and SHA-256 in CI.
+The bundled file is identity-pinned by both byte size and SHA-256 in tests and CI.
 Verified file identity: 1,299,382 bytes; SHA-256
 `ae3aefd0811f9499dbc4a72f1f9ae02ef4fc7f3568bf6f559b68668719c69e2b`.
 The same provenance is stored in
@@ -130,12 +129,13 @@ smoke-test settings, not converged production parameters. The run must still
 be followed by cutoff and k-point convergence tests before scientific use.
 
 
-## 8. Completed real-solver smoke test (2026-12-02)
+## 8. Completed real-solver smoke test (initial run 2026-12-02; bundled-input rerun 2026-12-03)
 
 The project completed the real silicon fat-band pipeline with Quantum ESPRESSO
 7.6 using the pinned Debian SSSP/PSlibrary Si PBE USPP.
 
-- Actions run: https://github.com/benimprojem/MolecularLab/actions/runs/46956352037
+- Initial Actions run: https://github.com/benimprojem/MolecularLab/actions/runs/46956352037
+- Bundled offline-input rerun: https://github.com/benimprojem/MolecularLab/actions/runs/47012392281
 - Uploaded artifact: https://github.com/benimprojem/MolecularLab/actions/runs/46956352037/artifacts/15646633349
 - Manifest: `calculations/qe-silicon-fatbands/results/run_manifest.json`
 - SCF converged in 7 iterations; total energy: `-310.5629559763869 eV`.
