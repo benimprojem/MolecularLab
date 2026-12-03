@@ -151,6 +151,8 @@ def prepare_gpaw_input(
         "maxiter": settings.convergence.max_scf_iterations,
         "convergence": convergence,
     }
+    if settings.number_of_bands is not None:
+        parameters["nbands"] = settings.number_of_bands
     if structure.total_charge is not None:
         parameters["charge"] = float(structure.total_charge)
     if occupations is not None:
