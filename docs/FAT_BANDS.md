@@ -379,7 +379,9 @@ run manifest.
 `DFTCalculationSettings.total_magnetization` is an optional integer, is
 persisted in settings snapshots, and is passed to QE for supported non-BANDS
 tasks. QE fixed-occupation spin-polarized input defaults to
-`tot_magnetization=0` when no explicit value is given. The current model does
-not yet expose per-species initial magnetization, so the real silicon spin
-smoke is a zero-magnetization channel-pipeline test, not a magnetic
-spin-splitting reference.
+`tot_magnetization=0` when no explicit value is given. The settings model now exposes per-species `starting_magnetization` fractions
+(QE's dimensionless initial spin fraction, range [-1, 1]) and persists them in
+JSON snapshots. At least one nonzero fraction is required for unconstrained
+spin-polarized smearing. The real silicon spin smoke uses a small initial Si
+fraction and is an end-to-end spin-channel pipeline test, not a validated
+magnetic spin-splitting reference.
