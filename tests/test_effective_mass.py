@@ -98,7 +98,7 @@ def test_reciprocal_metric_transforms_fractional_hessian_to_cartesian():
     for i in range(shape[0]):
         for j in range(shape[1]):
             for k in range(shape[2]):
-                q = tuple(min(index / size, 1.0 - index / size)
+                q = tuple(index / size if index <= size // 2 else index / size - 1.0
                           for index, size in zip((i, j, k), shape))
                 cartesian = tuple(sum(q[row] * reciprocal[row][column]
                                       for row in range(3)) for column in range(3))
