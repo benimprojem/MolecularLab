@@ -1,0 +1,93 @@
+# Molecular DFT and spectra
+
+This document describes the current finite-molecule calculation path. Molecular
+calculations are separate from periodic crystal workflows: structures carry an
+explicit net charge and spin multiplicity, use a finite vacuum cell, and do not
+infer a periodic k-point mesh.
+
+## GPAW ground-state and relaxation
+
+The initial adapter is in `molecular_lab/calculations/molecular_dft.py`.
+It supports PBE/LCAO molecular energy and force evaluation and ASE BFGS
+relaxation. SCF convergence and geometry convergence are reported separately.
+The initial spin moment is only a starting guess; it is not a prediction of
+local magnetic moments.
+
+Real neutral-singlet H2 smoke reference (GPAW 26.11.0, PBE/LCAO-DZP,
+5 Å vacuum):
+- SCF converged in 7 iterations.
+- BFGS converged in 4 steps.
+- Total energy: -6.4767789234 eV.
+- H-H distance: 0.77764271 Å.
+- Maximum force: 0.00512841 eV/Å.
+- Run: [47167643668](https://github.com/benimprojem/MolecularLab/actions/runs/47167643668).
+
+These settings are a smoke reference, not a basis/vacuum convergence study.
+
+## Molecular orbital data
+
+The result model retains spin-channel Kohn-Sham eigenvalues and occupations.
+When requested, selected GPAW pseudo-wavefunctions are exported as cube files.
+The H2 reference exports occupied band 0 and unoccupied band 1 on 48×48×56
+grids; the artifact is run [47171337731](https://github.com/benimprojem/MolecularLab/actions/runs/47171337731),
+artifact 15757777611.
+
+Cube files contain PAW pseudo-wavefunctions on the GPAW calculation grid. They
+are not all-electron wavefunctions, and they do not by themselves provide
+atom/orbital projections. Visualization and projection analysis are separate
+follow-up work.
+
+## Quantum ESPRESSO isolated molecules
+
+`prepare_qe_molecular_input()` generates SCF/RELAX decks with a centered
+cubic vacuum cell, Gamma-only sampling, Martyna-Tuckerman isolated-system
+correction, fixed occupations, explicit charge and collinear spin
+multiplicity. This input-preparation API does not itself execute QE.
+
+A separate real QE 7.6 H2 PBE/USPP RELAX smoke workflow executes `pw.x` and
+parses the final result. It uses the Debian SSSP 1.3.0 / PSlibrary 1.0.0 H
+PBE USPP, 60/221 Ry cutoffs and 8 Å vacuum:
+- SCF and BFGS converged.
+- H-H distance: 0.75035031 Å.
+- Total energy: -31.74501961 eV.
+- Maximum force: 0.00020980 eV/Å.
+- Run: [47171458132](https://github.com/benimprojem/MolecularLab/actions/runs/47171458132),
+  artifact 15758936868.
+- Pseudopotential SHA-256:
+  `27f8a7e87851d59a2698237d6ab4578d62950640f4f175781b015a0ce731f962`.
+
+The QE and GPAW total energies are not directly comparable because their
+USPP/PAW energy references differ. The bond lengths are independent smoke
+results, not yet a like-for-like convergence comparison. Charged and
+open-shell QE molecules and cutoff/vacuum convergence remain open.
+
+## Vibrational modes and IR activity
+
+`molecular_lab/calculations/vibrations.py` builds a Cartesian force Hessian
+from central finite differences, transforms it to mass-weighted coordinates,
+and reports real, zero and imaginary harmonic modes. An optional dipole
+evaluator adds a central finite-difference dipole derivative for each mode.
+
+The current IR activity is a relative quantity in
+Debye²/(amu·Å²), not a calibrated absolute intensity in km/mol. The H2
+GPAW reference checks the stretching mode and the symmetry-forbidden IR
+activity. The first attempt exposed a missing finite ASE cell; the corrected
+10 Å non-periodic-cell rerun is pending. Displacement and basis/vacuum
+convergence are required before interpreting frequencies quantitatively.
+
+## Optical absorption
+
+The initial optical workflow uses GPAW linear-response TDDFT (Casida) for Na2.
+It calculates excited-state response and a broadened photoabsorption spectrum;
+it does not infer optical absorption from the ground-state Kohn-Sham gap.
+The real GPAW 26.11 CI run is pending. Ground-state grid, vacuum, unoccupied
+states, response settings and broadening require convergence studies before
+the spectrum is treated as a material prediction.
+
+## Scope boundary
+
+The real H2 calculations validate only the neutral singlet smoke path. No
+general claim is made for arbitrary molecules, charge states, multiplicities,
+basis sets, pseudopotentials or experimental agreement. Open-shell/charged
+cross-backend references, calibrated IR spectra, converged optical spectra,
+and user-facing orbital/mode visualization remain follow-up work.
