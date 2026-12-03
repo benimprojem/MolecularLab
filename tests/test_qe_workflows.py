@@ -152,6 +152,12 @@ def test_spin_polarized_bands_runs_two_spin_component_postprocesses(tmp_path, mo
     patch_scf(monkeypatch)
     value = replace(bands_settings(), spin_polarized=True)
     post_inputs = []
+    monkeypatch.setattr(
+        execution, "prepare_qe_bands_postprocess_input",
+        lambda settings, **kwargs: SimpleNamespace(
+            input_text=f"spin_component = {kwargs['spin_component']}"
+        ),
+    )
 
     def run(executable, input_text, *, workdir, **kwargs):
         if executable == "bands.x":
