@@ -45,7 +45,11 @@ def main() -> int:
             f"GPAW BANDS failed ({result.status.value}): {result.message}; see {log}"
         )
     bands = result.band_structure
-    if len(bands.kpoints) != path.sample_count or bands.number_of_bands != 8:
+    if (
+        len(bands.kpoints) != path.sample_count
+        or not bands.channels
+        or len(bands.channels[0].energies_ev) != 8
+    ):
         raise RuntimeError("GPAW returned an unexpected band-path shape")
     if any(
         not math.isfinite(value)
@@ -99,7 +103,7 @@ def main() -> int:
         encoding="utf-8",
     )
     print(f"GPAW band points: {len(bands.kpoints)}")
-    print(f"GPAW bands per channel: {bands.number_of_bands}")
+    print(f"GPAW bands per channel: {len(bands.channels[0].energies_ev)}")
     print(f"Band reference: {manifest}")
     return 0
 
