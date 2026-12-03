@@ -21,7 +21,7 @@ from molecular_lab.calculations import (
     EnergyUnit,
     KPointMesh,
     KPointScheme,
-    PseudopotentialReference,
+    PseudopotentialReference, SmearingScheme, SmearingSettings,
     execute_dft_calculation,
     prepare_fatband_plot_data,
     render_fatband_svg,
@@ -142,6 +142,10 @@ def main() -> int:
         band_path=band_path,
         spin_polarized=args.spin_polarized,
         total_magnetization=args.total_magnetization,
+        smearing=(
+            SmearingSettings(SmearingScheme.FERMI_DIRAC, EnergyCutoff(0.02, EnergyUnit.EV))
+            if args.spin_polarized and args.total_magnetization is None else None
+        ),
         notes="Silicon QE fat-band smoke test; convergence must be assessed separately.",
     )
 
@@ -194,6 +198,10 @@ def main() -> int:
             "qe_band_overlap_tracking": settings.qe_band_overlap_tracking,
             "spin_polarized": settings.spin_polarized,
             "total_magnetization": settings.total_magnetization,
+            "smearing": None if settings.smearing is None else {
+                "scheme": settings.smearing.scheme.value,
+                "width_ev": settings.smearing.width.to(EnergyUnit.EV).value,
+            },
             "band_path_coordinate_system": band_path.coordinate_system,
             "band_path": [
                 {"coordinates": point.coordinates, "label": point.label,
