@@ -10,7 +10,7 @@ def test_bundled_library_manifest_has_unique_source_licensed_records():
     manifest = load_bundled_library_manifest()
     assert manifest["format"] == MANIFEST_FORMAT
     assert manifest["checksum_algorithm"] == "SHA-256"
-    assert manifest["record_count"] == 20
+    assert manifest["record_count"] == 21
     ids = [record["record_id"] for record in manifest["records"]]
     paths = [record["file"] for record in manifest["records"]]
     assert len(ids) == len(set(ids))
