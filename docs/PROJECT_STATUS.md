@@ -18,25 +18,21 @@ MATLIB-02A shared silicon structure/loader and example reuse are implemented and
 
 # Molecular Lab — Project Status & Development Roadmap
 
-## Element research selection model (2026-12-03; CI pending)
+## MATLIB-01 — Independent element research facets (2026-12-03; CI pending)
 
-Clarified that no element receives a single binary eligibility label. All 118 periodic-table records remain available, including elements not commonly used in initial searches. Added overlapping curated starter sets in `molecular_lab/chemistry/data/research_starting_sets.json`: molecular-bonding starters, crystal/solid-structure starters, combined starters and all elements. These are convenient initial scopes, explicitly not exhaustive capability claims; the sets overlap and do not prohibit manually selecting any element.
+Implemented a versioned facet dataset at `molecular_lab/chemistry/data/element_research_facets.json`, with five independent facets for every one of the 118 elements: molecular bonding, elemental phase, compound crystal roles, coordination/complex chemistry, and special conditions. Each facet uses `unknown`, `supported`, `condition_dependent`, or `not_supported`. Unknown is explicitly not a negative claim; non-unknown states require a cited evidence record. Facets are independent, non-exclusive, and never restrict explicit element selection.
 
-Added `molecular_lab/chemistry/research_sets.py` and `tests/test_chemistry_research_sets.py` to resolve these sets against the existing periodic-table records and verify full coverage, overlap, known symbols and invalid-set handling. Commit `2bdacddfdcf0e60868d297f55d1ef1eb8afe2400` contains the tests. Next MATLIB-01 work is to add evidence-backed, independent facets (molecular/chemical bonding types, crystal/solid roles, coordination chemistry, conditions and confidence), rather than a single purpose flag. CI is pending; do not mark MATLIB-01 complete until the runs pass.
+Only the bundled Si-I diamond-cubic elemental structure is seeded as a positive evidence record at this stage. Other element/facet combinations intentionally remain unknown until reviewed against sources; starter-set membership is not scientific evidence.
 
+Added `molecular_lab/chemistry/research_facets.py` and exported APIs: `research_facet_names()`, `get_element_research_facets(symbol)`, `get_elements_by_research_facet(facet, statuses=...)`, and `get_research_facet_definitions()`. Added `tests/test_chemistry_research_facets.py` for coverage, evidence, independence, unknown semantics and defensive copies. Commits: dataset `ca707144d67c53a70ad15d044eec9fd01d5ea318`, API `7955dc2e27b239cb590d96777bf6f4c2b7434814`, tests `83ba65ff1ae96362f218f2d00fd64bd5be6ac2e9`, exports `81d31ce1a6e4c38d926e3f5fedf61d17ac9a68bb`. CI is pending; MATLIB-01 remains open.
 
-## MATLIB-02A — Shared silicon structure implementation (2026-12-03; CI pending)
+## MATLIB-02A — Shared silicon structure implementation (verified)
 
-Added a reusable two-site primitive diamond-Si structure at `molecular_lab/materials/data/structures/si_diamond_primitive.json` (space group Fd-3m, reference lattice parameter 5.431 Å; IUCr/NIST reference linked in the record). Added `molecular_lab/materials/silicon.py` to load the shared file and optionally scale the lattice parameter. The QE fat-band, GPAW SCF and convergence examples now call the shared builder instead of maintaining separate geometry copies. Regression tests cover cell/site data, scaling and invalid input in `tests/test_materials_silicon_reference.py`.
+Added the reusable two-site primitive diamond-Si structure at `molecular_lab/materials/data/structures/si_diamond_primitive.json` and shared loader `molecular_lab/materials/silicon.py`; QE, GPAW and convergence examples use the shared builder. Real QE fat-band and GPAW SCF Actions passed (runs 47007501783 and 47007502295). The QE pseudopotential remains separately supplied/managed, so the full workflow is not yet self-contained offline.
 
-Commit: `4188446a74543b3d767cb21fc51f152814254597`. Actions are running; do not mark this slice complete until Python CI and real-solver workflows finish and the results are inspected. The pseudopotential remains separately supplied/managed; this structure file does not make QE fully offline by itself.
+## Materials-library policy and agreed work order
 
-
-## Current materials-library clarification (2026-12-03)
-
-The default molecule/crystal discovery scope is **chemical bonding and practical structure relevance**, not natural occurrence. Preserve the complete 118-element periodic reference. Elements without practical bonding/structure relevance, or whose lifetimes make candidate exploration infeasible, may be classified as `reference_only` for default searches but remain accessible by explicit advanced selection. Lab-created/radioactive elements with experimentally established chemistry must not be excluded solely because they are not naturally occurring. Natural occurrence is optional provenance metadata, not a discovery eligibility gate.
-
-MATLIB-01 is being revised to add evidence-backed discovery relevance and source/rationale to the existing element records. MATLIB-02 remains the next shared-structure task, starting with silicon. Do not mark MATLIB-01 complete until the data and tests are committed and CI passes.
+All 118 elements remain selectable. Natural occurrence is optional provenance, not a discovery gate. No binary or mutually exclusive eligibility class is permitted. Complete MATLIB-01 through MATLIB-08 first; then close all remaining items in §6 “Next milestones after fat-band execution”; only then begin “Discovery modes”, including large-system workflows.
 
 
 ## 0. Current hand-off update — 2026-12-03
