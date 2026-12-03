@@ -213,7 +213,7 @@ def main() -> int:
     tracking_payload = build_character_tracking_payload(result.fat_band_structure)
     tracking_path = results_dir / "fatband-character-tracking.json"
     tracking_path.write_text(
-        json.dumps(tracking_payload, indent=2, ensure_ascii=False, allow_nan=False) + "\\n",
+        json.dumps(tracking_payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
         encoding="utf-8",
     )
 
