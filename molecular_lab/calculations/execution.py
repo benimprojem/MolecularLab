@@ -947,6 +947,17 @@ def execute_qe_bands(
                 bands_run.stdout or "",
                 projection_run.stdout or "",
             )
+            if settings.spin_polarized and len(raw_kpoints) == 2 * len(band_data.kpoints):
+                spin_count = len(band_data.kpoints)
+                up_path, down_path = raw_kpoints[:spin_count], raw_kpoints[spin_count:]
+                if any(
+                    max(abs(a - b) for a, b in zip(up, down)) > 5.1e-5
+                    for up, down in zip(up_path, down_path)
+                ):
+                    raise ValueError(
+                        "QE spin-up and spin-down projwfc k-point paths do not match."
+                    )
+                raw_kpoints = up_path
             if len(raw_kpoints) != len(band_data.kpoints):
                 raise ValueError(
                     f"pw.x BANDS output reports {len(raw_kpoints)} raw k-points but "
