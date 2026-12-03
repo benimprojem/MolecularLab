@@ -277,3 +277,72 @@ def test_execute_gpaw_dos_returns_absolute_energy_grid_and_spin_channels(
     else:
         assert result.density_of_states.channels[0].spin_channel == "total"
         assert result.density_of_states.channels[0].density_states_per_ev == (1.0,) * 5
+
+
+def test_execute_gpaw_bands_returns_normalized_spin_channels(monkeypatch):
+    import sys
+    import types
+    from types import SimpleNamespace
+
+    class FakeAtoms:
+        calc = None
+
+        def get_potential_energy(self):
+            return -8.0
+
+    class FakeBandCalculator:
+        def get_potential_energy(self):
+            return -8.0
+
+        def band_structure(self):
+            return SimpleNamespace(energies=(
+                ((-5.0, -2.0, 2.0, 4.0), (-4.0, -1.0, 3.0, 5.0)),
+                ((-5.1, -2.1, 1.9, 3.9), (-4.1, -1.1, 2.9, 4.9)),
+            ))
+
+        def get_fermi_level(self):
+            return 0.5
+
+    class FakeCalculator:
+        dft = object()
+
+        def fixed_density(self, *, kpts, symmetry, nbands, convergence, txt):
+            assert kpts == ((0.0, 0.0, 0.0), (0.25, 0.0, 0.0), (0.5, 0.0, 0.0))
+            assert symmetry == "off"
+            assert nbands == 4
+            assert convergence == {"bands": 4}
+            return FakeBandCalculator()
+
+    fake_gpaw = types.ModuleType("gpaw")
+    fake_gpaw.__version__ = "test-gpaw"
+    monkeypatch.setitem(sys.modules, "gpaw", fake_gpaw)
+    fake_ase_optimize = types.ModuleType("ase.optimize")
+    fake_ase_optimize.BFGS = object
+    monkeypatch.setitem(sys.modules, "ase.optimize", fake_ase_optimize)
+
+    path = BandPath((
+        BandPathPoint((0.0, 0.0, 0.0), "G", 2),
+        BandPathPoint((0.5, 0.0, 0.0), "X", 0),
+    ))
+    value = settings(
+        task=DFTTask.BANDS, band_path=path, number_of_bands=4,
+        spin_polarized=True,
+        requested_outputs=(DFTOutput.BAND_STRUCTURE,),
+    )
+    prepared = PreparedGPAWInput(
+        atoms=FakeAtoms(), calculator_parameters={},
+        plane_wave_cutoff_ev=350.0, task=DFTTask.BANDS,
+        optimizer_fmax_ev_per_angstrom=None, cell_filter_parameters={},
+    )
+    monkeypatch.setattr(gpaw_module, "prepare_gpaw_input", lambda *args: prepared)
+    monkeypatch.setattr(gpaw_module, "create_gpaw_calculator", lambda *args, **kwargs: FakeCalculator())
+
+    result = execute_gpaw(crystal(), value)
+    assert result.status is DFTExecutionStatus.SUCCEEDED, result.message
+    assert [channel.spin_channel for channel in result.band_structure.channels] == [
+        "spin_up", "spin_down"
+    ]
+    assert result.band_structure.channels[0].energies_ev[0] == (-5.0, -4.0)
+    assert result.band_structure.channels[1].energies_ev[0] == (-5.1, -4.1)
+    assert result.band_structure.fermi_level_ev == pytest.approx(0.5)
+    assert len(result.band_structure.kpoints) == 3
