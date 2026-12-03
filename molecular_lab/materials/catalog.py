@@ -9,9 +9,22 @@ from enum import Enum
 import json
 import math
 from pathlib import Path
+from importlib.resources import files
 from typing import Any, Mapping
 
 CATALOG_FORMAT = "molecular-lab-material-catalog/v1"
+
+BUNDLED_CATALOG_RESOURCE = "materials/data/material_catalog.json"
+
+
+def load_bundled_material_catalog() -> "MaterialCatalog":
+    """Load the versioned built-in material catalog without network access."""
+    resource = files("molecular_lab").joinpath(*BUNDLED_CATALOG_RESOURCE.split("/"))
+    data = json.loads(resource.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("bundled material catalog root must be an object")
+    return MaterialCatalog.from_dict(data)
+
 
 
 class EvidenceKind(str, Enum):
@@ -189,5 +202,5 @@ class MaterialCatalog:
 
 __all__ = [
     "CATALOG_FORMAT", "EvidenceKind", "MaterialProperty", "MaterialCandidate",
-    "PropertyConstraint", "MaterialCatalog",
+    "PropertyConstraint", "MaterialCatalog", "load_bundled_material_catalog",
 ]
