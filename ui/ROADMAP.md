@@ -6,8 +6,8 @@
 
 ## Current verified checkpoint (2026-12-03)
 
-- Python + RDKit: **486 passed, 5 skipped** — [CI run 47012486435](https://github.com/benimprojem/MolecularLab/actions/runs/47012486435)
-- Python without RDKit: **481 passed, 10 skipped** (same matrix run)
+- Python + RDKit: **495 passed, 5 skipped** — [CI run 47014850361](https://github.com/benimprojem/MolecularLab/actions/runs/47014850361)
+- Python without RDKit: **490 passed, 10 skipped** (same matrix run)
 - Qt/OpenGL desktop smoke: **10 passed** — [CI run 47011656670](https://github.com/benimprojem/MolecularLab/actions/runs/47011656670)
 - New material-catalog regression coverage is included in commit `1574e95237da1a06d835797681bf6ddd104026fe`.
 
@@ -149,11 +149,11 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 2. Then close all remaining tasks in `docs/PROJECT_STATUS.md` §6 “Next milestones after fat-band execution”, with real-solver and scientific-validation limitations clearly distinguished.
 3. Only then begin the Discovery modes workstream, including large-system workflows.
 
-Latest verified run before the manifest CLI addition: Python + RDKit 494 passed/5 skipped; without RDKit 489 passed/10 skipped (run 47014551518); real QE 7.6 silicon fat-band using bundled UPF passed (run 47012392281), real GPAW 26.11.0 silicon SCF passed (run 47012445359), and Qt/OpenGL evidence/structure/catalog-overlay suite passed 15 tests (run 47014552013). The manifest CLI tests are running in the latest CI.
+Latest verification: Python + RDKit 495 passed/5 skipped; without RDKit 490 passed/10 skipped (run 47014850361); real QE 7.6 silicon fat-band using bundled UPF passed (run 47012392281), real GPAW 26.11.0 silicon SCF passed (run 47012445359), and Qt/OpenGL evidence/structure/catalog-overlay suite passed 15 tests (run 47014552013).
 
 
 ## MATLIB-01..08 initial baseline (2026-12-03; implementation complete, latest CLI CI running)
 
-Implemented five independent evidence-backed facets for all 118 elements, the query API, and a Qt periodic-element browser. The browser filters by facet/status but keeps the explicit element selector populated with all 118 elements; unknown is clearly described as unreviewed rather than negative. Seeded evidence includes Si-I elemental phase and 17 NIST molecular species supporting 12 elements, plus COD compound-crystal roles for Na, Cl, Mg, O, Zn, S, Ga, As and Ti. The material library has 14 structured records, a 21-file SHA-256 manifest, an offline validator CLI, a dated update guide/changelog, and a reviewed decision to defer live adapters. Material Discovery loads the bundled catalog by default, merges project overlays, and filters class/phase/tags/evidence/structure availability. QE and GPAW silicon smoke recipes are validated; GPAW PAW setups remain an explicit external package. Core CI: 494 passed/5 skipped with RDKit and 489 passed/10 skipped without RDKit (run 47014551518); Qt/OpenGL: 15 passed (run 47014552013).
+Implemented five independent evidence-backed facets for all 118 elements, the query API, and a Qt periodic-element browser. The browser filters by facet/status but keeps the explicit element selector populated with all 118 elements; unknown is clearly described as unreviewed rather than negative. Seeded evidence includes Si-I elemental phase and 17 NIST molecular species supporting 12 elements, plus COD compound-crystal roles for Na, Cl, Mg, O, Zn, S, Ga, As and Ti. The material library has 14 structured records, a 21-file SHA-256 manifest, an offline validator CLI, a dated update guide/changelog, and a reviewed decision to defer live adapters. Material Discovery loads the bundled catalog by default, merges project overlays, and filters class/phase/tags/evidence/structure availability. QE and GPAW silicon smoke recipes are validated; GPAW PAW setups remain an explicit external package. Core CI: 495 passed/5 skipped with RDKit and 490 passed/10 skipped without RDKit (run 47014850361); Qt/OpenGL: 15 passed (run 47014552013).
 
 Agreed order remains: finish MATLIB-00..08 → close every remaining §6 “Next milestones after fat-band execution” item → Discovery modes (including large-system workflows).
