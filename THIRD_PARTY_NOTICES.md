@@ -15,3 +15,25 @@
 This pseudopotential is a separately licensed third-party scientific data file. The repository's MIT license applies to Molecular Lab code and does not relicense this UPF. Preserve this notice and the accompanying GPL license when redistributing the file.
 
 Citation: A. Dal Corso, *Pseudopotentials for density functional theory: methods, concepts, and applications*, Computational Materials Science 95 (2014), 337–350.
+
+## Elemental crystal structures from the Crystallography Open Database
+
+The following normalized conventional-cell JSON structures are derived from COD CIF records:
+
+| Local file | COD record |
+|---|---:|
+| `fe_alpha_bcc.json` | 9008536 |
+| `al_fcc.json` | 9008460 |
+| `cu_fcc.json` | 9008468 |
+| `mg_hcp.json` | 9008506 |
+| `zn_hcp.json` | 9008522 |
+| `au_fcc.json` | 9008463 |
+| `ag_fcc.json` | 9008459 |
+| `c_diamond_cubic.json` | 9008564 |
+
+- Data source: https://www.crystallography.net/cod/
+- Data dedication/license: CC0 1.0; see `molecular_lab/materials/data/structures/LICENSE.CC0-1.0.txt`
+- Original crystallographic attribution: Wyckoff, R. W. G., *Crystal Structures*, 2nd ed., vol. 1, Interscience Publishers (1963).
+- COD record URLs and original attribution are also retained in each structure's `source` field.
+
+The COD data are public domain, but original authorship attribution is preserved. Lattice parameters in these historical records do not specify a measurement temperature; do not treat them as universal temperature-independent constants.
