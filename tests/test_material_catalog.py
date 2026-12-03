@@ -1,5 +1,6 @@
 """Regression tests for the versioned local material candidate catalog."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -10,6 +11,7 @@ from molecular_lab.materials.catalog import (
     MaterialCatalog,
     MaterialProperty,
     PropertyConstraint,
+    load_bundled_material_catalog,
 )
 
 
@@ -117,3 +119,37 @@ def test_read_rejects_non_object_json_root(tmp_path):
 
     with pytest.raises(ValueError, match="root must be an object"):
         MaterialCatalog.read(path)
+
+
+
+def test_bundled_material_catalog_loads_offline_and_links_all_structure_records():
+    root = Path(__file__).resolve().parents[1]
+    catalog = load_bundled_material_catalog()
+    assert len(catalog.candidates) == 14
+    for item in catalog.candidates:
+        structure_path = root / item.structure_file
+        assert structure_path.is_file()
+        assert item.source.startswith("http") or "IUCr" in item.source
+        assert item.properties["lattice_a"].unit == "angstrom"
+        assert item.properties["cell_volume"].unit == "angstrom^3"
+        assert item.notes
+    assert [item.material_id for item in catalog.filter(formula="NaCl")] == [
+        "nacl-halite"
+    ]
+    assert [item.material_id for item in catalog.filter(
+        required_elements=("Ti", "O")
+    )] == ["tio2-rutile"]
+
+
+def test_bundled_catalog_property_search_uses_exact_units_and_source_evidence():
+    catalog = load_bundled_material_catalog()
+    matches = catalog.filter(constraints=(
+        PropertyConstraint("lattice_a", "angstrom", minimum=5.6, maximum=5.7),
+    ))
+    assert {item.material_id for item in matches} >= {
+        "nacl-halite", "gaas-zincblende"
+    }
+    assert all(
+        item.properties["lattice_a"].evidence is EvidenceKind.LITERATURE
+        for item in matches
+    )
