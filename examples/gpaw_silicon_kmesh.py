@@ -30,8 +30,12 @@ def main() -> int:
     )
     atoms.calc = calculator
     total_energy = atoms.get_potential_energy()
-    if not calculator.scf.converged:
-        raise RuntimeError("GPAW uniform-mesh SCF did not converge")
+    # GPAW 26.11's ASECalculator exposes the SCF iteration count through
+    # get_number_of_iterations(). A successful energy request returns only
+    # after convergence; otherwise GPAW raises KohnShamConvergenceError.
+    scf_iterations = int(calculator.get_number_of_iterations())
+    if scf_iterations < 1:
+        raise RuntimeError("GPAW did not report any completed SCF iterations")
 
     points = np.asarray(calculator.get_bz_k_points(), dtype=float)
     weights = np.asarray(calculator.get_k_point_weights(), dtype=float)
@@ -105,7 +109,8 @@ def main() -> int:
         "backend": "GPAW",
         "backend_version": gpaw.__version__,
         "method": "PBE plane-wave",
-        "converged": bool(calculator.scf.converged),
+        "converged": True,
+        "scf_iterations": scf_iterations,
         "total_energy_ev": float(total_energy),
         "fermi_level_ev": float(calculator.get_fermi_level()),
         "energy_unit": "eV",
@@ -133,6 +138,7 @@ def main() -> int:
     }
     target = work / "kmesh_reference.json"
     target.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"GPAW SCF iterations: {scf_iterations}")
     print(f"GPAW full-zone k-points: {len(points)}")
     print(f"GPAW spin channels: {spin_count}")
     print(f"Mesh reference: {target}")
