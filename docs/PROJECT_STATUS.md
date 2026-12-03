@@ -1774,3 +1774,11 @@ are added.
 - Added `examples/qe_h2_cutoff_vacuum_convergence.py` and `.github/workflows/qe-h2-convergence.yml`: fixed-geometry neutral-singlet H2 single-points at 0.74 Å, PBE/USPP, 60/221, 80/320 and 100/400 Ry cutoffs at 8 Å vacuum, then 80/320 Ry at 10/12 Å vacuum. The H UPF is checksum-pinned.
 - Both studies are fixed-geometry sensitivity diagnostics, not geometry optimizations and not cross-backend absolute-energy comparisons. They separate basis/cutoff effects from vacuum effects and retain each solver log.
 - QE real run passed: [47197474975](https://github.com/benimprojem/MolecularLab/actions/runs/47197474975), artifact 15770974568. All five SCF calculations converged. At 8 Å vacuum, 60/221→80/320 and 80/320→100/400 Ry adjacent energy changes are 0.299 and 0.317 meV. At 80/320 Ry, 8→10 and 10→12 Å vacuum changes are 0.00259 meV each. This is fixed-geometry H2 single-point sensitivity only; relaxed geometry/force/vibration convergence remains open. GPAW run remains in progress: [47197311601](https://github.com/benimprojem/MolecularLab/actions/runs/47197311601).
+
+
+## 18. Real metallic Al Fermi-surface smoke (2026-12-03)
+
+- Added `examples/gpaw_al_fermi_surface.py` and `.github/workflows/gpaw-al-fermi-surface.yml`.
+- Real GPAW 26.11.0 PBE plane-wave calculation for primitive fcc Al passed in [run 47197987000](https://github.com/benimprojem/MolecularLab/actions/runs/47197987000), artifact 15769719385. SCF converged in 9 iterations on a symmetry-off 12×12×12 full-zone mesh (1,728 k-points); Fermi level 6.97296951 eV.
+- Bands 2 and 3 cross the Fermi level. Periodic marching-tetrahedra extraction returned 4,968 and 576 triangles, respectively. The JSON artifact and GPAW log were downloaded and inspected.
+- Scope: this closes the first real metallic mesh/Fermi-surface execution reference. The 12×12×12 mesh is not a mesh-density convergence study; band crossings/degeneracies are not tracked, and no transport or experimental validation is implied. Qt/OpenGL Fermi-surface rendering remains open.
