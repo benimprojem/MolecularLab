@@ -25,20 +25,63 @@
       "exchange_correlation": "PBE",
       "ecutwfc_rydberg": 44,
       "ecutrho_rydberg": 176,
-      "scf_kpoint_mesh": [4, 4, 4],
+      "scf_kpoint_mesh": [
+        4,
+        4,
+        4
+      ],
       "band_path": [
-        {"label": "Gamma", "coordinates": [0.0, 0.0, 0.0], "points_to_next": 6},
-        {"label": "X", "coordinates": [0.5, 0.0, 0.5], "points_to_next": 6},
-        {"label": "L", "coordinates": [0.5, 0.5, 0.5], "points_to_next": 6},
-        {"label": "Gamma", "coordinates": [0.0, 0.0, 0.0], "points_to_next": 0}
+        {
+          "label": "Gamma",
+          "coordinates": [
+            0,
+            0,
+            0
+          ],
+          "points_to_next": 6
+        },
+        {
+          "label": "X",
+          "coordinates": [
+            0.5,
+            0,
+            0.5
+          ],
+          "points_to_next": 6
+        },
+        {
+          "label": "L",
+          "coordinates": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "points_to_next": 6
+        },
+        {
+          "label": "Gamma",
+          "coordinates": [
+            0,
+            0,
+            0
+          ],
+          "points_to_next": 0
+        }
       ]
+    },
+    "qe_band_overlap_tracking": true,
+    "character_tracking": {
+      "method": "adjacent-kpoint projection-character similarity assignment",
+      "advisory_only": true,
+      "not_wavefunction_overlap": true
     }
   },
   "expected_artifacts": [
     "calculations/qe-silicon-fatbands/results/run_manifest.json",
     "calculations/qe-silicon-fatbands/results/qe_stdout.log",
     "calculations/qe-silicon-fatbands/results/qe_stderr.log",
-    "calculations/qe-silicon-fatbands/results/silicon-fat-bands.svg"
+    "calculations/qe-silicon-fatbands/results/silicon-fat-bands.svg",
+    "calculations/qe-silicon-fatbands/results/fatband-character-tracking.json"
   ],
   "offline_input_status": "complete: the structure and exact pseudopotential are bundled locally; no download is required for the scientific inputs",
   "runtime_requirements": [
