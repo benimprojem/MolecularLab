@@ -69,12 +69,16 @@ class BandStructureMesh:
         if abs(determinant) <= 1e-12:
             raise ValueError("reciprocal lattice vectors must be linearly independent")
 
+        if any(isinstance(value, bool) for value in self.weights):
+            raise ValueError("mesh weights must be numeric values, not booleans")
         weights = tuple(float(value) for value in self.weights)
         if len(weights) != count:
             raise ValueError("weights length must equal grid_shape product")
         if any(not isfinite(value) or value <= 0.0 for value in weights):
             raise ValueError("mesh weights must be finite and positive")
 
+        if any(isinstance(value, bool) for value in self.shift):
+            raise ValueError("shift coordinates must be numeric values, not booleans")
         shift = tuple(float(value) for value in self.shift)
         if len(shift) != 3 or any(not isfinite(value) or not 0.0 <= value < 1.0 for value in shift):
             raise ValueError("shift must contain three finite values in [0, 1)")
@@ -134,6 +138,8 @@ def interpolate_band_energy(
     '''
     if not isinstance(mesh, BandStructureMesh):
         raise TypeError("mesh must be BandStructureMesh")
+    if any(isinstance(value, bool) for value in fractional_kpoint):
+        raise ValueError("fractional_kpoint coordinates must be numeric, not booleans")
     point = tuple(float(value) for value in fractional_kpoint)
     if len(point) != 3 or any(not isfinite(value) for value in point):
         raise ValueError("fractional_kpoint must contain three finite coordinates")
