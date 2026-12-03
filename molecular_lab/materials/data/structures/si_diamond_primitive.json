@@ -1,0 +1,55 @@
+{
+  "format": "molecular-lab-crystal/v1",
+  "structure_id": "silicon-diamond-primitive",
+  "lattice_vectors_angstrom": [
+    [
+      0,
+      2.7155,
+      2.7155
+    ],
+    [
+      2.7155,
+      0,
+      2.7155
+    ],
+    [
+      2.7155,
+      2.7155,
+      0
+    ]
+  ],
+  "periodic_boundary_conditions": [
+    true,
+    true,
+    true
+  ],
+  "sites": [
+    {
+      "site_id": "Si1",
+      "element": "Si",
+      "fractional_coordinates": [
+        0,
+        0,
+        0
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "Si2",
+      "element": "Si",
+      "fractional_coordinates": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "occupancy": 1
+    }
+  ],
+  "space_group": "Fd-3m (No. 227)",
+  "source": "Diamond-cubic Si-I primitive cell. Room-temperature cubic lattice parameter rounded to 5.431 Å; crystallographic reference: IUCr, Bragg crystal monochromators, Table 1, citing NIST 2018; https://it.iucr.org/Ia/bz5005/",
+  "notes": [
+    "Primitive fcc lattice with a two-atom basis; coordinates are fractional and lattice vectors are row vectors in Å.",
+    "Reference geometry, not a relaxed or material-specific calculation result. Examples may scale the lattice parameter for convergence studies.",
+    "The file is project-authored in Molecular Lab's open repository license; source is cited for the crystallographic phase and lattice parameter."
+  ]
+}
