@@ -45,7 +45,7 @@ Latest verification observed during the audit:
 | Magnetic/electrical/optical response | Data contracts only beyond examples | Response schemas exist; general backend-connected property engines are not implemented |
 | Defects | Structural baseline | Vacancy/substitution/antisite/interstitial materialization; no formation energies or defect relaxation workflow |
 | Metamaterials | Domain/design model | No coupled electromagnetic/multiphysics solver |
-| Job management | Safe initial baseline | Persistent queue, job records, thread-pool worker, artifact persistence, queued cancellation |
+| Job management | Partial execution controls | Persistent queue, job records, thread-pool worker, artifact persistence, queued cancellation, running QE process-tree cancellation; GPAW mid-run stop and recovery remain open |
 | Production execution | Not implemented | No running-process cancellation, resource scheduler, restart/checkpoint, MPI orchestration or distributed execution |
 | Desktop UI | Useful prototype | Project/structure, setup, jobs, results and material discovery surfaces; some workflows remain read-only or partial |
 | Large systems | Roadmap only | Fragment/macromolecule/polymer/biomolecule workflows are not implemented |
@@ -117,7 +117,7 @@ These inconsistencies are the first cleanup task because they make it difficult 
 ## 6. Recommended execution order
 
 1. [x] P0 documentation and CI/package hygiene (small, fast, prevents status drift) — completed 2026-12-03; see `PROJECT_STATUS.md` and run [47189674185](https://github.com/benimprojem/MolecularLab/actions/runs/47189674185).
-2. P1 UI and job execution reliability (makes the existing science usable end-to-end).
+2. [partial] P1 UI and job execution reliability (candidate preview/recipe inspection and QE stop controls are in; candidate hand-off, GPAW interruption, resource limits and recovery remain).
 3. P1 scientific convergence and cross-backend molecular validation.
 4. P1 metallic Fermi-surface real reference and visualization.
 5. P2 solver integrations (overlap/spinor/response/defects) one independently validated capability at a time.
