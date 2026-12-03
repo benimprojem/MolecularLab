@@ -52,10 +52,25 @@ def _payload() -> dict:
             for item in evidence:
                 if item.get("applies_to") != facet_name:
                     raise RuntimeError(f"Evidence facet mismatch: {symbol}.{facet_name}")
-                if item.get("source_id") not in sources:
-                    raise RuntimeError(f"Missing source for {symbol}.{facet_name}")
-                if not item.get("statement") or not item.get("confidence"):
-                    raise RuntimeError(f"Incomplete evidence for {symbol}.{facet_name}")
+                source = sources.get(item.get("source_id"))
+                if not isinstance(source, dict) or not source.get("url", "").startswith(("https://", "http://")):
+                    raise RuntimeError(f"Missing or invalid source for {symbol}.{facet_name}")
+                if not item.get("evidence_id") or not item.get("statement"):
+                    raise RuntimeError(f"Incomplete evidence identity/statement for {symbol}.{facet_name}")
+                if item.get("confidence") not in {"high", "medium", "low"}:
+                    raise RuntimeError(f"Invalid evidence confidence for {symbol}.{facet_name}")
+                if not item.get("evidence_type"):
+                    raise RuntimeError(f"Missing evidence type for {symbol}.{facet_name}")
+                if status == "condition_dependent" and not item.get("conditions"):
+                    raise RuntimeError(f"Condition-dependent evidence needs conditions: {symbol}.{facet_name}")
+                if status == "not_supported" and not item.get("search_scope"):
+                    raise RuntimeError(f"Not-supported claims need a documented search scope: {symbol}.{facet_name}")
+    evidence_ids = []
+    for record in records.values():
+        for facet in record["facets"].values():
+            evidence_ids.extend(item["evidence_id"] for item in facet["evidence"])
+    if len(evidence_ids) != len(set(evidence_ids)):
+        raise RuntimeError("Evidence IDs must be globally unique")
     return data
 
 
