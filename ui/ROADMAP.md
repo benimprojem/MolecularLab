@@ -6,9 +6,9 @@
 
 ## Current verified checkpoint (2026-12-03)
 
-- Python + RDKit: **478 passed, 4 skipped** — [CI run 47009386243](https://github.com/benimprojem/MolecularLab/actions/runs/47009386243)
-- Python without RDKit: **473 passed, 9 skipped** (same matrix run)
-- Qt/OpenGL desktop smoke: **7 passed** — [CI run 47009386209](https://github.com/benimprojem/MolecularLab/actions/runs/47009386209)
+- Python + RDKit: **478 passed, 5 skipped** — [CI run 47011207878](https://github.com/benimprojem/MolecularLab/actions/runs/47011207878)
+- Python without RDKit: **473 passed, 10 skipped** (same matrix run)
+- Qt/OpenGL desktop smoke: **9 passed** — [CI run 47011207975](https://github.com/benimprojem/MolecularLab/actions/runs/47011207975)
 - New material-catalog regression coverage is included in commit `1574e95237da1a06d835797681bf6ddd104026fe`.
 
 ## UI-01 — Project workspace shell: DONE
@@ -98,7 +98,8 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 - [x] Add overlapping molecular-bonding, crystal/solid-structure, combined and all-element starting sets (curated convenience sets, not exclusive capability labels)
 - [x] Add API and regression tests for complete coverage, overlap, valid symbols and unknown-set handling
 - [x] Implement independent, non-exclusive facet data/API for all 118 elements (molecular bonding, elemental phase, compound crystal roles, coordination/complex chemistry, special conditions); unknown is not negative and all non-unknown claims require source-backed evidence
-- [ ] Broaden evidence coverage and connect facet-aware search controls without hiding unknown elements
+- [x] Add a periodic-element research browser with facet/status filters; the selector always retains all 118 elements and unknown elements remain visible/selectable
+- [ ] Broaden source-backed evidence coverage; do not infer scientific status from starter-set membership
 
 **MATLIB-02 — Elemental structures and complete silicon example:**
 - [ ] Bundle reliable, license-compatible structures for commonly used chemically relevant elemental solids
@@ -151,8 +152,8 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 Latest verification: Python + RDKit 470 passed/4 skipped; without RDKit 465 passed/9 skipped; Qt/OpenGL 7 passed; real QE silicon fat-band and GPAW silicon SCF workflows passed. See Actions runs 47007501579, 47007501582, 47007501783 and 47007502295.
 
 
-## MATLIB-01 independent research facets (2026-12-03; CI pending)
+## MATLIB-01 independent research facets (2026-12-03; core and Qt CI verified)
 
-Implemented five independent evidence-backed facets for all 118 elements in `molecular_lab/chemistry/data/element_research_facets.json`, with a query API and tests. Unknown is distinct from negative; only source-backed records may be marked supported/condition-dependent/not-supported. The Si-I elemental phase is the only seeded positive claim; other unreviewed facet records intentionally remain unknown. Every element remains selectable. Next: inspect CI, extend evidence validation, then integrate facet-aware discovery without hiding unknown records.
+Implemented five independent evidence-backed facets for all 118 elements, the query API, and a Qt periodic-element browser. The browser filters by facet/status but keeps the explicit element selector populated with all 118 elements; unknown is clearly described as unreviewed rather than negative. Seeded evidence includes Si-I elemental phase and NIST H2, N2, CO2, H2O, CH4, NH3, HCl and HF molecular records. Core CI: 478 passed/5 skipped with RDKit and 473 passed/10 skipped without RDKit (run 47011207878); Qt/OpenGL: 9 passed (run 47011207975). Remaining MATLIB-01 work is source-backed evidence expansion and finer evidence typing.
 
 Agreed order remains: finish MATLIB-00..08 → close every remaining §6 “Next milestones after fat-band execution” item → Discovery modes (including large-system workflows).
