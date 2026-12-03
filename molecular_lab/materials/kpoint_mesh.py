@@ -115,3 +115,53 @@ class BandStructureMesh:
             ((index + offset) / size) % 1.0
             for index, offset, size in zip((i, j, k), self.shift, self.grid_shape)
         )
+
+
+
+def interpolate_band_energy(
+    mesh: BandStructureMesh,
+    fractional_kpoint: tuple[float, float, float],
+    *,
+    spin_channel: str,
+    band_index: int,
+) -> float:
+    '''Evaluate one band using periodic trilinear interpolation.
+
+    The query is wrapped into the first reciprocal cell. Interpolation uses
+    the eight surrounding mesh vertices and the same shift/flattening
+    convention as BandStructureMesh. This is a continuous piecewise-trilinear
+    estimate, not a plane-wave or Wannier interpolation.
+    '''
+    if not isinstance(mesh, BandStructureMesh):
+        raise TypeError("mesh must be BandStructureMesh")
+    point = tuple(float(value) for value in fractional_kpoint)
+    if len(point) != 3 or any(not isfinite(value) for value in point):
+        raise ValueError("fractional_kpoint must contain three finite coordinates")
+    channel = next((item for item in mesh.channels if item.spin_channel == spin_channel), None)
+    if channel is None:
+        raise ValueError(f"spin channel {spin_channel!r} is not present")
+    if isinstance(band_index, bool) or not isinstance(band_index, int) or not 1 <= band_index <= channel.band_count:
+        raise ValueError("band_index must identify an existing one-based band")
+
+    axis_data = []
+    for coordinate, shift, size in zip(point, mesh.shift, mesh.grid_shape):
+        position = (coordinate % 1.0) * size - shift
+        lower = int(position // 1)
+        fraction = position - lower
+        axis_data.append((lower % size, (lower + 1) % size, fraction))
+
+    energies = channel.energies_ev[band_index - 1]
+    result = 0.0
+    for mask in range(8):
+        indices = []
+        weight = 1.0
+        for axis in range(3):
+            lower, upper, fraction = axis_data[axis]
+            if mask & (1 << axis):
+                indices.append(upper)
+                weight *= fraction
+            else:
+                indices.append(lower)
+                weight *= 1.0 - fraction
+        result += weight * energies[mesh.flat_index(*indices)]
+    return result
