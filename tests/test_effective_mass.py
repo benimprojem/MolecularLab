@@ -117,3 +117,16 @@ def test_reciprocal_metric_transforms_fractional_hessian_to_cartesian():
     assert sorted(result.curvature_eigenvalues_ev_angstrom2) == pytest.approx(
         list(target_curvatures), abs=1e-10
     )
+
+
+def test_effective_mass_rejects_nonfinite_tolerances_and_noninteger_band():
+    mesh = _parabolic_mesh()
+    with pytest.raises(ValueError, match="finite and non-negative"):
+        calculate_effective_mass(
+            mesh, spin_channel="total", band_index=1, mesh_index=(0, 0, 0),
+            extremum_tolerance_ev=float("nan"),
+        )
+    with pytest.raises(ValueError, match="positive integer"):
+        calculate_effective_mass(
+            mesh, spin_channel="total", band_index=True, mesh_index=(0, 0, 0),
+        )
