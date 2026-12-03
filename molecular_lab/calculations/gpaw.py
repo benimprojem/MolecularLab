@@ -95,9 +95,11 @@ def prepare_gpaw_input(
         raise GPAWInputError(
             "QE total/starting magnetization fields are not mapped to GPAW; use explicit site magnetic moments or a GPAW-specific magnetic setup"
         )
-    if any(site.magnetic_moment_mu_b is not None for site in structure.sites):
+    site_moments = tuple(site.magnetic_moment_mu_b for site in structure.sites)
+    has_site_moments = any(value is not None for value in site_moments)
+    if has_site_moments and not settings.spin_polarized:
         raise GPAWInputError(
-            "site-resolved initial magnetic moments are not yet mapped to GPAW magmoms"
+            "site magnetic moments require spin_polarized=True"
         )
     if not all(structure.periodic_boundary_conditions):
         raise GPAWInputError(
@@ -160,6 +162,11 @@ def prepare_gpaw_input(
         parameters["occupations"] = occupations
 
     atoms = to_ase_atoms(structure)
+    if has_site_moments:
+        # Preserve site order exactly; unspecified moments are initialized to zero.
+        atoms.set_initial_magnetic_moments([
+            0.0 if value is None else float(value) for value in site_moments
+        ])
     cell_filter_parameters: dict[str, float] = {}
     if settings.pressure_gpa is not None:
         cell_filter_parameters["scalar_pressure"] = (
@@ -181,7 +188,7 @@ def prepare_gpaw_input(
         )
     if settings.spin_polarized:
         warnings.append(
-            "Spin-polarized mode is enabled without guessed initial magnetic moments."
+            "Spin-polarized mode is enabled; explicit site moments, when supplied, are passed to ASE in site order."
         )
     if settings.task in (DFTTask.RELAX, DFTTask.VC_RELAX):
         warnings.append(
