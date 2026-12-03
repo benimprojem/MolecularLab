@@ -15,10 +15,10 @@ jobs:
         rdkit: [without-rdkit, with-rdkit]
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -28,6 +28,31 @@ jobs:
       - name: Install optional RDKit
         if: matrix.rdkit == 'with-rdkit'
         run: python -m pip install rdkit
+
+      - name: Build core wheel
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir dist/core
+          python -m pip install --no-deps dist/core/*.whl
+
+      - name: Verify installed core package and bundled data
+        run: |
+          python -I - <<'PY'
+          from importlib.resources import files
+          import molecular_lab
+          root = files("molecular_lab")
+          required = (
+              "chemistry/data/element_research_facets.json",
+              "materials/data/structures/si_diamond_primitive.json",
+          )
+          missing = [name for name in required if not root.joinpath(name).is_file()]
+          if missing:
+              raise SystemExit(f"Core wheel is missing package data: {missing}")
+          print("Installed package:", molecular_lab.__file__)
+          print("Bundled package data: PASS")
+          PY
+
+      - name: Build optional desktop UI wheel
+        run: python -m pip wheel ./ui --no-deps --wheel-dir dist/ui
 
       - name: Run test suite
         run: python -m pytest -q
