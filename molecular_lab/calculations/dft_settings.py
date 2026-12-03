@@ -148,6 +148,22 @@ class BandPath:
     def sample_count(self) -> int:
         return 1 + sum(point.points_to_next for point in self.points[:-1])
 
+    def sample_coordinates(self) -> tuple[tuple[float, float, float], ...]:
+        """Return all fractional path samples, including the final vertex once."""
+        coordinates = []
+        for index, start in enumerate(self.points[:-1]):
+            end = self.points[index + 1]
+            subdivisions = start.points_to_next
+            for step in range(subdivisions):
+                fraction = step / subdivisions
+                coordinates.append(tuple(
+                    start.coordinates[axis]
+                    + fraction * (end.coordinates[axis] - start.coordinates[axis])
+                    for axis in range(3)
+                ))
+        coordinates.append(self.points[-1].coordinates)
+        return tuple(coordinates)
+
 
 @dataclass(frozen=True, slots=True)
 class DOSSettings:
@@ -239,10 +255,19 @@ class DFTCalculationSettings:
     qe_band_overlap_tracking: bool = False
     total_magnetization: int | None = None
     starting_magnetization: Mapping[str, float] = field(default_factory=dict)
+    number_of_bands: int | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.task, DFTTask):
             object.__setattr__(self, "task", DFTTask(self.task))
+        if self.number_of_bands is not None and (
+            isinstance(self.number_of_bands, bool)
+            or not isinstance(self.number_of_bands, int)
+            or self.number_of_bands < 1
+        ):
+            raise ValueError("number_of_bands must be a positive integer or None")
+        if self.number_of_bands is not None and self.task is not DFTTask.BANDS:
+            raise ValueError("number_of_bands is only valid for BANDS tasks")
         if self.total_magnetization is not None:
             if (isinstance(self.total_magnetization, bool)
                     or not isinstance(self.total_magnetization, int)):
