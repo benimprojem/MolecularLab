@@ -168,7 +168,7 @@ cell. The workflow no longer downloads the pseudopotential at runtime.
 
 - Initial Actions run: https://github.com/benimprojem/MolecularLab/actions/runs/46957544675
 - Bundled-input rerun: https://github.com/benimprojem/MolecularLab/actions/runs/47015920097
-- QE artifact: https://github.com/benimprojem/MolecularLab/actions/runs/47015920097/artifacts/15677011680
+- QE artifact: https://github.com/benimprojem/MolecularLab/actions/runs/47015920097/artifacts/15676626124
 - Machine-readable report: `calculations/silicon-convergence/qe/convergence_manifest.json`
 
 At 8x8x8, the 44/176, 50/200 and 60/240 Ry cutoff series changed by 0.283
