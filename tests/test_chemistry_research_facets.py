@@ -7,6 +7,7 @@ from molecular_lab.chemistry.research_facets import (
     get_elements_by_research_facet,
     get_research_facet_definitions,
     research_facet_names,
+    get_research_source,
 )
 
 
@@ -95,3 +96,16 @@ def test_silicon_has_independent_molecular_and_elemental_phase_evidence():
     assert facets["molecular_bonding"]["status"] == "supported"
     assert facets["elemental_phase"]["status"] == "supported"
     assert facets["compound_crystal_roles"]["status"] == "unknown"
+
+
+
+def test_research_source_lookup_returns_complete_defensive_source_metadata():
+    source = get_research_source("nist-silane-record")
+    assert source["publisher"] == "National Institute of Standards and Technology"
+    assert source["url"].startswith("https://webbook.nist.gov/")
+    source["url"] = "https://invalid.example/"
+    assert get_research_source("nist-silane-record")["url"].startswith(
+        "https://webbook.nist.gov/"
+    )
+    with pytest.raises(ValueError, match="Unknown research source"):
+        get_research_source("not-a-source")
