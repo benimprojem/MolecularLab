@@ -119,8 +119,14 @@ Pinned reference file:
 - CI smoke-test values: `ecutwfc=44 Ry`, `ecutrho=176 Ry` (rounded upward)
 - PSlibrary 1.0.0 license: GPL-2.0-or-later; cite A. Dal Corso, Comput. Mater. Sci. 95, 337 (2014).
 
-The workflow records the downloaded file's SHA-256 in its log and in the
-calculation manifest. The short 4x4x4 SCF mesh and Γ-X-L-Γ path are deliberately
+The downloaded file is now identity-pinned by both byte size and SHA-256 in CI.
+Verified file identity: 1,299,382 bytes; SHA-256
+`ae3aefd0811f9499dbc4a72f1f9ae02ef4fc7f3568bf6f559b68668719c69e2b`.
+The same provenance is stored in
+`molecular_lab/materials/data/pseudopotentials/si_pbe_sssp_1.3.0.json` and
+checked by `tests/test_materials_pseudopotential_manifest.py`. The UPF is still
+not bundled, so this exact QE reference workflow still requires the file to be
+provisioned locally for offline use. The short 4x4x4 SCF mesh and Γ-X-L-Γ path are deliberately
 smoke-test settings, not converged production parameters. The run must still
 be followed by cutoff and k-point convergence tests before scientific use.
 
