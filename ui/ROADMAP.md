@@ -6,8 +6,8 @@
 
 ## Current verified checkpoint (2026-12-03)
 
-- Python + RDKit: **495 passed, 5 skipped** — [CI run 47014850361](https://github.com/benimprojem/MolecularLab/actions/runs/47014850361)
-- Python without RDKit: **490 passed, 10 skipped** (same matrix run)
+- Python + RDKit: **496 passed, 5 skipped** — [CI run 47016285554](https://github.com/benimprojem/MolecularLab/actions/runs/47016285554)
+- Python without RDKit: **491 passed, 10 skipped** (same matrix run)
 - Qt/OpenGL desktop smoke: **10 passed** — [CI run 47011656670](https://github.com/benimprojem/MolecularLab/actions/runs/47011656670)
 - New material-catalog regression coverage is included in commit `1574e95237da1a06d835797681bf6ddd104026fe`.
 
