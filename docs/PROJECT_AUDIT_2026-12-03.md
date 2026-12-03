@@ -96,7 +96,7 @@ These inconsistencies are the first cleanup task because they make it difficult 
 - Add cross-backend molecular comparisons using matched molecule, functional, pseudopotential/basis quality and converged geometry; include charged references after neutral/open-shell baseline.
 - Add molecule-specific cutoff, vacuum, basis and finite-difference displacement convergence studies.
 - Add orbital, vibrational-mode and optical-spectrum visualization in Results.
-- Validate a real metallic full-zone mesh/Fermi-surface example and mesh-density convergence; add Qt/OpenGL 3-D rendering and band-identity safeguards before presenting material Fermi surfaces.
+- [partial] A real PBE/GPAW fcc-Al 12×12×12 full-zone mesh and non-empty marching-tetrahedra Fermi surfaces passed [47197987000](https://github.com/benimprojem/MolecularLab/actions/runs/47197987000), artifact 15769719385 (bands 2/3: 4,968/576 triangles). Mesh-density convergence, band-identity tracking and Qt/OpenGL 3-D Fermi-surface rendering remain open.
 
 ### P2 — Scientific capability expansion
 - Solver-produced wavefunction-overlap acquisition and robust band tracking across crossings/degeneracies.
@@ -117,9 +117,9 @@ These inconsistencies are the first cleanup task because they make it difficult 
 ## 6. Recommended execution order
 
 1. [x] P0 documentation and CI/package hygiene (small, fast, prevents status drift) — completed 2026-12-03; see `PROJECT_STATUS.md` and run [47189674185](https://github.com/benimprojem/MolecularLab/actions/runs/47189674185).
-2. [partial] P1 UI and job execution reliability (candidate preview/recipe inspection and QE stop controls are in; candidate hand-off, GPAW interruption, resource limits and recovery remain).
+2. [partial] P1 UI and job execution reliability (Material Discovery hand-off, QE stop controls and one-job resource cap are in; GPAW interruption, configurable budgets and crash recovery remain).
 3. P1 scientific convergence and cross-backend molecular validation.
-4. P1 metallic Fermi-surface real reference and visualization.
+4. [partial] P1 metallic Fermi-surface real reference passed; continue with mesh convergence and 3-D UI rendering.
 5. P2 solver integrations (overlap/spinor/response/defects) one independently validated capability at a time.
 6. P3 general discovery and large-system architecture only after the underlying molecular/crystal workflows are dependable.
 
