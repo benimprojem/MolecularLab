@@ -4,7 +4,7 @@ from threading import Event
 import json
 from PySide6.QtCore import QObject, QRunnable, Signal
 from molecular_lab.calculations.dft_settings import DFTTask
-from molecular_lab.calculations.execution import execute_dft_calculation, DFTExecutionStatus
+from molecular_lab.calculations.execution import execute_dft_calculation, DFTExecutionResult, DFTExecutionStatus
 from molecular_lab.calculations.settings_io import dft_settings_from_dict
 from molecular_lab.calculations.result_artifacts import write_electronic_structure_artifact
 from molecular_lab.jobs import JobStatus
