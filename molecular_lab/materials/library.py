@@ -1,6 +1,7 @@
 """Offline bundled materials-library manifest and integrity validation."""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -69,7 +70,33 @@ def validate_bundled_library() -> tuple[str, ...]:
     return tuple(errors)
 
 
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Validate the bundled offline materials library.")
+    parser.add_argument(
+        "--validate", action="store_true",
+        help="check every manifest path, byte size and SHA-256 digest",
+    )
+    args = parser.parse_args(argv)
+    if not args.validate:
+        parser.error("select --validate")
+    manifest = load_bundled_library_manifest()
+    errors = validate_bundled_library()
+    report = {
+        "format": manifest["format"],
+        "version": manifest.get("version"),
+        "record_count": manifest["record_count"],
+        "valid": not errors,
+        "errors": list(errors),
+    }
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0 if not errors else 1
+
+
 __all__ = [
     "MANIFEST_FORMAT", "MANIFEST_RESOURCE",
-    "load_bundled_library_manifest", "validate_bundled_library",
+    "load_bundled_library_manifest", "validate_bundled_library", "main",
 ]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
