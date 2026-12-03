@@ -29,7 +29,7 @@ from molecular_lab.calculations.qe_output import (
     parse_qe_total_dos, parse_qe_projected_dos,
 )
 from molecular_lab.materials.electronic_structure import (
-    BandStructureData, DensityOfStatesChannel, DensityOfStatesData, ProjectedDensityOfStatesData,
+    BandChannelData, BandStructureData, DensityOfStatesChannel, DensityOfStatesData, KPoint, ProjectedDensityOfStatesData,
 )
 from molecular_lab.calculations.qe_projection import (
     parse_qe_atomic_proj_xml, parse_qe_projwfc_band_output,
@@ -518,6 +518,66 @@ def execute_gpaw(
                     "GPAW returned an energy but its SCF state is not converged.",
                     backend_version=str(gpaw_version),
                     stress_gpa=stress,
+                )
+            if settings.task is DFTTask.BANDS:
+                band_path = settings.band_path
+                band_coordinates = band_path.sample_coordinates()
+                band_calculator = calculator.fixed_density(
+                    kpts=band_coordinates,
+                    symmetry="off",
+                    nbands=settings.number_of_bands,
+                    convergence={"bands": settings.number_of_bands},
+                    txt="-",
+                )
+                atoms.calc = band_calculator
+                band_calculator.get_potential_energy()
+                ase_band_structure = band_calculator.band_structure()
+                raw_energies = ase_band_structure.energies
+                expected_spins = 2 if settings.spin_polarized else 1
+                if len(raw_energies) != expected_spins:
+                    raise ValueError(
+                        f"GPAW returned {len(raw_energies)} spin energy arrays; "
+                        f"expected {expected_spins}."
+                    )
+                if any(len(spin_values) != len(band_coordinates) for spin_values in raw_energies):
+                    raise ValueError("GPAW BANDS returned an unexpected k-point count")
+                band_channels = []
+                for spin_index, spin_values in enumerate(raw_energies):
+                    band_count = len(spin_values[0])
+                    if band_count < settings.number_of_bands:
+                        raise ValueError(
+                            f"GPAW returned {band_count} bands, requested {settings.number_of_bands}"
+                        )
+                    energies_by_band = tuple(
+                        tuple(float(spin_values[kpoint][band]) for kpoint in range(len(band_coordinates)))
+                        for band in range(settings.number_of_bands)
+                    )
+                    spin_label = (
+                        ("spin_up" if spin_index == 0 else "spin_down")
+                        if settings.spin_polarized else "total"
+                    )
+                    band_channels.append(BandChannelData(spin_label, energies_by_band))
+                fermi_level = float(band_calculator.get_fermi_level())
+                band_data = BandStructureData(
+                    kpoints=tuple(KPoint(point, 1.0, "fractional") for point in band_coordinates),
+                    channels=tuple(band_channels),
+                    fermi_level_ev=fermi_level,
+                    method="GPAW fixed-density band-path calculation",
+                    backend="gpaw",
+                    backend_version=str(gpaw_version),
+                    exchange_correlation=settings.exchange_correlation,
+                    notes=(
+                        "Band energies were evaluated on the explicit fractional BandPath with symmetry disabled.",
+                        f"Requested band count: {settings.number_of_bands}.",
+                    ),
+                )
+                return DFTExecutionResult(
+                    "gpaw", DFTExecutionStatus.SUCCEEDED,
+                    "GPAW SCF and fixed-density BANDS post-processing completed.",
+                    total_energy_ev=energy,
+                    converged=scf_state is True,
+                    backend_version=str(gpaw_version),
+                    band_structure=band_data,
                 )
             if settings.task is DFTTask.DOS:
                 dos_settings = settings.dos
