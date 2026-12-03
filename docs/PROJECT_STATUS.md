@@ -156,20 +156,21 @@ Implemented sequence:
 
 The conventional `band_structure` remains based on `bands.x`. Fat-band energies retain original `pw.x` state ordering so projection weights are not silently attached to reordered band indices at crossings.
 
-**Remaining validation:** The implementation has synthetic/mocked tests. Real QE execution, version-specific output validation and convergence checks remain outstanding.
+**Validation update:** Real QE 7.6 silicon fat-band execution with the bundled UPF passed; a separate real QE overlap-reordering attempt failed on this smoke case and remains experimental/off by default. Advisory projection-character tracking ran on the real dataset and flagged ambiguous points. Real GPAW 26.11.0 silicon SCF and Qt/OpenGL interactive plot tests also passed.
 
 ## 6. Next milestones after fat-band execution
 
 ### Electronic-structure sequence
 
 - [x] Complete QE fat-band execution integration with synthetic/mocked workflow tests.
-- [ ] Verify parser and workflow against a real QE version and a small reference crystal.
+- [x] Verify parser and workflow against real QE 7.6 and the bundled silicon reference crystal (run 47016245206).
 - [x] Add plot-ready fat-band data export, grouping, filters and display-only normalization.
 - [x] Add a dependency-free static SVG renderer for fat-band plots.
-- [ ] Add an interactive desktop visualization component after selecting the UI framework.
+- [x] Select Qt/PySide6 and add an interactive SVG plot viewer with wheel zoom, drag-to-pan and zoom/reset controls (20 Qt tests passed, run 47016285561).
 - [x] Add atom, element and orbital filters to plot-data preparation.
 - [x] Add explicit display-only normalization options without modifying raw weights.
-- [ ] Revisit band-crossing continuity and state tracking with reference cases.
+- [x] Add advisory projection-character tracking and serialize a real silicon reference artifact (76 track points; 22 flagged ambiguous; run 47016245206).
+- [ ] Validate exact band-crossing eigenstate continuity with wavefunction-overlap reference cases. QE 7.6 overlap reordering failed on the silicon smoke case (bands reported too far apart), so it remains experimental and disabled by default.
 - [ ] Add spin-polarized BANDS and spin-resolved fat bands.
 - [ ] Add GPAW BANDS / DOS / projection capabilities where the backend supports them.
 - [ ] Add k-resolved and fully relativistic projection support as separate, explicitly tested extensions.
@@ -181,10 +182,13 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 - [ ] Molecular optimization and force-field / quantum-chemistry backend integration.
 - [ ] Molecular orbital, vibrational and optical spectra workflows.
 - [ ] Expand crystal generation, defect/dopant handling and structural validation.
-- [ ] Add calculation provenance, persistent job records, scheduling and cancellation.
-- [ ] Build user-facing result visualization and material comparison tools.
-- [ ] Keep optical, magnetic and electrical response models tied to explicit methods, units and evidence levels.
-- [ ] Add real backend benchmark/reference calculations and record convergence settings.
+- [x] Add calculation provenance snapshots, persistent JSON job records, output artifact indexing and queued-job cancellation.
+- [ ] Add bounded scheduling/resource limits and cancellation of an already-running external solver process.
+- [x] Build the Qt results workspace for bands/DOS/PDOS/fat-band SVGs and multi-job result comparison; interactive zoom/pan is enabled.
+- [x] Define response datasets with explicit solver provenance, units, convergence metadata and evidence records.
+- [ ] Connect optical, magnetic and electrical response datasets to real backend calculations; current response module is a validated data schema, not a solver.
+- [x] Add real QE 7.6 and GPAW 26.11.0 silicon reference workflows and record their input/settings/provenance; QE convergence settings are captured in the convergence workflow.
+- [ ] Expand beyond the silicon reference to a reproducible cross-material/cross-backend benchmark matrix.
 
 ## 7. Test and validation record
 
