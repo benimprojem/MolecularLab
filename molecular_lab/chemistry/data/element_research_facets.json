@@ -95,6 +95,38 @@
       "source_type": "molecular_species_reference",
       "accessed": "2026-12-03",
       "note": "Records Hydrogen fluoride (HF) with its molecular structure; used only to support element participation in a documented molecular species."
+    },
+    "nist-sulfur-dioxide-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Sulfur dioxide (SO2)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7446095&Mask=25AF",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records sulfur dioxide (SO2) and its molecular structure; supports molecular participation of sulfur and oxygen."
+    },
+    "nist-phosphine-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Phosphine (PH3)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7803512&Mask=C08",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records phosphine (PH3) and its molecular structure; supports molecular participation of phosphorus and hydrogen."
+    },
+    "nist-silane-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Silane (SiH4)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7803625&Mask=C",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records silane (SiH4) and its molecular structure; supports molecular participation of silicon and hydrogen."
+    },
+    "nist-hydrogen-bromide-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Hydrogen bromide (HBr)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C10035106",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records hydrogen bromide (HBr) and its molecular structure; supports molecular participation of bromine and hydrogen."
     }
   },
   "elements": {
@@ -155,6 +187,30 @@
               "source_id": "nist-hydrogen-fluoride-record",
               "evidence_type": "molecular_species_record",
               "conditions": "NIST Chemistry WebBook molecular species record for HF.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "ph3-nist-hydrogen-evidence",
+              "statement": "NIST records phosphine (PH3), including its molecular structure.",
+              "source_id": "nist-phosphine-record",
+              "conditions": "NIST Chemistry WebBook molecular species record for PH3.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "sih4-nist-hydrogen-evidence",
+              "statement": "NIST records silane (SiH4), including its molecular structure.",
+              "source_id": "nist-silane-record",
+              "conditions": "NIST Chemistry WebBook molecular species record for SiH4.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "hbr-nist-hydrogen-evidence",
+              "statement": "NIST records hydrogen bromide (HBr), including its molecular structure.",
+              "source_id": "nist-hydrogen-bromide-record",
+              "conditions": "NIST Chemistry WebBook molecular species record for HBr.",
               "confidence": "high",
               "applies_to": "molecular_bonding"
             }
@@ -389,6 +445,14 @@
               "conditions": "NIST Chemistry WebBook molecular species record for H2O.",
               "confidence": "high",
               "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "so2-nist-oxygen-evidence",
+              "statement": "NIST records sulfur dioxide (SO2), including its molecular structure.",
+              "source_id": "nist-sulfur-dioxide-record",
+              "conditions": "NIST Chemistry WebBook molecular species record for SO2.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
             }
           ]
         },
@@ -549,8 +613,17 @@
       "atomic_number": 14,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "sih4-nist-silicon-evidence",
+              "statement": "NIST records silane (SiH4), including its molecular structure.",
+              "source_id": "nist-silane-record",
+              "conditions": "NIST Chemistry WebBook molecular species record for SiH4.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "supported",
@@ -584,8 +657,17 @@
       "atomic_number": 15,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "ph3-nist-phosphorus-evidence",
+              "statement": "NIST records phosphine (PH3), including its molecular structure.",
+              "source_id": "nist-phosphine-record",
+              "conditions": "NIST Chemistry WebBook molecular species record for PH3.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
@@ -609,8 +691,17 @@
       "atomic_number": 16,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "so2-nist-sulfur-evidence",
+              "statement": "NIST records sulfur dioxide (SO2), including its molecular structure.",
+              "source_id": "nist-sulfur-dioxide-record",
+              "conditions": "NIST Chemistry WebBook molecular species record for SO2.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
@@ -1094,8 +1185,17 @@
       "atomic_number": 35,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "hbr-nist-bromine-evidence",
+              "statement": "NIST records hydrogen bromide (HBr), including its molecular structure.",
+              "source_id": "nist-hydrogen-bromide-record",
+              "conditions": "NIST Chemistry WebBook molecular species record for HBr.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
