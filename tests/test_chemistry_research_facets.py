@@ -16,9 +16,6 @@ def test_facet_model_covers_all_118_elements_and_keeps_unknown_distinct():
     for element in all_elements():
         facets = get_element_research_facets(element.symbol)
         assert set(facets) == set(research_facet_names())
-        expected_unknown = not (
-            element.symbol == "Si"
-        )
         for facet_name, item in facets.items():
             is_seeded = element.symbol == "Si" and facet_name == "elemental_phase"
             assert (item["status"] == "unknown") is (not is_seeded)
