@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install numerical build dependencies
         run: |
@@ -37,7 +37,7 @@ jobs:
           sudo apt-get install -y gfortran libblas-dev liblapack-dev libxc-dev
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -106,7 +106,7 @@ jobs:
 
       - name: Upload real solver outputs and logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: gpaw-silicon-real-run
           path: |
