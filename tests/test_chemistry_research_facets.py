@@ -20,7 +20,7 @@ def test_facet_model_covers_all_118_elements_and_keeps_unknown_distinct():
             seeded = (
                 element.symbol == "Si" and facet_name == "elemental_phase"
             ) or (
-                element.symbol in {"H", "N", "C", "O"}
+                element.symbol in {"H", "N", "C", "O", "Cl", "F"}
                 and facet_name == "molecular_bonding"
             )
             assert (item["status"] == "unknown") is (not seeded)
@@ -39,8 +39,8 @@ def test_sourced_molecular_records_are_discoverable_and_unknown_is_not_negative(
     unknown = {e.symbol for e in get_elements_by_research_facet(
         "molecular_bonding", statuses=("unknown",)
     )}
-    assert {"H", "N", "C", "O"} <= supported
-    assert len(unknown) == 114
+    assert {"H", "N", "C", "O", "Cl", "F"} <= supported
+    assert len(unknown) == 112
 
 
 def test_facets_are_independent_and_unknown_elements_remain_selectable():
@@ -70,7 +70,7 @@ def test_unknown_elements_remain_selectable_even_when_facet_search_is_narrow():
 
 
 def test_molecular_evidence_points_to_nist_species_records():
-    for symbol in ("H", "N", "C", "O"):
+    for symbol in ("H", "N", "C", "O", "Cl", "F"):
         evidence = get_element_research_facets(symbol)["molecular_bonding"]["evidence"]
         assert evidence
         assert evidence[0]["source_id"].startswith("nist-")
