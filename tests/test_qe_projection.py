@@ -511,17 +511,19 @@ def test_fatband_builder_attaches_projection_warnings_automatically():
 
 def test_projwfc_band_output_parses_collinear_spin_channels_and_qe_fixed_width_kpoints():
     output = """
- ------ SPIN UP ------------
- k = 0.0000 0.0000 0.0000 ( 100 PWs) bands (ev):
- -1.0000 2.0000
- k = 0.5000 0.0000-0.0000 ( 101 PWs) bands (ev):
- -0.5000 2.5000
- ------ SPIN DOWN ----------
- k = 0.0000 0.0000 0.0000 ( 100 PWs) bands (ev):
- -0.9000 2.1000
- k = 0.5000 0.0000-0.0000 ( 101 PWs) bands (ev):
- -0.4000 2.6000
  Atomic states used for projection
+ k = 0.0000 0.0000 0.0000
+ ==== e( 1) = -1.0000 eV ====
+ ==== e( 2) =  2.0000 eV ====
+ k = 0.5000 0.0000-0.0000
+ ==== e( 1) = -0.5000 eV ====
+ ==== e( 2) =  2.5000 eV ====
+ k = 0.0000 0.0000 0.0000
+ ==== e( 1) = -0.9000 eV ====
+ ==== e( 2) =  2.1000 eV ====
+ k = 0.5000 0.0000-0.0000
+ ==== e( 1) = -0.4000 eV ====
+ ==== e( 2) =  2.6000 eV ====
  Lowdin Charges:
 """
     path = BandPath((
