@@ -296,8 +296,8 @@ def test_execute_gpaw_bands_returns_normalized_spin_channels(monkeypatch):
 
         def band_structure(self):
             return SimpleNamespace(energies=(
-                ((-5.0, -2.0, 2.0, 4.0), (-4.0, -1.0, 3.0, 5.0)),
-                ((-5.1, -2.1, 1.9, 3.9), (-4.1, -1.1, 2.9, 4.9)),
+                ((-5.0, -2.0, 2.0, 4.0), (-4.5, -1.5, 2.5, 4.5), (-4.0, -1.0, 3.0, 5.0)),
+                ((-5.1, -2.1, 1.9, 3.9), (-4.6, -1.6, 2.4, 4.4), (-4.1, -1.1, 2.9, 4.9)),
             ))
 
         def get_fermi_level(self):
@@ -342,7 +342,7 @@ def test_execute_gpaw_bands_returns_normalized_spin_channels(monkeypatch):
     assert [channel.spin_channel for channel in result.band_structure.channels] == [
         "spin_up", "spin_down"
     ]
-    assert result.band_structure.channels[0].energies_ev[0] == (-5.0, -4.0)
-    assert result.band_structure.channels[1].energies_ev[0] == (-5.1, -4.1)
+    assert result.band_structure.channels[0].energies_ev[0] == (-5.0, -4.5, -4.0)
+    assert result.band_structure.channels[1].energies_ev[0] == (-5.1, -4.6, -4.1)
     assert result.band_structure.fermi_level_ev == pytest.approx(0.5)
     assert len(result.band_structure.kpoints) == 3
