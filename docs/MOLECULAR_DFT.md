@@ -119,3 +119,18 @@ The existing real neutral-singlet H2 relaxations provide a first cross-backend d
 The relaxed bond lengths differ by 0.02729240 Å (about 3.64% relative to the QE value). This is a useful discrepancy to investigate, not evidence that either backend is wrong: the LCAO basis, vacuum, pseudopotential/setup and force thresholds differ. The absolute total energies must not be subtracted or ranked because GPAW PAW and QE USPP reference energies are different.
 
 **Next controlled study:** independently converge GPAW basis/vacuum and QE wavefunction/charge-density cutoffs/vacuum; use the same fixed geometries for single-point energy/force curves; compare each backend's relative energy curve (subtract its own minimum), equilibrium bond length and force at common geometries. Only then classify the residual cross-backend difference. Do not call the present smoke pair a converged benchmark.
+
+
+### QE H2 fixed-geometry cutoff/vacuum sensitivity (2026-12-03)
+
+The real QE 7.6 series passed in [run 47197474975](https://github.com/benimprojem/MolecularLab/actions/runs/47197474975), artifact 15770974568. All five SCF calculations converged for neutral-singlet H2 at a fixed 0.74 Å bond length using the checksum-pinned SSSP 1.3.0 PBE H USPP.
+
+| ecutwfc / ecutrho | Vacuum | Total energy |
+|---:|---:|---:|
+| 60 / 221 Ry | 8 Å | -31.743128414086 eV |
+| 80 / 320 Ry | 8 Å | -31.743427603252 eV |
+| 100 / 400 Ry | 8 Å | -31.743744343760 eV |
+| 80 / 320 Ry | 10 Å | -31.743425018170 eV |
+| 80 / 320 Ry | 12 Å | -31.743427603252 eV |
+
+At 8 Å vacuum, adjacent cutoff changes are 0.299 and 0.317 meV. At 80/320 Ry, changing vacuum from 8→10 Å changes energy by 0.00259 meV; 10→12 Å changes it by another 0.00259 meV. Vacuum sensitivity is therefore negligible at this fixed geometry and setup, while the tested cutoff steps are both below 1 meV. This does not establish convergence of relaxed bond length, force, vibrational frequency or other molecules; it is a fixed-geometry H2 single-point diagnostic.
