@@ -16,7 +16,8 @@ from typing import Sequence
 
 from molecular_lab.calculations.ase_bridge import ASEUnavailableError, ase_availability
 from molecular_lab.calculations.dft_settings import (
-    DFTCalculationSettings, DFTOutput, DFTTask,
+    DFTCalculationSettings, DFTOutput, DFTTask, EnergyCutoff, EnergyUnit,
+    SmearingScheme, SmearingSettings,
 )
 from molecular_lab.calculations.quantum_espresso import (
     prepare_pw_input, prepare_qe_bands_postprocess_input,
@@ -742,6 +743,24 @@ def execute_qe_bands(
     """Execute SCF -> pw.x BANDS -> bands.x and optional projwfc.x fat bands."""
     if settings.task is not DFTTask.BANDS or settings.band_path is None:
         raise ValueError("execute_qe_bands requires BANDS settings with a structured BandPath")
+    if settings.spin_polarized and settings.total_magnetization is not None:
+        return DFTExecutionResult(
+            "quantum_espresso", DFTExecutionStatus.BACKEND_UNAVAILABLE,
+            "QE 7.6 bands.x rejects constrained total magnetization. "
+            "Spin-polarized BANDS with tot_magnetization is not supported; "
+            "use an unconstrained spin calculation with explicit initial magnetization instead.",
+        )
+    effective_settings = settings
+    if settings.spin_polarized and settings.smearing is None:
+        # Fixed-occupation LSDA requires tot_magnetization; bands.x rejects
+        # constrained magnetization. Smearing keeps the band workflow unconstrained.
+        effective_settings = replace(
+            settings,
+            smearing=SmearingSettings(
+                SmearingScheme.FERMI_DIRAC,
+                EnergyCutoff(0.02, EnergyUnit.EV),
+            ),
+        )
     wants_fatband = DFTOutput.FAT_BAND_STRUCTURE in settings.requested_outputs
     workdir = Path(working_directory).expanduser().resolve()
     if timeout_seconds <= 0:
@@ -757,7 +776,7 @@ def execute_qe_bands(
     if preflight_error is not None:
         return preflight_error
     scf_settings = replace(
-        settings, task=DFTTask.SCF, band_path=None, band_path_ref="",
+        effective_settings, task=DFTTask.SCF, band_path=None, band_path_ref="",
         dos=None, requested_outputs=(DFTOutput.TOTAL_ENERGY,),
         qe_band_overlap_tracking=False,
     )
@@ -769,9 +788,9 @@ def execute_qe_bands(
     if not scf_result.succeeded:
         return replace(scf_result, message="BANDS workflow stopped at prerequisite SCF: " + scf_result.message)
     try:
-        bands_input = prepare_pw_input(structure, settings, outdir="./tmp", pseudo_dir="./pseudo")
+        bands_input = prepare_pw_input(structure, effective_settings, outdir="./tmp", pseudo_dir="./pseudo")
         projection_input = (
-            prepare_qe_fatband_projection_input(settings)
+            prepare_qe_fatband_projection_input(effective_settings)
             if wants_fatband else None
         )
     except Exception as exc:
@@ -807,7 +826,7 @@ def execute_qe_bands(
             if gnu_path.exists():
                 gnu_path.unlink()
             post_input = prepare_qe_bands_postprocess_input(
-                settings,
+                effective_settings,
                 output_file=spin_output,
                 spin_component=spin_component,
                 track_band_overlaps=settings.qe_band_overlap_tracking,
