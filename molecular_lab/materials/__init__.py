@@ -1,3 +1,6 @@
+from molecular_lab.materials.library import (
+    load_bundled_library_manifest, validate_bundled_library,
+)
 from molecular_lab.materials.catalog import (
     EvidenceKind, MaterialCandidate, MaterialCatalog, MaterialProperty,
     PropertyConstraint, load_bundled_material_catalog,
@@ -36,4 +39,5 @@ __all__ = [
     "ResponseSample", "SolverProvenance", "TargetRelation", "UnitCellParameter",
     "assess_electrical_behavior", "EvidenceKind", "MaterialCandidate", "MaterialCatalog",
     "MaterialProperty", "PropertyConstraint", "load_bundled_material_catalog",
+    "load_bundled_library_manifest", "validate_bundled_library",
 ]
