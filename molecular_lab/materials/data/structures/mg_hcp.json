@@ -1,0 +1,56 @@
+{
+  "format": "molecular-lab-crystal/v1",
+  "structure_id": "magnesium-hcp",
+  "lattice_vectors_angstrom": [
+    [
+      3.20927,
+      0,
+      0
+    ],
+    [
+      -1.604635,
+      2.7793093476032853,
+      0
+    ],
+    [
+      0,
+      0,
+      5.21033
+    ]
+  ],
+  "periodic_boundary_conditions": [
+    true,
+    true,
+    true
+  ],
+  "sites": [
+    {
+      "site_id": "Mg1",
+      "element": "Mg",
+      "fractional_coordinates": [
+        0.3333333333333333,
+        0.6666666666666666,
+        0.25
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "Mg2",
+      "element": "Mg",
+      "fractional_coordinates": [
+        0.6666666666666666,
+        0.3333333333333333,
+        0.75
+      ],
+      "occupancy": 1
+    }
+  ],
+  "space_group": "P63/mmc (No. 194)",
+  "source": "Crystallography Open Database (COD) 9008506; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008506.cif.",
+  "notes": [
+    "magnesium; hexagonal close-packed. Lattice constants are transcribed from the cited COD record; temperature is not specified in COD record.",
+    "Normalized to a complete conventional P1-expanded cell for atomistic calculations; fractional coordinates are in the conventional unit cell.",
+    "COD data are public domain (CC0); preserve the COD record ID and original Wyckoff attribution. See https://www.crystallography.net/cod/ and https://creativecommons.org/publicdomain/zero/1.0/.",
+    "Reference structure, not a relaxed result. Recheck phase stability and temperature/pressure conditions before production calculations."
+  ]
+}
