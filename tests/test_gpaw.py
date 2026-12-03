@@ -6,6 +6,7 @@ from molecular_lab.calculations.dft_settings import (
     EnergyCutoff, EnergyUnit, KPointMesh, KPointScheme,
     PseudopotentialReference, SmearingScheme, SmearingSettings,
 )
+from molecular_lab.calculations.execution import DFTExecutionStatus, execute_gpaw
 from molecular_lab.calculations.gpaw import (
     GPAWInputError, GPAWUnavailableError, PreparedGPAWInput,
     build_optimization_target, create_gpaw_calculator, prepare_gpaw_input,
@@ -131,15 +132,21 @@ def test_vc_relax_pressure_converts_to_ev_per_angstrom3(monkeypatch):
     assert target.kwargs["scalar_pressure"] == pytest.approx(0.006241509074)
 
 
-@pytest.mark.parametrize("task", [DFTTask.BANDS, DFTTask.DOS])
-def test_bands_and_dos_are_rejected(task):
-    value = (
-        settings(task=task, band_path_ref="path:test")
-        if task is DFTTask.BANDS
-        else settings(task=task, dos=DOSSettings(-5.0, 5.0))
-    )
-    with pytest.raises(GPAWInputError, match="supports SCF"):
+def test_bands_are_still_rejected_until_path_sampling_is_implemented():
+    value = settings(task=DFTTask.BANDS, band_path_ref="path:test")
+    with pytest.raises(GPAWInputError, match="BANDS"):
         prepare_gpaw_input(crystal(), value)
+
+
+def test_total_dos_settings_are_prepared():
+    value = settings(
+        task=DFTTask.DOS,
+        dos=DOSSettings(-5.0, 5.0, points=101, broadening_ev=0.15),
+        requested_outputs=(DFTOutput.DENSITY_OF_STATES,),
+    )
+    prepared = prepare_gpaw_input(crystal(), value)
+    assert prepared.task is DFTTask.DOS
+    assert prepared.calculator_parameters["kpts"]["size"] == (6, 6, 6)
 
 
 def test_soc_partial_pbc_and_site_moments_are_rejected():
@@ -193,3 +200,71 @@ def test_scf_cannot_build_optimization_target():
     prepared = prepare_gpaw_input(crystal(), settings())
     with pytest.raises(GPAWInputError, match="SCF"):
         build_optimization_target(prepared)
+
+
+@pytest.mark.parametrize("spin_polarized", [False, True])
+def test_execute_gpaw_dos_returns_absolute_energy_grid_and_spin_channels(
+    monkeypatch, spin_polarized,
+):
+    import sys
+    import types
+    from types import SimpleNamespace
+
+    class FakeAtoms:
+        calc = None
+
+        def get_potential_energy(self):
+            return -12.5
+
+    class FakeDOS:
+        def get_energies(self, *, emin, emax, npoints):
+            return [emin + (emax - emin) * i / (npoints - 1) for i in range(npoints)]
+
+        def raw_dos(self, energies, *, spin, width):
+            assert width == pytest.approx(0.2)
+            return [float(spin + 1) for _ in energies]
+
+    class FakeCalculator:
+        dft = object()
+
+        def dos(self, *, shift_fermi_level):
+            assert shift_fermi_level is False
+            return FakeDOS()
+
+        def get_fermi_level(self):
+            return 0.75
+
+    fake_gpaw = types.ModuleType("gpaw")
+    fake_gpaw.__version__ = "test-gpaw"
+    monkeypatch.setitem(sys.modules, "gpaw", fake_gpaw)
+    fake_ase_optimize = types.ModuleType("ase.optimize")
+    fake_ase_optimize.BFGS = object
+    monkeypatch.setitem(sys.modules, "ase.optimize", fake_ase_optimize)
+
+    value = settings(
+        task=DFTTask.DOS,
+        dos=DOSSettings(-4.0, 4.0, points=5, broadening_ev=0.2),
+        spin_polarized=spin_polarized,
+        requested_outputs=(DFTOutput.DENSITY_OF_STATES,),
+    )
+    prepared = PreparedGPAWInput(
+        atoms=FakeAtoms(), calculator_parameters={},
+        plane_wave_cutoff_ev=400.0, task=DFTTask.DOS,
+        optimizer_fmax_ev_per_angstrom=None, cell_filter_parameters={},
+    )
+    monkeypatch.setattr(gpaw_module, "prepare_gpaw_input", lambda *args: prepared)
+    monkeypatch.setattr(gpaw_module, "create_gpaw_calculator", lambda *args, **kwargs: FakeCalculator())
+
+    result = execute_gpaw(crystal(), value)
+    assert result.status is DFTExecutionStatus.SUCCEEDED, result.message
+    assert result.total_energy_ev == pytest.approx(-12.5)
+    assert result.density_of_states.energies_ev == (-4.0, -2.0, 0.0, 2.0, 4.0)
+    assert result.density_of_states.fermi_level_ev == pytest.approx(0.75)
+    if spin_polarized:
+        assert [channel.spin_channel for channel in result.density_of_states.channels] == [
+            "spin_up", "spin_down"
+        ]
+        assert result.density_of_states.channels[1].density_states_per_ev == (2.0,) * 5
+    else:
+        assert result.density_of_states.channels[0].spin_channel == "total"
+        assert result.density_of_states.channels[0].density_states_per_ev == (1.0,) * 5
