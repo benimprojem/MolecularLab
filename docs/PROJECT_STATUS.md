@@ -1,5 +1,12 @@
 # Molecular Lab — Project Status & Development Roadmap
 
+## Current materials-library clarification (2026-12-03)
+
+The default molecule/crystal discovery scope is **chemical bonding and practical structure relevance**, not natural occurrence. Preserve the complete 118-element periodic reference. Elements without practical bonding/structure relevance, or whose lifetimes make candidate exploration infeasible, may be classified as `reference_only` for default searches but remain accessible by explicit advanced selection. Lab-created/radioactive elements with experimentally established chemistry must not be excluded solely because they are not naturally occurring. Natural occurrence is optional provenance metadata, not a discovery eligibility gate.
+
+MATLIB-01 is being revised to add evidence-backed discovery relevance and source/rationale to the existing element records. MATLIB-02 remains the next shared-structure task, starting with silicon. Do not mark MATLIB-01 complete until the data and tests are committed and CI passes.
+
+
 ## 0. Current hand-off update — 2026-12-03
 
 The latest full regression CI is green, including material catalog regression coverage:
