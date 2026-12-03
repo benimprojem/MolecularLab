@@ -37,3 +37,17 @@ The following normalized conventional-cell JSON structures are derived from COD 
 - COD record URLs and original attribution are also retained in each structure's `source` field.
 
 The COD data are public domain, but original authorship attribution is preserved. Lattice parameters in these historical records do not specify a measurement temperature; do not treat them as universal temperature-independent constants.
+
+## Initial compound/mineral crystal structures from COD
+
+The following normalized conventional-cell JSON records are derived from COD CIF entries:
+
+| Local file | Material | COD record | Original attribution |
+|---|---|---:|---|
+| `nacl_halite.json` | Halite (NaCl) | 9008678 | Wyckoff, *Crystal Structures*, 2nd ed., vol. 1 (1963) |
+| `mgo_periclase.json` | Periclase (MgO) | 9008671 | Wyckoff, *Crystal Structures*, 2nd ed., vol. 1 (1963) |
+| `zns_sphalerite.json` | Sphalerite (ZnS) | 9000107 | Skinner, *American Mineralogist* 46 (1961), 1399–1411 |
+| `gaas_zincblende.json` | Gallium arsenide (GaAs) | 9008845 | Wyckoff, *Crystal Structures*, 2nd ed., vol. 1 (1963) |
+| `tio2_rutile.json` | Rutile (TiO2) | 9009083 | Wyckoff, *Crystal Structures*, 2nd ed., vol. 1 (1963) |
+
+These structure records are public domain/CC0 under the COD data dedication; the common license text is supplied in `molecular_lab/materials/data/structures/LICENSE.CC0-1.0.txt`. Original citations and COD URLs remain in each structure's `source` field.
