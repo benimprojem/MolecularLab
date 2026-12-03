@@ -385,3 +385,15 @@ JSON snapshots. At least one nonzero fraction is required for unconstrained
 spin-polarized smearing. The real silicon spin smoke uses a small initial Si
 fraction and is an end-to-end spin-channel pipeline test, not a validated
 magnetic spin-splitting reference.
+
+
+### Real collinear spin-channel reference
+
+QE 7.6 successfully completed the silicon spin-polarized pipeline using the
+bundled Si PBE UPF: SCF, separate spin-component band outputs, projwfc
+eigenvalue/projection join, fat-band SVG and advisory tracking artifacts.
+The silicon reference is nonmagnetic; it validates spin-up/down channel
+plumbing but not magnetic spin splitting.
+
+- CI run: https://github.com/benimprojem/MolecularLab/actions/runs/47048486183
+- Artifact: `qe-silicon-real-run` (contains `calculations/qe-silicon-spin-fatbands/results/`)
