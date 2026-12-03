@@ -169,3 +169,57 @@ def test_material_discovery_filters_evidence_and_structure_availability():
     panel.apply_filters()
     assert panel.table.rowCount() == 0
     panel.close()
+
+
+
+def test_material_candidate_enables_structure_preview_and_verified_recipe():
+    app = QApplication.instance() or QApplication([])
+    panel = MaterialDiscoveryPanel()
+    row = next(
+        index for index, candidate in enumerate(panel._visible)
+        if candidate.material_id == "si-diamond-i"
+    )
+    panel.table.setCurrentCell(row, 0)
+
+    assert panel.preview_structure_button.isEnabled()
+    assert panel.inspect_recipe_button.isEnabled()
+
+    structure = panel._read_candidate_structure(panel._visible[row])
+    assert structure.structure_id == "silicon-diamond-primitive"
+    assert len(structure.sites) == 2
+
+    recipe = panel._find_bundled_recipe(panel._visible[row])
+    assert recipe is not None
+    assert recipe["status"] == "verified_smoke_recipe"
+    assert recipe["workflow"]["backend"] == "Quantum ESPRESSO"
+    panel.close()
+
+
+def test_material_candidate_without_recipe_does_not_offer_recipe_inspection():
+    app = QApplication.instance() or QApplication([])
+    panel = MaterialDiscoveryPanel()
+    row = next(
+        index for index, candidate in enumerate(panel._visible)
+        if candidate.material_id == "fe-alpha-bcc"
+    )
+    panel.table.setCurrentCell(row, 0)
+
+    assert panel.preview_structure_button.isEnabled()
+    assert not panel.inspect_recipe_button.isEnabled()
+    panel.close()
+
+
+def test_project_structure_preview_rejects_paths_outside_project(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    panel = MaterialDiscoveryPanel()
+    panel.set_project_root(tmp_path)
+    candidate = MaterialCandidate(
+        material_id="unsafe-path",
+        formula="C",
+        elements=("C",),
+        structure_file="../outside.json",
+    )
+
+    with pytest.raises(ValueError, match="escapes the active project"):
+        panel._read_candidate_structure(candidate)
+    panel.close()
