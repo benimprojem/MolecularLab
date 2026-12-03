@@ -44,3 +44,44 @@ The example coordinates are illustrative, not an optimized geometry.
 ## Limitations
 
 No bond perception, stereochemistry, isotope model, implicit/explicit solvent, periodic boundary conditions, molecular graph sanitization or coordinate optimization is performed. Missing bonds remain missing rather than being guessed.
+
+
+## Optional 3D conformer generation
+
+Install the optional RDKit dependency, then call
+`molecular_lab.structures.generate_conformers(structure, ...)`. The routine
+uses ETKDGv3 to embed a requested set of conformers, prunes near-duplicates
+by RMS threshold, and minimizes each conformer with MMFF94s (preferred by
+`force_field="auto"`), MMFF94 or UFF when parameters are available.
+
+```python
+from molecular_lab.structures import generate_conformers, read_molecular_structure
+
+molecule = read_molecular_structure("molecule.json")
+conformers = generate_conformers(
+    molecule,
+    num_conformers=20,
+    random_seed=2026,
+    force_field="auto",
+    max_iterations=500,
+    add_hydrogens=True,
+    num_threads=1,
+)
+lowest = conformers[0]  # sorted by force-field energy
+print(lowest.energy_kcal_mol, lowest.force_field, lowest.converged)
+```
+
+Each `MolecularConformer` includes a generated `MolecularStructure`, method,
+force-field name, energy in **kcal/mol**, convergence flag, seed, iteration
+limit and RDKit version. The input structure is not mutated. The returned
+energies are classical force-field values and must not be interpreted as
+quantum-chemical energies or experimental thermodynamic quantities.
+
+Current limits are explicit: closed-shell singlets only; per-atom formal
+charges must sum to the declared net charge; supported bond orders are
+single/double/triple and aromatic; unsupported valence/force-field parameter
+sets fail rather than being guessed. This is conformer generation and
+classical minimization, not a validated quantum-chemistry geometry
+optimization, solvent treatment, transition-state search or molecular
+dynamics workflow. RDKit is optional, and the API raises
+`RDKitUnavailableError` when it is not installed.
