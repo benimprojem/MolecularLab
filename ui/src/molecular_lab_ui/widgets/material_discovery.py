@@ -13,7 +13,9 @@ from molecular_lab.chemistry.elements import all_elements
 from molecular_lab.chemistry.research_facets import (
     get_element_research_facets, get_research_facet_definitions, get_research_source,
 )
-from molecular_lab.materials.catalog import MaterialCatalog, PropertyConstraint
+from molecular_lab.materials.catalog import (
+    MaterialCatalog, PropertyConstraint, load_bundled_material_catalog,
+)
 
 
 _FACET_STATUSES = ("unknown", "supported", "condition_dependent", "not_supported")
@@ -23,7 +25,10 @@ class MaterialDiscoveryPanel(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._catalog_path: Path | None = None
-        self._catalog = MaterialCatalog(())
+        self._bundled_catalog = load_bundled_material_catalog()
+        self._project_catalog = MaterialCatalog(())
+        self._catalog = self._bundled_catalog
+        self._catalog_summary = f"Bundled baseline: {len(self._bundled_catalog.candidates)} material(s); project overlay: 0"
         self._visible = ()
         self._elements = all_elements()
         self._facet_definitions = get_research_facet_definitions()
@@ -106,7 +111,7 @@ class MaterialDiscoveryPanel(QWidget):
         self.filter_button.clicked.connect(self.apply_filters)
         buttons.addWidget(self.filter_button)
         layout.addLayout(buttons)
-        self.catalog_status = QLabel("No project catalog loaded. Import a versioned catalog to discover candidates.")
+        self.catalog_status = QLabel(self._catalog_summary)
         self.catalog_status.setWordWrap(True)
         layout.addWidget(self.catalog_status)
         self.table = QTableWidget(0, 4)
@@ -120,6 +125,7 @@ class MaterialDiscoveryPanel(QWidget):
         self.details.setReadOnly(True)
         self.details.setPlaceholderText("Candidate provenance and recorded properties appear here.")
         layout.addWidget(self.details, stretch=1)
+        self.apply_filters()
 
     def _toggle_element_research(self, expanded: bool):
         self.element_research_box.setVisible(expanded)
@@ -211,20 +217,42 @@ class MaterialDiscoveryPanel(QWidget):
                 )
         self.element_facet_details.setHtml("".join(parts))
 
+    def _merge_project_overlay(self):
+        bundled = {item.material_id: item for item in self._bundled_catalog.candidates}
+        duplicates = sorted(set(bundled).intersection(
+            item.material_id for item in self._project_catalog.candidates
+        ))
+        if duplicates:
+            raise ValueError(
+                "project overlay duplicates bundled material IDs: " + ", ".join(duplicates)
+            )
+        merged = tuple(bundled.values()) + tuple(self._project_catalog.candidates)
+        self._catalog = MaterialCatalog(merged)
+        self._catalog_summary = (
+            f"Bundled baseline: {len(self._bundled_catalog.candidates)} material(s); "
+            f"project overlay: {len(self._project_catalog.candidates)}"
+        )
+
     def set_project_root(self, root: str | Path | None):
         self._catalog_path = Path(root).resolve() / ".molecular-lab" / "materials.json" if root is not None else None
-        self._catalog = MaterialCatalog(())
+        self._project_catalog = MaterialCatalog(())
         if self._catalog_path is None or not self._catalog_path.is_file():
-            self.catalog_status.setText("No material catalog in this project. Import a versioned catalog JSON.")
-            self._populate(())
+            self._catalog = self._bundled_catalog
+            self._catalog_summary = (
+                f"Bundled baseline: {len(self._bundled_catalog.candidates)} material(s); "
+                "project overlay: 0"
+            )
+            self.apply_filters()
             return
         try:
-            self._catalog = MaterialCatalog.read(self._catalog_path)
-            self.catalog_status.setText(f"Catalog: {self._catalog_path} · {len(self._catalog.candidates)} candidate(s)")
+            self._project_catalog = MaterialCatalog.read(self._catalog_path)
+            self._merge_project_overlay()
             self.apply_filters()
         except (OSError, ValueError, KeyError, TypeError) as exc:
-            self.catalog_status.setText(f"Catalog could not be loaded: {exc}")
-            self._populate(())
+            self._catalog = self._bundled_catalog
+            self._project_catalog = MaterialCatalog(())
+            self._catalog_summary = f"Project overlay not loaded: {exc}"
+            self.apply_filters()
 
     def import_catalog(self):
         if self._catalog_path is None:
@@ -237,11 +265,11 @@ class MaterialDiscoveryPanel(QWidget):
         try:
             catalog = MaterialCatalog.read(source)
             catalog.write(self._catalog_path)
+            self._project_catalog = catalog
+            self._merge_project_overlay()
         except (OSError, ValueError, KeyError, TypeError) as exc:
             QMessageBox.warning(self, "Invalid material catalog", str(exc))
             return
-        self._catalog = catalog
-        self.catalog_status.setText(f"Imported {len(catalog.candidates)} candidate(s) · {self._catalog_path}")
         self.apply_filters()
 
     def apply_filters(self):
@@ -263,7 +291,7 @@ class MaterialDiscoveryPanel(QWidget):
             return
         self._populate(candidates)
         self.catalog_status.setText(
-            f"{len(candidates)} candidate(s) match · source catalog contains {len(self._catalog.candidates)}"
+            f"{len(candidates)} candidate(s) match · {self._catalog_summary}"
         )
 
     def _populate(self, candidates):
