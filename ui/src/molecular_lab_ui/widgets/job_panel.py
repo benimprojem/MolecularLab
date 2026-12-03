@@ -24,7 +24,7 @@ class JobPanel(QWidget):
         self.results_button = QPushButton("Show Results")
         self.results_button.clicked.connect(self._show_results)
         layout.addWidget(self.results_button)
-        self.cancel_button = QPushButton("Cancel Queued Job")
+        self.cancel_button = QPushButton("Cancel / Stop Selected Job")
         self.cancel_button.clicked.connect(self._cancel_selected)
         layout.addWidget(self.cancel_button)
         self.compare_button = QPushButton("Compare Selected Results")
