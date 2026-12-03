@@ -5,14 +5,15 @@ Source of truth: repository data and documentation. The application must work of
 
 ## User requirement
 
-Keep the scientific reference data needed by the project in the repository so routine work does not depend on searching the web for a missing structure or reference file. Prioritize naturally occurring elements and practical materials, including a complete local silicon example with its structure and calculation metadata.
+Keep the scientific reference data needed by the project in the repository so routine work does not depend on searching the web for a missing structure or reference file. Prioritize chemically meaningful molecular bonds, crystal structures and practical materials, including a complete local silicon example with its structure and calculation metadata. Natural occurrence is useful provenance, not the primary eligibility test for molecular/crystal discovery.
 
 "Complete" means the declared scope is fully covered, every bundled file is indexed, and every scientific record has provenance and license metadata. Do not imply that every possible compound, polymorph, or physical property is exhaustively known.
 
 ## Scope and data policy
 
-- Include every element with a documented natural occurrence, including trace/radioactive occurrence, and explicitly represent reported-but-unconfirmed possibilities. The commonly cited baseline is Z=1–94, but do not treat that boundary as a simplistic boolean: Tc, Pm, Np and Pu require trace/decay-produced classifications, while higher transuranics may have possible-but-unconfirmed trace reports.
-- Retain the existing 118 element identity records, but classify natural occurrence independently with evidence statuses such as `confirmed_natural`, `trace_natural`, `possible_unconfirmed`, and `no_natural_occurrence_documented`. Do not claim an element is naturally present merely because it is recognized; do not silently equate `not documented` with a proof of absolute absence.
+- Retain all 118 element identity records, but separate reference completeness from default discovery eligibility. The element table is a periodic reference; the molecule/crystal candidate search should prioritize elements with demonstrated chemically meaningful bonding or experimentally established compounds/structures.
+- Add an evidence-backed `discovery_relevance` classification (for example `default_candidate`, `special_case`, `reference_only`) with a concise rationale and source. `reference_only` elements remain available in the periodic table and can be explicitly selected, but are excluded from ordinary candidate generation by default when their chemistry is not practically useful or their lifetimes make molecular/crystal exploration infeasible.
+- Natural occurrence remains a separate optional attribute (`confirmed`, `trace_or_decay_product`, `possible_unconfirmed`, `not_documented`, `synthetic`) and must never be the sole filter for bonding/material discovery. Lab-created or radioactive elements may be relevant if bonding or structures have been experimentally established; weakly bound/pressure-stabilized/short-lived cases should be labeled as special cases rather than erased.
 - Element records and material records are different data types. An element entry does not imply that a stable elemental crystal structure exists under ambient conditions.
 - Every structure is a standalone, versioned file in the repository with stable ID, composition, phase/polymorph, cell and atomic coordinates, units, source/reference, license, provenance, and validation status.
 - Every property carries value, unit, method/conditions where applicable, evidence level, source citation, and uncertainty or range when available. Unknown is null/absent, never fabricated.
@@ -28,11 +29,12 @@ Keep the scientific reference data needed by the project in the repository so ro
 - Establish file naming, IDs, schema versions, units, evidence grades, licensing and checksum rules.
 - Keep existing examples/folders; do not remove or overwrite working examples.
 
-### MATLIB-01 — Natural element reference
-- Extend the existing 118 identity records with a source-backed natural-occurrence status/class and notes. The natural baseline targets Z=1–94, but trace/possible statuses must be explicit and reviewed; preserve uncertainty rather than forcing an unsupported cutoff.
-- Include core periodic metadata: atomic number, symbol, canonical name, atomic mass convention, category, phase at standard conditions where sourced, and stable citation/source metadata.
-- Explicitly mark uncertain/trace/radioactive natural occurrence and distinguish confirmed occurrence, possible/unconfirmed reports, and natural abundance.
-- Validate atomic-number and symbol uniqueness, expected coverage, and provenance completeness.
+### MATLIB-01 — Chemically relevant element reference
+- Preserve and extend the existing 118 identity records; do not reduce the periodic reference to naturally occurring elements.
+- Add source-backed discovery relevance, bonding/structure evidence and a short rationale. Default candidate generation should include elements with practical known bonding/structure chemistry; unusual, extremely short-lived or speculative cases remain searchable through explicit advanced selection.
+- Record natural occurrence as separate provenance metadata when useful; it is not a required eligibility condition.
+- Include core periodic metadata only when sourced (atomic mass convention, category, phase at standard conditions, etc.); never infer a stable crystal from element identity alone.
+- Validate all 118 identities, allowed classifications, evidence/source presence and default-search filtering behavior.
 
 ### MATLIB-02 — Elemental structures and complete silicon example
 - Add trusted crystal structures for commonly used naturally occurring elemental solids, with phase/polymorph and conditions.
@@ -76,7 +78,7 @@ Keep the scientific reference data needed by the project in the repository so ro
 
 The bundled baseline is considered complete for a release only when:
 1. every record/file in the manifest exists and its checksum matches;
-2. declared natural-element scope is covered with occurrence classifications;
+2. all 118 element identities are retained and discovery-relevance classifications/evidence are complete for the declared default-search scope;
 3. each bundled structure validates and has source/license/provenance;
 4. the silicon example opens and its recipe can be prepared offline;
 5. no routine lookup requires an external document or API;
@@ -84,4 +86,4 @@ The bundled baseline is considered complete for a release only when:
 
 ## Immediate next task
 
-Start MATLIB-00 by auditing existing example structures and their source/license metadata. Then implement MATLIB-01 and MATLIB-02 before expanding compound coverage. This avoids accumulating a large catalog whose files cannot be trusted or used in calculations.
+MATLIB-00 inventory is complete. Next revise the element reference around chemical bonding/structure relevance (not natural occurrence), then extract and reuse the source-reviewed silicon structure before expanding compound coverage. This avoids accumulating a large catalog whose files cannot be trusted or used in calculations.
