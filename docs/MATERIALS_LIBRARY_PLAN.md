@@ -33,7 +33,7 @@ Keep the scientific reference data needed by the project in the repository so ro
 - Preserve all 118 identity records; never restrict the periodic reference to naturally occurring elements.
 - Implemented foundation: `element_research_facets.json` defines five independent facets: molecular bonding, elemental phase, compound-crystal roles, coordination/complex chemistry, and special conditions. Every element has an explicit record for every facet.
 - Facet statuses are `unknown`, `supported`, `condition_dependent`, or `not_supported`. Unknown is not a negative claim; any non-unknown status requires evidence and a source. Facets are independent and non-exclusive.
-- Seeded evidence currently includes the bundled Si-I diamond-cubic elemental structure (IUCr) and NIST molecular-species records H2, N2, CO2, H2O, CH4, NH3, HCl and HF, supporting molecular-bonding facets for H, N, C, O, Cl and F. Other empty/unknown records must not be filled by guessing from starter sets.
+- Seeded evidence currently includes the bundled Si-I diamond-cubic elemental structure (IUCr) and NIST molecular-species records H2, N2, CO2, H2O, CH4, NH3, HCl, HF, SO2, PH3, SiH4, HBr, BF3, B2H6, H2S, CS2 and HI, supporting molecular-bonding facets for H, N, C, O, Cl, F, S, P, Si, Br, B and I. Other empty/unknown records must not be filled by guessing from starter sets.
 - Natural occurrence remains optional provenance metadata and is never a discovery eligibility condition. Every element remains searchable/selectable regardless of facet status.
 - Next: broaden source-backed evidence, define typed evidence/source validation, add explicit condition and bond-type vocabularies where sources justify them, and connect facet-aware filters without hiding unknown/unreviewed elements.
 - Validate all 118 identities, facet schema/value domains, evidence/source presence, unknown-vs-negative handling, facet independence, and default/advanced search behavior.
@@ -41,7 +41,7 @@ Keep the scientific reference data needed by the project in the repository so ro
 ### MATLIB-02 — Elemental structures and complete silicon example
 - Add trusted crystal structures for commonly used elemental solids, with phase/polymorph and conditions; selection is based on evidence and utility, not natural occurrence.
 - Make silicon a fully bundled reference example: structure file, cell/coordinates, structure citation/license, calculation recipe, settings/provenance, expected output-artifact schema and explanatory notes.
-- **MATLIB-02B progress:** exact QE silicon PBE UPF identity, source, GPL-2.0-or-later license, file size, SHA-256 and recommended/verified smoke cutoffs are recorded in `molecular_lab/materials/data/pseudopotentials/si_pbe_sssp_1.3.0.json`. CI now rejects a changed download by size/hash. The 1.3 MB UPF is not yet vendored, so full offline QE preparation remains open.
+- **MATLIB-02B (QE offline input complete):** the 1,299,382-byte Si PBE USPP is bundled with its GPL-2.0-or-later license text and third-party notice. Its SHA-256 is pinned in `molecular_lab/materials/data/pseudopotentials/si_pbe_sssp_1.3.0.json`; the local file is checked by tests and real QE CI. The verified smoke recipe `molecular_lab/materials/data/recipes/si_qe_pbe_fatbands_smoke.json` links structure, pseudopotential, settings and expected artifacts.
 - Include other common elemental structures in a staged, evidence-ranked set; no unsupported blanket promise that all elements have ambient crystal structures.
 - Validate every structure with the existing domain parser and unit/cell checks.
 
