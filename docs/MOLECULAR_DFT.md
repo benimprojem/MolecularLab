@@ -101,3 +101,21 @@ general claim is made for arbitrary molecules, charge states, multiplicities,
 basis sets, pseudopotentials or experimental agreement. Open-shell/charged
 cross-backend references, calibrated IR spectra, converged optical spectra,
 and user-facing orbital/mode visualization remain follow-up work.
+
+
+## Cross-backend H2 checkpoint (2026-12-03)
+
+The existing real neutral-singlet H2 relaxations provide a first cross-backend diagnostic because both use PBE, start from the same 0.90 Å H-H geometry, and report converged geometries. They are not yet a controlled like-for-like benchmark:
+
+| Quantity | GPAW 26.11 | QE 7.6 |
+|---|---:|---:|
+| Method | PBE/LCAO-DZP | PBE/plane-wave USPP |
+| Vacuum padding | 5 Å | 8 Å |
+| Cutoff | DZP basis | 60/221 Ry |
+| Relaxed H-H distance | 0.77764271 Å | 0.75035031 Å |
+| Maximum force | 0.00512841 eV/Å | 0.00020980 eV/Å |
+| Total energy | -6.47677892 eV | -31.74501961 eV |
+
+The relaxed bond lengths differ by 0.02729240 Å (about 3.64% relative to the QE value). This is a useful discrepancy to investigate, not evidence that either backend is wrong: the LCAO basis, vacuum, pseudopotential/setup and force thresholds differ. The absolute total energies must not be subtracted or ranked because GPAW PAW and QE USPP reference energies are different.
+
+**Next controlled study:** independently converge GPAW basis/vacuum and QE wavefunction/charge-density cutoffs/vacuum; use the same fixed geometries for single-point energy/force curves; compare each backend's relative energy curve (subtract its own minimum), equilibrium bond length and force at common geometries. Only then classify the residual cross-backend difference. Do not call the present smoke pair a converged benchmark.
