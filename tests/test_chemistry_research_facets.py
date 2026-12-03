@@ -23,6 +23,9 @@ def test_facet_model_covers_all_118_elements_and_keeps_unknown_distinct():
             ) or (
                 element.symbol in {"H", "N", "C", "O", "Cl", "F", "P", "S", "Si", "Br", "B", "I"}
                 and facet_name == "molecular_bonding"
+            ) or (
+                element.symbol in {"Na", "Cl", "Mg", "O", "Zn", "S", "Ga", "As", "Ti"}
+                and facet_name == "compound_crystal_roles"
             )
             assert (item["status"] == "unknown") is (not seeded)
             assert bool(item["evidence"]) is seeded
@@ -133,3 +136,29 @@ def test_every_non_unknown_facet_record_has_typed_evidence_and_complete_source_m
                 }
                 assert source["accessed"]
                 assert source["url"].startswith("https://")
+
+
+
+def test_compound_crystal_roles_are_linked_to_bundled_cod_structures():
+    expected_sources = {
+        "Na": "cod-halite-9008678",
+        "Cl": "cod-halite-9008678",
+        "Mg": "cod-periclase-9008671",
+        "O": "cod-periclase-9008671",
+        "Zn": "cod-sphalerite-9000107",
+        "S": "cod-sphalerite-9000107",
+        "Ga": "cod-gaas-9008845",
+        "As": "cod-gaas-9008845",
+        "Ti": "cod-rutile-9009083",
+    }
+    for symbol, source_id in expected_sources.items():
+        facet = get_element_research_facets(symbol)["compound_crystal_roles"]
+        assert facet["status"] == "supported"
+        assert any(item["source_id"] == source_id for item in facet["evidence"])
+    supported = {
+        item.symbol
+        for item in get_elements_by_research_facet(
+            "compound_crystal_roles", statuses=("supported",)
+        )
+    }
+    assert supported == set(expected_sources)
