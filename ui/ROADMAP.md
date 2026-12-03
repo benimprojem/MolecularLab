@@ -88,10 +88,10 @@ The current UI-06A catalog is an importable local project catalog, not yet a com
 
 A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../docs/MATERIALS_LIBRARY_PLAN.md).
 
-**MATLIB-00 — Inventory and completeness rules (NEXT):**
-- [ ] Audit existing examples/structures, source and license metadata
-- [ ] Define manifest, stable IDs, file naming, schemas, units, evidence and checksums
-- [ ] Preserve current examples and folders
+**MATLIB-00 — Inventory and completeness rules: DONE (2026-12-03):**
+- [x] Audit existing element data, examples/structures and current catalog; see `docs/MATERIALS_LIBRARY_INVENTORY.md`
+- [x] Define scope, stable IDs, schemas, units, evidence, licensing and manifest/checksum rules in `docs/MATERIALS_LIBRARY_PLAN.md`
+- [x] Preserve current examples and folders; synthetic demo structure remains a UI fixture
 
 **MATLIB-01 — Natural element reference:**
 - [ ] Bundle natural-occurrence element records (target Z=1–94; trace/radioactive occurrence classified separately)
