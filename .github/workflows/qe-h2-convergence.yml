@@ -1,0 +1,60 @@
+name: QE H2 cutoff and vacuum convergence
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/qe-h2-convergence.yml"
+      - "examples/qe_h2_cutoff_vacuum_convergence.py"
+      - "molecular_lab/calculations/quantum_espresso.py"
+      - "molecular_lab/structures/**"
+
+jobs:
+  h2-cutoff-vacuum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Install Quantum ESPRESSO 7.6 from conda-forge
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: qe-env
+          create-args: >-
+            qe=7.6
+            python=3.11
+            ase
+            numpy
+            pip
+
+      - name: Install Molecular Lab and validate pinned H pseudopotential
+        run: |
+          python -m pip install --no-deps -e .
+          mkdir -p calculations/qe-h2-cutoff-vacuum/pseudo
+          curl -fL --retry 3 \
+            "https://sources.debian.org/data/main/q/quantum-espresso-data-sssp/1.3.0-3/H.pbe-rrkjus_psl.1.0.0.UPF" \
+            -o calculations/qe-h2-cutoff-vacuum/pseudo/H.pbe-rrkjus_psl.1.0.0.UPF
+          test "$(stat -c %s calculations/qe-h2-cutoff-vacuum/pseudo/H.pbe-rrkjus_psl.1.0.0.UPF)" = "227296"
+          echo "27f8a7e87851d59a2698237d6ab4578d62950640f4f175781b015a0ce731f962  calculations/qe-h2-cutoff-vacuum/pseudo/H.pbe-rrkjus_psl.1.0.0.UPF" | sha256sum -c -
+
+      - name: Run H2 wavefunction/charge-density cutoff and vacuum series
+        env:
+          OMP_NUM_THREADS: "1"
+        run: |
+          python examples/qe_h2_cutoff_vacuum_convergence.py \
+            --pseudo calculations/qe-h2-cutoff-vacuum/pseudo/H.pbe-rrkjus_psl.1.0.0.UPF \
+            --workdir calculations/qe-h2-cutoff-vacuum
+
+      - name: Upload QE convergence logs and summary
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: qe-h2-cutoff-vacuum-convergence
+          path: calculations/qe-h2-cutoff-vacuum/
+          if-no-files-found: warn
+          retention-days: 30
