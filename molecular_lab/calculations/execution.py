@@ -659,7 +659,7 @@ def execute_gpaw(
                                     except (IndexError, KeyError, ValueError):
                                         available = False
                                         break
-                                    component_values.append(tuple(float(v) for v in values)
+                                    component_values.append(tuple(float(v) for v in values))
                                 if not available:
                                     continue
                                 components = tuple(
