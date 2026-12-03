@@ -65,6 +65,15 @@ def main() -> int:
             "force_tolerance_ev_per_angstrom": settings.force_tolerance_ev_per_angstrom,
             "max_optimizer_steps": settings.max_optimizer_steps,
         },
+        "orbital_channels": [
+            {
+                "spin_channel": channel.spin_channel,
+                "energies_ev": list(channel.energies_ev),
+                "occupations": list(channel.occupations),
+                "maximum_occupation": channel.maximum_occupation,
+            }
+            for channel in result.orbital_channels
+        ],
         "final_positions_angstrom": [
             atom.cartesian_coordinates_angstrom for atom in result.final_structure.atoms
         ],
