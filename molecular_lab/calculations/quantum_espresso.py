@@ -197,6 +197,11 @@ def prepare_pw_input(
         system.append(f"  tot_charge = {_number(float(structure.total_charge))}")
     if settings.spin_polarized:
         system.append("  nspin = 2")
+        if settings.total_magnetization is not None:
+            system.append(f"  tot_magnetization = {settings.total_magnetization}")
+        elif settings.smearing is None:
+            # QE 7.x requires a fixed total magnetization for LSDA with fixed occupations.
+            system.append("  tot_magnetization = 0")
     if settings.smearing is not None:
         system.extend([
             "  occupations = 'smearing'",
