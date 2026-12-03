@@ -94,7 +94,7 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 - [x] Preserve current examples and folders; synthetic demo structure remains a UI fixture
 
 **MATLIB-01 — Natural element reference:**
-- [ ] Bundle natural-occurrence element records (target Z=1–94; trace/radioactive occurrence classified separately)
+- [ ] Extend existing 118 identity records with evidence-based natural-occurrence status (confirmed/trace/possible-unconfirmed/not documented; commonly cited Z=1–94 baseline, no simplistic cutoff)
 - [ ] Include core periodic metadata with source references
 - [ ] Validate coverage, uniqueness and provenance
 
