@@ -1,0 +1,2998 @@
+{
+  "format": "molecular-lab-element-research-facets/v1",
+  "policy": "Independent evidence-backed facets. Unknown means not yet reviewed or no evidence entered; it does not mean absent or impossible. Facets are not mutually exclusive and never determine whether an element can be selected.",
+  "facets": {
+    "molecular_bonding": {
+      "title": "Molecular / chemical bonding",
+      "description": "Evidence for the element participating in molecular or chemical bonding; specific bond types may be added as evidence grows."
+    },
+    "elemental_phase": {
+      "title": "Elemental solid / phase",
+      "description": "Evidence for elemental condensed phases, crystal structures, allotropes and phase conditions."
+    },
+    "compound_crystal_roles": {
+      "title": "Compound crystal roles",
+      "description": "Evidence for the element occurring in crystalline compounds, minerals, semiconductors, oxides, alloys or other solid materials."
+    },
+    "coordination_complex_chemistry": {
+      "title": "Coordination / complex chemistry",
+      "description": "Evidence for coordination compounds, complexes and organometallic roles."
+    },
+    "special_conditions": {
+      "title": "Special conditions",
+      "description": "Evidence whose relevance depends on pressure, temperature, excitation, metastability, isotope, lifetime or other explicit conditions."
+    }
+  },
+  "sources": {
+    "iucr-silicon-diamond-reference": {
+      "title": "IUCr — Bragg crystal monochromators (Table 1; silicon crystallographic reference)",
+      "url": "https://it.iucr.org/Ia/bz5005/",
+      "publisher": "International Union of Crystallography",
+      "source_type": "crystallographic_reference",
+      "accessed": "2026-12-03",
+      "note": "Used only to support the bundled Si-I elemental crystal reference; see molecular_lab/materials/data/structures/si_diamond_primitive.json."
+    }
+  },
+  "elements": {
+    "H": {
+      "atomic_number": 1,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "He": {
+      "atomic_number": 2,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Li": {
+      "atomic_number": 3,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Be": {
+      "atomic_number": 4,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "B": {
+      "atomic_number": 5,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "C": {
+      "atomic_number": 6,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "N": {
+      "atomic_number": 7,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "O": {
+      "atomic_number": 8,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "F": {
+      "atomic_number": 9,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ne": {
+      "atomic_number": 10,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Na": {
+      "atomic_number": 11,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Mg": {
+      "atomic_number": 12,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Al": {
+      "atomic_number": 13,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Si": {
+      "atomic_number": 14,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "si-diamond-i-iucr-reference",
+              "statement": "Silicon is represented by a documented diamond-cubic Si-I crystal structure (space group Fd-3m, No. 227) in the bundled reference geometry.",
+              "source_id": "iucr-silicon-diamond-reference",
+              "evidence_type": "crystallographic_reference",
+              "conditions": "Si-I diamond-cubic phase; reference lattice parameter 5.431 Å as recorded in the bundled structure file.",
+              "confidence": "high",
+              "applies_to": "elemental_phase"
+            }
+          ]
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "P": {
+      "atomic_number": 15,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "S": {
+      "atomic_number": 16,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Cl": {
+      "atomic_number": 17,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ar": {
+      "atomic_number": 18,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "K": {
+      "atomic_number": 19,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ca": {
+      "atomic_number": 20,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Sc": {
+      "atomic_number": 21,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ti": {
+      "atomic_number": 22,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "V": {
+      "atomic_number": 23,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Cr": {
+      "atomic_number": 24,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Mn": {
+      "atomic_number": 25,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Fe": {
+      "atomic_number": 26,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Co": {
+      "atomic_number": 27,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ni": {
+      "atomic_number": 28,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Cu": {
+      "atomic_number": 29,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Zn": {
+      "atomic_number": 30,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ga": {
+      "atomic_number": 31,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ge": {
+      "atomic_number": 32,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "As": {
+      "atomic_number": 33,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Se": {
+      "atomic_number": 34,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Br": {
+      "atomic_number": 35,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Kr": {
+      "atomic_number": 36,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Rb": {
+      "atomic_number": 37,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Sr": {
+      "atomic_number": 38,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Y": {
+      "atomic_number": 39,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Zr": {
+      "atomic_number": 40,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Nb": {
+      "atomic_number": 41,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Mo": {
+      "atomic_number": 42,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Tc": {
+      "atomic_number": 43,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ru": {
+      "atomic_number": 44,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Rh": {
+      "atomic_number": 45,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Pd": {
+      "atomic_number": 46,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ag": {
+      "atomic_number": 47,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Cd": {
+      "atomic_number": 48,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "In": {
+      "atomic_number": 49,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Sn": {
+      "atomic_number": 50,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Sb": {
+      "atomic_number": 51,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Te": {
+      "atomic_number": 52,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "I": {
+      "atomic_number": 53,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Xe": {
+      "atomic_number": 54,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Cs": {
+      "atomic_number": 55,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ba": {
+      "atomic_number": 56,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "La": {
+      "atomic_number": 57,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ce": {
+      "atomic_number": 58,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Pr": {
+      "atomic_number": 59,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Nd": {
+      "atomic_number": 60,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Pm": {
+      "atomic_number": 61,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Sm": {
+      "atomic_number": 62,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Eu": {
+      "atomic_number": 63,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Gd": {
+      "atomic_number": 64,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Tb": {
+      "atomic_number": 65,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Dy": {
+      "atomic_number": 66,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ho": {
+      "atomic_number": 67,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Er": {
+      "atomic_number": 68,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Tm": {
+      "atomic_number": 69,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Yb": {
+      "atomic_number": 70,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Lu": {
+      "atomic_number": 71,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Hf": {
+      "atomic_number": 72,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ta": {
+      "atomic_number": 73,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "W": {
+      "atomic_number": 74,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Re": {
+      "atomic_number": 75,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Os": {
+      "atomic_number": 76,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ir": {
+      "atomic_number": 77,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Pt": {
+      "atomic_number": 78,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Au": {
+      "atomic_number": 79,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Hg": {
+      "atomic_number": 80,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Tl": {
+      "atomic_number": 81,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Pb": {
+      "atomic_number": 82,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Bi": {
+      "atomic_number": 83,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Po": {
+      "atomic_number": 84,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "At": {
+      "atomic_number": 85,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Rn": {
+      "atomic_number": 86,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Fr": {
+      "atomic_number": 87,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ra": {
+      "atomic_number": 88,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ac": {
+      "atomic_number": 89,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Th": {
+      "atomic_number": 90,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Pa": {
+      "atomic_number": 91,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "U": {
+      "atomic_number": 92,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Np": {
+      "atomic_number": 93,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Pu": {
+      "atomic_number": 94,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Am": {
+      "atomic_number": 95,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Cm": {
+      "atomic_number": 96,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Bk": {
+      "atomic_number": 97,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Cf": {
+      "atomic_number": 98,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Es": {
+      "atomic_number": 99,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Fm": {
+      "atomic_number": 100,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Md": {
+      "atomic_number": 101,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "No": {
+      "atomic_number": 102,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Lr": {
+      "atomic_number": 103,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Rf": {
+      "atomic_number": 104,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Db": {
+      "atomic_number": 105,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Sg": {
+      "atomic_number": 106,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Bh": {
+      "atomic_number": 107,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Hs": {
+      "atomic_number": 108,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Mt": {
+      "atomic_number": 109,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ds": {
+      "atomic_number": 110,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Rg": {
+      "atomic_number": 111,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Cn": {
+      "atomic_number": 112,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Nh": {
+      "atomic_number": 113,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Fl": {
+      "atomic_number": 114,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Mc": {
+      "atomic_number": 115,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Lv": {
+      "atomic_number": 116,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Ts": {
+      "atomic_number": 117,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    "Og": {
+      "atomic_number": 118,
+      "facets": {
+        "molecular_bonding": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "elemental_phase": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "compound_crystal_roles": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "coordination_complex_chemistry": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "special_conditions": {
+          "status": "unknown",
+          "evidence": []
+        }
+      }
+    }
+  }
+}
