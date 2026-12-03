@@ -1,0 +1,76 @@
+{
+  "format": "molecular-lab-crystal/v1",
+  "structure_id": "silver-fcc",
+  "lattice_vectors_angstrom": [
+    [
+      4.0862,
+      0,
+      0
+    ],
+    [
+      0,
+      4.0862,
+      0
+    ],
+    [
+      0,
+      0,
+      4.0862
+    ]
+  ],
+  "periodic_boundary_conditions": [
+    true,
+    true,
+    true
+  ],
+  "sites": [
+    {
+      "site_id": "Ag1",
+      "element": "Ag",
+      "fractional_coordinates": [
+        0,
+        0,
+        0
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "Ag2",
+      "element": "Ag",
+      "fractional_coordinates": [
+        0,
+        0.5,
+        0.5
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "Ag3",
+      "element": "Ag",
+      "fractional_coordinates": [
+        0.5,
+        0,
+        0.5
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "Ag4",
+      "element": "Ag",
+      "fractional_coordinates": [
+        0.5,
+        0.5,
+        0
+      ],
+      "occupancy": 1
+    }
+  ],
+  "space_group": "Fm-3m (No. 225)",
+  "source": "Crystallography Open Database (COD) 9008459; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008459.cif.",
+  "notes": [
+    "silver; face-centred cubic. Lattice constants are transcribed from the cited COD record; temperature is not specified in COD record.",
+    "Normalized to a complete conventional P1-expanded cell for atomistic calculations; fractional coordinates are in the conventional unit cell.",
+    "COD data are public domain (CC0); preserve the COD record ID and original Wyckoff attribution. See https://www.crystallography.net/cod/ and https://creativecommons.org/publicdomain/zero/1.0/.",
+    "Reference structure, not a relaxed result. Recheck phase stability and temperature/pressure conditions before production calculations."
+  ]
+}
