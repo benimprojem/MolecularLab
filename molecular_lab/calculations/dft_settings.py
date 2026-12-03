@@ -225,6 +225,7 @@ class DFTCalculationSettings:
     kpoint_mesh: KPointMesh
     pseudopotentials: Mapping[str, PseudopotentialReference]
     spin_polarized: bool = False
+    total_magnetization: int | None = None
     spin_orbit_coupling: bool = False
     smearing: SmearingSettings | None = None
     convergence: ConvergenceSettings = field(default_factory=ConvergenceSettings)
@@ -241,6 +242,12 @@ class DFTCalculationSettings:
     def __post_init__(self) -> None:
         if not isinstance(self.task, DFTTask):
             object.__setattr__(self, "task", DFTTask(self.task))
+        if self.total_magnetization is not None:
+            if (isinstance(self.total_magnetization, bool)
+                    or not isinstance(self.total_magnetization, int)):
+                raise ValueError("total_magnetization must be an integer or None")
+            if not self.spin_polarized:
+                raise ValueError("total_magnetization requires spin_polarized=True")
         if not self.exchange_correlation.strip():
             raise ValueError("exchange_correlation cannot be empty")
         if not isinstance(self.energy_cutoff, EnergyCutoff):
