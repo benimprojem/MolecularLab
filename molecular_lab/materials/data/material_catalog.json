@@ -1,0 +1,584 @@
+{
+  "format": "molecular-lab-material-catalog/v1",
+  "candidates": [
+    {
+      "material_id": "si-diamond-i",
+      "formula": "Si",
+      "elements": [
+        "Si"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/si_diamond_primitive.json",
+      "properties": {
+        "lattice_a": {
+          "value": 3.84029693,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Diamond-cubic Si-I primitive cell. Room-temperature cubic lattice parameter rounded to 5.431 Å; crystallographic reference: IUCr, Bragg crystal monochromators, Table 1, citing NIST 2018; https://it.iucr.org/Ia/bz5005/",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 3.84029693,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Diamond-cubic Si-I primitive cell. Room-temperature cubic lattice parameter rounded to 5.431 Å; crystallographic reference: IUCr, Bragg crystal monochromators, Table 1, citing NIST 2018; https://it.iucr.org/Ia/bz5005/",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 3.84029693,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Diamond-cubic Si-I primitive cell. Room-temperature cubic lattice parameter rounded to 5.431 Å; crystallographic reference: IUCr, Bragg crystal monochromators, Table 1, citing NIST 2018; https://it.iucr.org/Ia/bz5005/",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 40.0478695,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/si_diamond_primitive.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Diamond-cubic Si-I primitive cell. Room-temperature cubic lattice parameter rounded to 5.431 Å; crystallographic reference: IUCr, Bragg crystal monochromators, Table 1, citing NIST 2018; https://it.iucr.org/Ia/bz5005/",
+      "notes": "class=elemental solid; phase=diamond-cubic Si-I; space_group=Fd-3m (No. 227); license=project-authored structure data under repository license; cited IUCr source; conditions=Room-temperature lattice reference rounded to 5.431 Å; primitive cell. Project-authored structure file; IUCr/NIST crystallographic reference cited. QE PBE USPP is a separate GPL-2.0-or-later asset."
+    },
+    {
+      "material_id": "fe-alpha-bcc",
+      "formula": "Fe",
+      "elements": [
+        "Fe"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/fe_alpha_bcc.json",
+      "properties": {
+        "lattice_a": {
+          "value": 2.8665,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008536; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008536.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 2.8665,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008536; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008536.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 2.8665,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008536; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008536.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 23.55352098,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/fe_alpha_bcc.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008536; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008536.cif.",
+      "notes": "class=elemental metal; phase=alpha iron / ferrite; space_group=Im-3m (No. 229); license=CC0-1.0 COD data; conditions=BCC alpha phase. Historical COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "al-fcc",
+      "formula": "Al",
+      "elements": [
+        "Al"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/al_fcc.json",
+      "properties": {
+        "lattice_a": {
+          "value": 4.04958,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008460; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008460.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 4.04958,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008460; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008460.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 4.04958,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008460; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008460.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 66.40945999,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/al_fcc.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008460; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008460.cif.",
+      "notes": "class=elemental metal; phase=aluminium; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "cu-fcc",
+      "formula": "Cu",
+      "elements": [
+        "Cu"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/cu_fcc.json",
+      "properties": {
+        "lattice_a": {
+          "value": 3.61496,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008468; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008468.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 3.61496,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008468; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008468.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 3.61496,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008468; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008468.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 47.24006521,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/cu_fcc.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008468; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008468.cif.",
+      "notes": "class=elemental metal; phase=copper; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "mg-hcp",
+      "formula": "Mg",
+      "elements": [
+        "Mg"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/mg_hcp.json",
+      "properties": {
+        "lattice_a": {
+          "value": 3.20927,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008506; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008506.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 3.20927,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008506; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008506.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 5.21033,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008506; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008506.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 46.47382037,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/mg_hcp.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008506; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008506.cif.",
+      "notes": "class=elemental metal; phase=magnesium; space_group=P63/mmc (No. 194); license=CC0-1.0 COD data; conditions=HCP phase. Historical COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "zn-hcp",
+      "formula": "Zn",
+      "elements": [
+        "Zn"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/zn_hcp.json",
+      "properties": {
+        "lattice_a": {
+          "value": 2.6648,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008522; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008522.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 2.6648,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008522; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008522.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 4.9467,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008522; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008522.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 30.42113713,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/zn_hcp.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008522; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008522.cif.",
+      "notes": "class=elemental metal; phase=zinc; space_group=P63/mmc (No. 194); license=CC0-1.0 COD data; conditions=HCP phase. Historical COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "au-fcc",
+      "formula": "Au",
+      "elements": [
+        "Au"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/au_fcc.json",
+      "properties": {
+        "lattice_a": {
+          "value": 4.07825,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008463; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008463.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 4.07825,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008463; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008463.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 4.07825,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008463; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008463.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 67.82995588,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/au_fcc.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008463; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008463.cif.",
+      "notes": "class=elemental metal; phase=gold; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "ag-fcc",
+      "formula": "Ag",
+      "elements": [
+        "Ag"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/ag_fcc.json",
+      "properties": {
+        "lattice_a": {
+          "value": 4.0862,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008459; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008459.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 4.0862,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008459; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008459.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 4.0862,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008459; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008459.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 68.22740578,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/ag_fcc.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008459; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008459.cif.",
+      "notes": "class=elemental metal; phase=silver; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "c-diamond",
+      "formula": "C",
+      "elements": [
+        "C"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/c_diamond_cubic.json",
+      "properties": {
+        "lattice_a": {
+          "value": 3.56679,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008564; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008564.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 3.56679,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008564; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008564.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 3.56679,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008564; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008564.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 45.37666994,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/c_diamond_cubic.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008564; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008564.cif.",
+      "notes": "class=elemental solid; phase=diamond allotrope; space_group=Fd-3m (No. 227); license=CC0-1.0 COD data; conditions=Diamond-cubic carbon allotrope. Historical COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "nacl-halite",
+      "formula": "NaCl",
+      "elements": [
+        "Na",
+        "Cl"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/nacl_halite.json",
+      "properties": {
+        "lattice_a": {
+          "value": 5.64056,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008678; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008678.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 5.64056,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008678; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008678.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 5.64056,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008678; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008678.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 179.45958943,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/nacl_halite.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008678; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008678.cif.",
+      "notes": "class=ionic mineral / halide; phase=halite; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=Rock-salt structure. COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "mgo-periclase",
+      "formula": "MgO",
+      "elements": [
+        "Mg",
+        "O"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/mgo_periclase.json",
+      "properties": {
+        "lattice_a": {
+          "value": 4.2112,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008671; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008671.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 4.2112,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008671; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008671.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 4.2112,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008671; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008671.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 74.68228595,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/mgo_periclase.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008671; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008671.cif.",
+      "notes": "class=oxide mineral; phase=periclase; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=Rock-salt structure. COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "zns-sphalerite",
+      "formula": "ZnS",
+      "elements": [
+        "Zn",
+        "S"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/zns_sphalerite.json",
+      "properties": {
+        "lattice_a": {
+          "value": 5.4093,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9000107; Skinner, B. J., Unit-cell edges of natural and synthetic sphalerites, American Mineralogist 46 (1961), 1399–1411. COD record: https://www.crystallography.net/cod/9000107.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 5.4093,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9000107; Skinner, B. J., Unit-cell edges of natural and synthetic sphalerites, American Mineralogist 46 (1961), 1399–1411. COD record: https://www.crystallography.net/cod/9000107.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 5.4093,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9000107; Skinner, B. J., Unit-cell edges of natural and synthetic sphalerites, American Mineralogist 46 (1961), 1399–1411. COD record: https://www.crystallography.net/cod/9000107.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 158.27896594,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/zns_sphalerite.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9000107; Skinner, B. J., Unit-cell edges of natural and synthetic sphalerites, American Mineralogist 46 (1961), 1399–1411. COD record: https://www.crystallography.net/cod/9000107.cif.",
+      "notes": "class=sulfide mineral; phase=sphalerite; space_group=F-43m (No. 216); license=CC0-1.0 COD data; conditions=Zinc-blende structure; COD record identifies a synthetic sample; CC0 structure data."
+    },
+    {
+      "material_id": "gaas-zincblende",
+      "formula": "GaAs",
+      "elements": [
+        "Ga",
+        "As"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/gaas_zincblende.json",
+      "properties": {
+        "lattice_a": {
+          "value": 5.6537,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008845; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008845.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 5.6537,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008845; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008845.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 5.6537,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9008845; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008845.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 180.71669685,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/gaas_zincblende.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9008845; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008845.cif.",
+      "notes": "class=semiconductor; phase=gallium arsenide; space_group=F-43m (No. 216); license=CC0-1.0 COD data; conditions=Zinc-blende semiconductor reference structure. COD record does not state measurement temperature; CC0 structure data."
+    },
+    {
+      "material_id": "tio2-rutile",
+      "formula": "TiO2",
+      "elements": [
+        "Ti",
+        "O"
+      ],
+      "structure_file": "molecular_lab/materials/data/structures/tio2_rutile.json",
+      "properties": {
+        "lattice_a": {
+          "value": 4.59373,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9009083; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 239–444. COD record: https://www.crystallography.net/cod/9009083.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_b": {
+          "value": 4.59373,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9009083; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 239–444. COD record: https://www.crystallography.net/cod/9009083.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "lattice_c": {
+          "value": 2.95812,
+          "unit": "angstrom",
+          "evidence": "literature",
+          "source": "Crystallography Open Database (COD) 9009083; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 239–444. COD record: https://www.crystallography.net/cod/9009083.cif.",
+          "method": "crystallographic lattice vectors in the cited structure record"
+        },
+        "cell_volume": {
+          "value": 62.4232993,
+          "unit": "angstrom^3",
+          "evidence": "generated",
+          "source": "molecular_lab/materials/data/structures/tio2_rutile.json",
+          "method": "absolute determinant of the bundled lattice-vector matrix"
+        }
+      },
+      "evidence": "literature",
+      "source": "Crystallography Open Database (COD) 9009083; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 239–444. COD record: https://www.crystallography.net/cod/9009083.cif.",
+      "notes": "class=oxide mineral; phase=rutile; space_group=P42/mnm (No. 136); license=CC0-1.0 COD data; conditions=Rutile tetragonal structure. COD record does not state measurement temperature; CC0 structure data."
+    }
+  ]
+}
