@@ -1,4 +1,4 @@
-"""Run a real GPAW PBE silicon total-DOS smoke test."""
+"""Run a real GPAW PBE silicon total- and orbital-PDOS smoke test."""
 from __future__ import annotations
 
 import json
@@ -29,8 +29,8 @@ def main() -> int:
             max_scf_iterations=150,
         ),
         dos=DOSSettings(-10.0, 10.0, points=401, broadening_ev=0.15),
-        requested_outputs=(DFTOutput.DENSITY_OF_STATES,),
-        notes="Real GPAW PBE silicon total-DOS smoke test; not a convergence study.",
+        requested_outputs=(DFTOutput.DENSITY_OF_STATES, DFTOutput.PROJECTED_DOS),
+        notes="Real GPAW PBE silicon total/atomic-orbital PDOS smoke test; not a convergence study.",
     )
     result = execute_dft_calculation(
         "gpaw", structure, settings, log_file=log,
@@ -45,6 +45,12 @@ def main() -> int:
     if any(not math.isfinite(value) or value < 0
            for value in dos.channels[0].density_states_per_ev):
         raise RuntimeError("GPAW returned invalid DOS values")
+
+    pdos = result.projected_density_of_states
+    if pdos is None or len(pdos.energies_ev) != 401 or not pdos.records:
+        raise RuntimeError("GPAW returned no valid atomic-orbital PDOS reference")
+    if any(not math.isfinite(value) or value < 0 for record in pdos.records for component in record.components for value in component.density_states_per_ev):
+        raise RuntimeError("GPAW returned invalid projected DOS values")
 
     payload = {
         "format": "molecular-lab-dos-reference/v1",
