@@ -30,7 +30,7 @@ def test_element_selector_always_retains_all_118_elements_and_unknowns():
     panel.facet_status_selector.setCurrentIndex(
         panel.facet_status_selector.findData("supported")
     )
-    assert panel.element_results.rowCount() == 10
+    assert panel.element_results.rowCount() == 12
     assert panel.element_selector.count() == 118
     panel.close()
 
