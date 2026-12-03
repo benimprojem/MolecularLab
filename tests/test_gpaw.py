@@ -371,4 +371,5 @@ def test_public_gpaw_dispatch_routes_bands_to_executor(monkeypatch):
     result = execute_dft_calculation("gpaw", crystal(), value, log_file="gpaw.log")
 
     assert result is expected
-    assert calls == [(calls[0][0], value, "gpaw.log")]
+    assert len(calls) == 1
+    assert calls[0][1:] == (value, "gpaw.log")
