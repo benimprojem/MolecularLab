@@ -87,6 +87,10 @@ def prepare_gpaw_input(
         raise GPAWInputError(
             "SOC is not enabled in this initial adapter; a dedicated non-collinear workflow is required"
         )
+    if settings.total_magnetization is not None:
+        raise GPAWInputError(
+            "total_magnetization is QE-specific; GPAW requires explicit initial magmoms or a GPAW-specific magnetic setup"
+        )
     if any(site.magnetic_moment_mu_b is not None for site in structure.sites):
         raise GPAWInputError(
             "site-resolved initial magnetic moments are not yet mapped to GPAW magmoms"
