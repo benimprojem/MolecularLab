@@ -188,6 +188,7 @@ def main() -> int:
             "ecutwfc_ry": args.ecutwfc_ry,
             "ecutrho_ry": args.ecutrho_ry,
             "scf_kpoint_mesh": [args.kmesh, args.kmesh, args.kmesh],
+            "qe_band_overlap_tracking": settings.qe_band_overlap_tracking,
             "band_path_coordinate_system": band_path.coordinate_system,
             "band_path": [
                 {"coordinates": point.coordinates, "label": point.label,
