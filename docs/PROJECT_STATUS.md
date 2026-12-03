@@ -176,7 +176,8 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
   - [ ] Verify a real collinear magnetic QE reference, including spin-resolved `atomic_proj.xml` fat-band joins.
 - [ ] Add GPAW BANDS / DOS / projection capabilities where the backend supports them.
   - [x] Implement GPAW total DOS post-processing for non-spin and spin-polarized calculations using the installed DOSCalculator API; energy grid, Fermi level, width and channel units are explicit.
-  - [ ] Validate total DOS against a real GPAW reference calculation; BANDS path sampling and atom/orbital PDOS remain open.
+  - [x] Validate total DOS against real GPAW 26.11.0 silicon PBE output (401-point grid; Fermi level 5.661276 eV; run 47046763244).
+  - [ ] BANDS path sampling and atom/orbital PDOS remain open.
 - [ ] Add k-resolved and fully relativistic projection support as separate, explicitly tested extensions.
 - [ ] Add effective-mass and Fermi-surface analysis only after sampling/interpolation contracts are defined.
 
@@ -211,10 +212,12 @@ Verified latest full Python test matrix on commit
 RDKit. Desktop UI smoke also passed on this commit.
 
 
-Latest molecule/conformer/ASE, collinear-spin and GPAW total-DOS test commit
-`e8020de32cca6e530feb09626c2dda0078bca7c1` passed:
-**521 passed, 6 skipped** with RDKit and **507 passed, 12 skipped** without
-RDKit ([run 47046067626](https://github.com/benimprojem/MolecularLab/actions/runs/47046067626)).
+Latest full Python test commit `df20ec3d46caedf2e276472d5f0affd6b03889f7` passed:
+**525 passed, 6 skipped** with RDKit and **511 passed, 12 skipped** without
+RDKit ([run 47047824505](https://github.com/benimprojem/MolecularLab/actions/runs/47047824505)).
+Real GPAW 26.11.0 silicon total DOS also passed on run
+[47046763244](https://github.com/benimprojem/MolecularLab/actions/runs/47046763244):
+401 energy points, Fermi level 5.661276 eV, absolute energy grid.
 The added ASE molecular bridge is data conversion only; it does not claim a
 calculator-backed molecular optimization.
 
