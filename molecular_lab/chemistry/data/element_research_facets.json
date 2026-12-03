@@ -196,7 +196,8 @@
               "source_id": "nist-phosphine-record",
               "conditions": "NIST Chemistry WebBook molecular species record for PH3.",
               "confidence": "high",
-              "applies_to": "molecular_bonding"
+              "applies_to": "molecular_bonding",
+              "evidence_type": "molecular_species_record"
             },
             {
               "evidence_id": "sih4-nist-hydrogen-evidence",
@@ -204,7 +205,8 @@
               "source_id": "nist-silane-record",
               "conditions": "NIST Chemistry WebBook molecular species record for SiH4.",
               "confidence": "high",
-              "applies_to": "molecular_bonding"
+              "applies_to": "molecular_bonding",
+              "evidence_type": "molecular_species_record"
             },
             {
               "evidence_id": "hbr-nist-hydrogen-evidence",
@@ -212,7 +214,8 @@
               "source_id": "nist-hydrogen-bromide-record",
               "conditions": "NIST Chemistry WebBook molecular species record for HBr.",
               "confidence": "high",
-              "applies_to": "molecular_bonding"
+              "applies_to": "molecular_bonding",
+              "evidence_type": "molecular_species_record"
             }
           ]
         },
@@ -452,7 +455,8 @@
               "source_id": "nist-sulfur-dioxide-record",
               "conditions": "NIST Chemistry WebBook molecular species record for SO2.",
               "confidence": "high",
-              "applies_to": "molecular_bonding"
+              "applies_to": "molecular_bonding",
+              "evidence_type": "molecular_species_record"
             }
           ]
         },
@@ -621,7 +625,8 @@
               "source_id": "nist-silane-record",
               "conditions": "NIST Chemistry WebBook molecular species record for SiH4.",
               "confidence": "high",
-              "applies_to": "molecular_bonding"
+              "applies_to": "molecular_bonding",
+              "evidence_type": "molecular_species_record"
             }
           ]
         },
@@ -665,7 +670,8 @@
               "source_id": "nist-phosphine-record",
               "conditions": "NIST Chemistry WebBook molecular species record for PH3.",
               "confidence": "high",
-              "applies_to": "molecular_bonding"
+              "applies_to": "molecular_bonding",
+              "evidence_type": "molecular_species_record"
             }
           ]
         },
@@ -699,7 +705,8 @@
               "source_id": "nist-sulfur-dioxide-record",
               "conditions": "NIST Chemistry WebBook molecular species record for SO2.",
               "confidence": "high",
-              "applies_to": "molecular_bonding"
+              "applies_to": "molecular_bonding",
+              "evidence_type": "molecular_species_record"
             }
           ]
         },
@@ -1193,7 +1200,8 @@
               "source_id": "nist-hydrogen-bromide-record",
               "conditions": "NIST Chemistry WebBook molecular species record for HBr.",
               "confidence": "high",
-              "applies_to": "molecular_bonding"
+              "applies_to": "molecular_bonding",
+              "evidence_type": "molecular_species_record"
             }
           ]
         },
