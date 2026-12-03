@@ -2,7 +2,7 @@
 
 ## Purpose
 
-molecular_lab/calculations/ase_bridge.py provides an optional conversion from the project's backend-neutral CrystalStructure model to ASE's Atoms object. ASE is not a mandatory dependency and is imported only when conversion is requested.
+molecular_lab/calculations/ase_bridge.py provides optional conversion from the project's backend-neutral CrystalStructure or MolecularStructure model to ASE's Atoms object. ASE is not a mandatory dependency and is imported only when conversion is requested.
 
 ## Coordinate convention
 
@@ -23,3 +23,22 @@ This bridge performs data conversion only. It does not calculate energy, forces,
 ## Next step
 
 Backend adapters can consume the ASE structure alongside DFTCalculationSettings. They must separately validate functional, pseudopotential, relativistic, smearing, and task support before writing solver input.
+
+
+## Finite molecular structures
+
+`to_ase_atoms(MolecularStructure)` converts Cartesian coordinates in angstrom
+to a non-periodic ASE `Atoms` object. Atom order is preserved. The bridge
+stores atom IDs, formal charges, net charge, spin multiplicity, labels,
+source/notes and explicit bond records in `Atoms.info`. Initial per-atom
+charges are set when formal-charge data is present.
+
+ASE's `Atoms` object is not a molecular bond graph, so the bond list remains
+metadata rather than being converted into guessed connectivity. A calculator
+adapter must consume and validate charge and spin metadata according to its
+own interface; this bridge does not set calculator-specific charge or
+multiplicity parameters.
+
+The bridge still performs conversion only. It does not run molecular
+optimization or calculate energy/forces. Classical conformer minimization is
+provided separately by the optional RDKit conformer API.
