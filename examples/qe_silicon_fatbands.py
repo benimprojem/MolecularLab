@@ -25,6 +25,7 @@ from molecular_lab.calculations import (
     execute_dft_calculation,
     prepare_fatband_plot_data,
     render_fatband_svg,
+    track_fatband_character,
 )
 from molecular_lab.materials.silicon import build_silicon
 
@@ -60,6 +61,38 @@ def build_silicon_band_path(points_per_segment: int) -> BandPath:
         BandPathPoint((0.5, 0.5, 0.5), "L", points_per_segment),
         BandPathPoint((0.0, 0.0, 0.0), "Γ", 0),
     ))
+
+
+def build_character_tracking_payload(dataset) -> dict:
+    """Serialize advisory orbital-character tracks without claiming exact state identity."""
+    tracking = track_fatband_character(dataset)
+    return {
+        "format": "molecular-lab-fatband-character-tracking/v1",
+        "method": "adjacent-kpoint projection-character cosine similarity with one-to-one assignment",
+        "advisory_only": True,
+        "limitations": [
+            "This is projection-character continuity, not wavefunction-overlap eigenstate identity.",
+            "Degenerate or similar projection fingerprints are retained and flagged as ambiguous.",
+        ],
+        "number_of_kpoints": len(dataset.kpoints),
+        "number_of_bands": dataset.number_of_bands,
+        "spin_channels": list(dataset.spin_channels),
+        "point_count": len(tracking.points),
+        "ambiguous_point_count": len(tracking.ambiguous_points),
+        "notes": list(tracking.notes),
+        "points": [
+            {
+                "track_index": point.track_index,
+                "kpoint_index": point.kpoint_index,
+                "spin_channel": point.spin_channel,
+                "source_band_index": point.source_band_index,
+                "similarity": point.similarity,
+                "ambiguity_margin": point.ambiguity_margin,
+                "ambiguous": point.ambiguous,
+            }
+            for point in tracking.points
+        ],
+    }
 
 
 def main() -> int:
@@ -105,6 +138,7 @@ def main() -> int:
         pseudopotentials={"Si": pseudo},
         requested_outputs=(DFTOutput.FAT_BAND_STRUCTURE,),
         band_path=band_path,
+        qe_band_overlap_tracking=True,
         notes="Silicon QE fat-band smoke test; convergence must be assessed separately.",
     )
 
@@ -176,6 +210,13 @@ def main() -> int:
             f"QE returned no fat-band dataset. See {manifest_path}"
         )
 
+    tracking_payload = build_character_tracking_payload(result.fat_band_structure)
+    tracking_path = results_dir / "fatband-character-tracking.json"
+    tracking_path.write_text(
+        json.dumps(tracking_payload, indent=2, ensure_ascii=False, allow_nan=False) + "\\n",
+        encoding="utf-8",
+    )
+
     plot_data = prepare_fatband_plot_data(
         result.fat_band_structure,
         band_path=band_path,
@@ -191,8 +232,16 @@ def main() -> int:
     )
     output = results_dir / "silicon-fat-bands.svg"
     output.write_text(svg, encoding="utf-8")
+    manifest["band_character_tracking"] = {
+        "method": tracking_payload["method"],
+        "advisory_only": True,
+        "point_count": tracking_payload["point_count"],
+        "ambiguous_point_count": tracking_payload["ambiguous_point_count"],
+        "artifact": str(tracking_path),
+    }
     manifest["outputs"] = {
         "fat_band_svg": str(output),
+        "fatband_character_tracking": str(tracking_path),
         "stdout_log": str(stdout_path),
         "stderr_log": str(stderr_path),
     }
@@ -204,6 +253,7 @@ def main() -> int:
     print(f"QE version: {result.backend_version or 'not reported'}")
     print(f"Total energy: {result.total_energy_ev} eV")
     print(f"Fat-band SVG: {output}")
+    print(f"Advisory character tracks: {tracking_path}")
     print(f"Run manifest: {manifest_path}")
     print("Reminder: this run is not a cutoff/k-mesh convergence study.")
     return 0
