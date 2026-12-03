@@ -513,18 +513,15 @@ def test_projwfc_band_output_parses_collinear_spin_channels_and_qe_fixed_width_k
     output = """
  ------ SPIN UP ------------
  k = 0.0000 0.0000 0.0000 ( 100 PWs) bands (ev):
- ==== e( 1) = -1.0000 eV ====
- ==== e( 2) =  2.0000 eV ====
+ -1.0000 2.0000
  k = 0.5000 0.0000-0.0000 ( 101 PWs) bands (ev):
- ==== e( 1) = -0.5000 eV ====
- ==== e( 2) =  2.5000 eV ====
+ -0.5000 2.5000
  ------ SPIN DOWN ----------
  k = 0.0000 0.0000 0.0000 ( 100 PWs) bands (ev):
- ==== e( 1) = -0.9000 eV ====
- ==== e( 2) =  2.1000 eV ====
+ -0.9000 2.1000
  k = 0.5000 0.0000-0.0000 ( 101 PWs) bands (ev):
- ==== e( 1) = -0.4000 eV ====
- ==== e( 2) =  2.6000 eV ====
+ -0.4000 2.6000
+ Atomic states used for projection
  Lowdin Charges:
 """
     path = BandPath((
