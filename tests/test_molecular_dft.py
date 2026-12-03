@@ -4,6 +4,7 @@ import pytest
 from molecular_lab.calculations.molecular_dft import (
     MolecularDFTInputError,
     MolecularDFTSettings,
+    MolecularOrbitalChannel,
     molecular_spin_setup,
 )
 from molecular_lab.structures.molecule import MolecularAtom, MolecularStructure
@@ -58,3 +59,19 @@ def test_molecular_dft_settings_have_bounded_initial_scope():
         MolecularDFTSettings(mode="pw")
     with pytest.raises(MolecularDFTInputError, match="positive"):
         MolecularDFTSettings(max_optimizer_steps=0)
+
+
+
+def test_molecular_orbital_channel_validates_spin_resolved_levels():
+    channel = MolecularOrbitalChannel(
+        spin_channel="alpha", energies_ev=(-12.0, -0.4, 1.2),
+        occupations=(1.0, 1.0, 0.0), maximum_occupation=1.0,
+    )
+    assert channel.energies_ev == (-12.0, -0.4, 1.2)
+    assert channel.occupations == (1.0, 1.0, 0.0)
+    with pytest.raises(ValueError, match="matching non-empty"):
+        MolecularOrbitalChannel("alpha", (-1.0,), (), 1.0)
+    with pytest.raises(ValueError, match="within the allowed range"):
+        MolecularOrbitalChannel("alpha", (-1.0,), (2.0,), 1.0)
+    with pytest.raises(ValueError, match="finite"):
+        MolecularOrbitalChannel("alpha", (float("nan"),), (0.0,), 1.0)
