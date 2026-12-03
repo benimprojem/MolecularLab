@@ -1,12 +1,13 @@
 import pytest
 
+from molecular_lab.calculations import execution as execution_module
 from molecular_lab.calculations import gpaw as gpaw_module
 from molecular_lab.calculations.dft_settings import (
     BandPath, BandPathPoint, ConvergenceSettings, DOSSettings, DFTCalculationSettings, DFTOutput, DFTTask,
     EnergyCutoff, EnergyUnit, KPointMesh, KPointScheme,
     PseudopotentialReference, SmearingScheme, SmearingSettings,
 )
-from molecular_lab.calculations.execution import DFTExecutionStatus, execute_gpaw
+from molecular_lab.calculations.execution import DFTExecutionStatus, execute_dft_calculation, execute_gpaw
 from molecular_lab.calculations.gpaw import (
     GPAWInputError, GPAWUnavailableError, PreparedGPAWInput,
     build_optimization_target, create_gpaw_calculator, prepare_gpaw_input,
@@ -346,3 +347,28 @@ def test_execute_gpaw_bands_returns_normalized_spin_channels(monkeypatch):
     assert result.band_structure.channels[1].energies_ev[0] == (-5.1, -4.6, -4.1)
     assert result.band_structure.fermi_level_ev == pytest.approx(0.5)
     assert len(result.band_structure.kpoints) == 3
+
+
+def test_public_gpaw_dispatch_routes_bands_to_executor(monkeypatch):
+    path = BandPath((
+        BandPathPoint((0.0, 0.0, 0.0), "G", 2),
+        BandPathPoint((0.5, 0.0, 0.0), "X", 0),
+    ))
+    value = settings(
+        task=DFTTask.BANDS,
+        band_path=path,
+        number_of_bands=4,
+        requested_outputs=(DFTOutput.BAND_STRUCTURE,),
+    )
+    expected = object()
+    calls = []
+
+    def fake_execute(structure, request, *, log_file=None):
+        calls.append((structure, request, log_file))
+        return expected
+
+    monkeypatch.setattr(execution_module, "execute_gpaw", fake_execute)
+    result = execute_dft_calculation("gpaw", crystal(), value, log_file="gpaw.log")
+
+    assert result is expected
+    assert calls == [(calls[0][0], value, "gpaw.log")]
