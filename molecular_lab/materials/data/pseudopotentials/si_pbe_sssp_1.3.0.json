@@ -27,8 +27,11 @@
     "real QE SCF -> BANDS -> bands.x -> projwfc.x -> fat-band SVG",
     "fixed-cell wavefunction-cutoff and k-point convergence series"
   ],
-  "bundled": false,
-  "offline_status": "requires the exact UPF file to be provisioned locally; the reference structure alone is not a self-contained QE input set",
-  "redistribution_note": "The upstream file is distributed under GPL-2.0-or-later. This repository currently records the exact source and checksum but does not vendor the 1.3 MB UPF file.",
-  "validation_note": "The hash and byte size were captured from the successful real QE 7.6 workflow. The 44/176 Ry values and 4x4x4 mesh are smoke/convergence-study inputs, not universal production recommendations."
+  "bundled": true,
+  "offline_status": "the exact UPF is bundled at local_path and is available without network access; the QE executable remains an independently installed runtime dependency",
+  "redistribution_note": "The UPF is bundled as a separate third-party data asset under GPL-2.0-or-later; its license text is supplied in license_file. The repository's MIT license continues to apply to the project code, not this UPF.",
+  "validation_note": "The bundled file is checked by byte size and SHA-256 in tests and the real QE CI workflow. The 44/176 Ry values and 4x4x4 mesh are smoke/convergence-study inputs, not universal production recommendations.",
+  "local_path": "molecular_lab/materials/data/pseudopotentials/Si.pbe-n-rrkjus_psl.1.0.0.UPF",
+  "license_file": "molecular_lab/materials/data/pseudopotentials/LICENSE.GPL-2.0-or-later.txt",
+  "mirror_source": "https://github.com/UCL-DDMD/ASE-assignment/blob/main/Si.pbe-n-rrkjus_psl.1.0.0.UPF"
 }
