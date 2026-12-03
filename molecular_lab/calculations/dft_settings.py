@@ -225,7 +225,6 @@ class DFTCalculationSettings:
     kpoint_mesh: KPointMesh
     pseudopotentials: Mapping[str, PseudopotentialReference]
     spin_polarized: bool = False
-    total_magnetization: int | None = None
     spin_orbit_coupling: bool = False
     smearing: SmearingSettings | None = None
     convergence: ConvergenceSettings = field(default_factory=ConvergenceSettings)
@@ -238,6 +237,7 @@ class DFTCalculationSettings:
     notes: str = ""
     charge_density_cutoff: EnergyCutoff | None = None
     qe_band_overlap_tracking: bool = False
+    total_magnetization: int | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.task, DFTTask):
