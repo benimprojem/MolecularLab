@@ -269,3 +269,59 @@ def track_fatband_character(
             "Tracks follow the supplied ordered k-point path and do not infer disconnected path-segment boundaries.",
         ),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class WavefunctionOverlapMatch:
+    """One adjacent-k-point band match from supplied wavefunction overlaps."""
+
+    source_band_index: int
+    target_band_index: int
+    overlap: float
+    ambiguity_margin: float
+    ambiguous: bool
+
+
+def match_bands_by_wavefunction_overlap(
+    overlap_matrix: list[list[float]] | tuple[tuple[float, ...], ...],
+    *,
+    minimum_overlap: float = 0.5,
+    minimum_ambiguity_margin: float = 0.05,
+) -> tuple[WavefunctionOverlapMatch, ...]:
+    """Match bands using absolute wavefunction overlaps between adjacent k-points.
+
+    Matrix rows are source bands and columns are target bands, both in
+    1-based eigenstate order. Entries are absolute normalized overlaps in
+    [0, 1]. The assignment is globally one-to-one; energies are not used.
+    This consumes overlap data supplied by a solver or reference fixture and
+    does not itself calculate Bloch-wave overlaps.
+    """
+    for name, value in (("minimum_overlap", minimum_overlap),
+                        ("minimum_ambiguity_margin", minimum_ambiguity_margin)):
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not isfinite(value) or not 0.0 <= value <= 1.0):
+            raise ValueError(f"{name} must be finite and between zero and one")
+    matrix = [list(row) for row in overlap_matrix]
+    size = len(matrix)
+    if size == 0 or any(len(row) != size for row in matrix):
+        raise ValueError("overlap matrix must be non-empty and square")
+    for row in matrix:
+        for value in row:
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not isfinite(value) or not 0.0 <= value <= 1.0):
+                raise ValueError("overlap entries must be finite and between zero and one")
+    assignment = _maximum_weight_assignment(matrix)
+    result = []
+    for source, target in enumerate(assignment):
+        score = float(matrix[source][target])
+        alternatives = [matrix[source][column] for column in range(size) if column != target]
+        alternatives += [matrix[row][target] for row in range(size) if row != source]
+        margin = score - max(alternatives) if alternatives else 1.0
+        result.append(WavefunctionOverlapMatch(
+            source_band_index=source + 1,
+            target_band_index=target + 1,
+            overlap=score,
+            ambiguity_margin=margin,
+            ambiguous=(score < minimum_overlap or margin < minimum_ambiguity_margin),
+        ))
+    return tuple(result)
