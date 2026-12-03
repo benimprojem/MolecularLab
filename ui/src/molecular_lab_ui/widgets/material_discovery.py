@@ -14,7 +14,7 @@ from molecular_lab.chemistry.research_facets import (
     get_element_research_facets, get_research_facet_definitions, get_research_source,
 )
 from molecular_lab.materials.catalog import (
-    MaterialCatalog, PropertyConstraint, load_bundled_material_catalog,
+    EvidenceKind, MaterialCatalog, PropertyConstraint, load_bundled_material_catalog,
 )
 
 
@@ -94,6 +94,14 @@ class MaterialDiscoveryPanel(QWidget):
         self.phase_filter.setPlaceholderText("e.g. rutile, alpha iron, halite")
         self.tags_filter = QLineEdit()
         self.tags_filter.setPlaceholderText("comma-separated tags, e.g. oxide,mineral")
+        self.evidence_filter = QComboBox()
+        self.evidence_filter.addItem("Any evidence", None)
+        for evidence_kind in EvidenceKind:
+            self.evidence_filter.addItem(evidence_kind.value, evidence_kind.value)
+        self.structure_filter = QComboBox()
+        self.structure_filter.addItem("Any structure state", None)
+        self.structure_filter.addItem("Structure linked", True)
+        self.structure_filter.addItem("No structure linked", False)
         self.property_name = QLineEdit()
         self.property_name.setPlaceholderText("Optional property key")
         self.property_unit = QLineEdit()
@@ -105,6 +113,8 @@ class MaterialDiscoveryPanel(QWidget):
         form.addRow("Material class", self.material_class_filter)
         form.addRow("Phase / polymorph", self.phase_filter)
         form.addRow("Required tags", self.tags_filter)
+        form.addRow("Evidence type", self.evidence_filter)
+        form.addRow("Structure availability", self.structure_filter)
         form.addRow("Property constraint", self.property_name)
         form.addRow("Property unit", self.property_unit)
         bounds = QHBoxLayout()
@@ -299,6 +309,8 @@ class MaterialDiscoveryPanel(QWidget):
                 formula=self.formula_filter.text(), required_elements=elements,
                 constraints=constraints, material_class=self.material_class_filter.text(),
                 phase=self.phase_filter.text(), tags=tags,
+                evidence=self.evidence_filter.currentData(),
+                structure_available=self.structure_filter.currentData(),
             )
         except (ValueError, TypeError) as exc:
             self.catalog_status.setText(f"Filter invalid: {exc}")
