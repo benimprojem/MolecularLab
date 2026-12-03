@@ -61,6 +61,10 @@ USPP/PAW energy references differ. The bond lengths are independent smoke
 results, not yet a like-for-like convergence comparison. Charged and
 open-shell QE molecules and cutoff/vacuum convergence remain open.
 
+### Open-shell QE reference: triplet O2
+
+A real Quantum ESPRESSO 7.6 PBE/PAW neutral triplet O2 relaxation passed on [run 47182688079](https://github.com/benimprojem/MolecularLab/actions/runs/47182688079), artifact 15765018001. The inspected manifest reports SCF and BFGS convergence, total energy -1129.8988285862 eV, O–O distance 1.2216164994 Å, maximum force 0.0023196493 eV/Å and total magnetization 2.00 μB. Settings: 60/240 Ry wavefunction/charge-density cutoffs, 8 Å vacuum and Gamma-only sampling with the isolated-system correction. The O PAW file is from Debian SSSP 1.3.0 PBE / PSlibrary 0.1, 930566 bytes, SHA-256 `7c4b6ed541f83d0afdf5c1d3a8c611340f073f3e2b11e95b7963bb2ee26929aa`; the workflow now verifies the checksum before running QE. This is a neutral open-shell smoke reference, not a charged-molecule, cutoff/vacuum-convergence or experimental validation.
+
 ## Vibrational modes and IR activity
 
 `molecular_lab/calculations/vibrations.py` builds a Cartesian force Hessian
