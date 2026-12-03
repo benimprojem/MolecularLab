@@ -1266,11 +1266,6 @@ def execute_dft_calculation(
             command_prefix=command_prefix,
         )
     if backend_key == "gpaw":
-        if settings.task is DFTTask.BANDS:
-            return DFTExecutionResult(
-                "gpaw", DFTExecutionStatus.BACKEND_UNAVAILABLE,
-                "GPAW BANDS path sampling is not implemented yet.",
-            )
         return execute_gpaw(structure, settings, log_file=log_file)
     return DFTExecutionResult(
         backend_key or "unknown", DFTExecutionStatus.BACKEND_UNAVAILABLE,
