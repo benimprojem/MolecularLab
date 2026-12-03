@@ -61,6 +61,13 @@ class MaterialCandidate:
     evidence: EvidenceKind = EvidenceKind.GENERATED
     source: str = ""
     notes: str = ""
+    material_class: str = ""
+    phase: str = ""
+    structure_type: str = ""
+    space_group: str = ""
+    conditions: str = ""
+    tags: tuple[str, ...] = ()
+    license: str = ""
 
     def __post_init__(self):
         if not self.material_id.strip():
@@ -75,8 +82,16 @@ class MaterialCandidate:
         properties = dict(self.properties or {})
         if any(not key.strip() or not isinstance(value, MaterialProperty) for key, value in properties.items()):
             raise ValueError("properties must map non-empty names to MaterialProperty records")
+        tags = tuple(sorted(set(self.tags)))
+        if any(not isinstance(value, str) or not value.strip() for value in tags):
+            raise ValueError("tags must contain non-empty strings")
+        for field_name in ("material_class", "phase", "structure_type", "space_group", "conditions", "license"):
+            value = getattr(self, field_name)
+            if not isinstance(value, str):
+                raise ValueError(f"{field_name} must be a string")
         object.__setattr__(self, "elements", elements)
         object.__setattr__(self, "properties", properties)
+        object.__setattr__(self, "tags", tags)
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,15 +122,31 @@ class MaterialCatalog:
 
     def filter(
         self, *, formula: str = "", required_elements: tuple[str, ...] = (),
-        constraints: tuple[PropertyConstraint, ...] = (),
+        constraints: tuple[PropertyConstraint, ...] = (), material_class: str = "",
+        phase: str = "", tags: tuple[str, ...] = (), evidence: EvidenceKind | str | None = None,
+        structure_available: bool | None = None,
     ) -> tuple[MaterialCandidate, ...]:
         formula_key = formula.strip().casefold()
         required = set(required_elements)
+        class_key = material_class.strip().casefold()
+        phase_key = phase.strip().casefold()
+        required_tags = set(tags)
+        evidence_kind = EvidenceKind(evidence) if evidence is not None else None
         result = []
         for item in self.candidates:
             if formula_key and formula_key not in item.formula.casefold():
                 continue
             if not required.issubset(set(item.elements)):
+                continue
+            if class_key and class_key not in item.material_class.casefold():
+                continue
+            if phase_key and phase_key not in item.phase.casefold():
+                continue
+            if not required_tags.issubset(set(item.tags)):
+                continue
+            if evidence_kind is not None and item.evidence is not evidence_kind:
+                continue
+            if structure_available is not None and bool(item.structure_file) is not structure_available:
                 continue
             matched = True
             for constraint in constraints:
@@ -144,6 +175,13 @@ class MaterialCatalog:
                 "evidence": item.evidence.value,
                 "source": item.source,
                 "notes": item.notes,
+                "material_class": item.material_class,
+                "phase": item.phase,
+                "structure_type": item.structure_type,
+                "space_group": item.space_group,
+                "conditions": item.conditions,
+                "tags": list(item.tags),
+                "license": item.license,
                 "properties": {
                     name: {
                         "value": prop.value, "unit": prop.unit,
@@ -181,6 +219,10 @@ class MaterialCatalog:
                 properties=properties,
                 evidence=EvidenceKind(record.get("evidence", EvidenceKind.GENERATED.value)),
                 source=record.get("source", ""), notes=record.get("notes", ""),
+                material_class=record.get("material_class", ""), phase=record.get("phase", ""),
+                structure_type=record.get("structure_type", ""), space_group=record.get("space_group", ""),
+                conditions=record.get("conditions", ""), tags=tuple(record.get("tags", ())),
+                license=record.get("license", ""),
             ))
         return cls(tuple(candidates))
 
