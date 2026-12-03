@@ -403,7 +403,7 @@ class MaterialDiscoveryPanel(QWidget):
     def _bundled_recipe_resources():
         directory = files("molecular_lab").joinpath("materials/data/recipes")
         return tuple(
-            item for item in directory.iterdir()
+            item for item in sorted(directory.iterdir(), key=lambda entry: entry.name)
             if item.name.endswith(".json") and item.is_file()
         )
 
