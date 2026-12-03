@@ -102,9 +102,14 @@ band number can assign an orbital weight to the wrong energy at a crossing.
 The two representations are therefore kept distinct until a state-tracking
 layer can establish a verified mapping.
 
-The current runner supports non-spin-polarized scalar projections only.
-Spin-polarized BANDS, SOC/spinor data and fully relativistic j-resolved
-projections remain unavailable. A real QE 7.6 silicon fat-band workflow using
+The runner now supports collinear spin-polarized BANDS: `bands.x` is run
+separately with `spin_component=1` and `spin_component=2`, and the results are
+merged as explicit `spin_up` and `spin_down` channels. The atomic-projection
+join retains the corresponding spin labels. Synthetic workflow tests cover the
+two-output path; a real collinear magnetic reference calculation with
+spin-resolved `atomic_proj.xml` is still required. SOC/non-collinear spinor data
+and fully relativistic j-resolved projections remain unavailable. A real QE 7.6
+silicon fat-band workflow using
 the bundled Si PBE UPF passed (Actions run 47016245206). It also exercises the
 advisory projection-character tracker on 19 k-points × 4 bands (76 track points);
 22 points were flagged ambiguous and are deliberately not presented as proven
