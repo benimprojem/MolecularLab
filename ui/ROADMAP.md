@@ -149,11 +149,11 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 2. Then close all remaining tasks in `docs/PROJECT_STATUS.md` §6 “Next milestones after fat-band execution”, with real-solver and scientific-validation limitations clearly distinguished.
 3. Only then begin the Discovery modes workstream, including large-system workflows.
 
-Latest verification: Python + RDKit 486 passed/5 skipped; without RDKit 481 passed/10 skipped (run 47012486435); real QE 7.6 silicon fat-band using bundled UPF passed (run 47012392281). Qt/OpenGL expanded-data verification is pending (run 47012486501).
+Latest verification: Python + RDKit 493 passed/5 skipped; without RDKit 488 passed/10 skipped (run 47014202591); real QE 7.6 silicon fat-band using bundled UPF passed (run 47012392281). Qt/OpenGL structured catalog/overlay verification is running (run 47014202513); previous bundled-catalog UI run passed 13 tests (run 47013441059).
 
 
 ## MATLIB-01 independent research facets (2026-12-03; core and Qt CI verified)
 
-Implemented five independent evidence-backed facets for all 118 elements, the query API, and a Qt periodic-element browser. The browser filters by facet/status but keeps the explicit element selector populated with all 118 elements; unknown is clearly described as unreviewed rather than negative. Seeded evidence includes Si-I elemental phase and NIST H2, N2, CO2, H2O, CH4, NH3, HCl, HF, SO2, PH3, SiH4, HBr, BF3, B2H6, H2S, CS2 and HI molecular records. `get_research_source()` exposes source metadata; the UI renders clickable citations. Core CI: 486 passed/5 skipped with RDKit and 481 passed/10 skipped without RDKit (run 47012486435). The facet schema and typed evidence/source validation are implemented; further source enrichment is ongoing.
+Implemented five independent evidence-backed facets for all 118 elements, the query API, and a Qt periodic-element browser. The browser filters by facet/status but keeps the explicit element selector populated with all 118 elements; unknown is clearly described as unreviewed rather than negative. Seeded evidence includes Si-I elemental phase and 17 NIST molecular species supporting 12 elements, plus COD compound-crystal roles for Na, Cl, Mg, O, Zn, S, Ga, As and Ti. The material library has 14 structured records, a 20-file SHA-256 manifest, and an offline validator. Material Discovery loads the bundled catalog by default and merges project overlays. Core CI: 493 passed/5 skipped with RDKit and 488 passed/10 skipped without RDKit (run 47014202591).
 
 Agreed order remains: finish MATLIB-00..08 → close every remaining §6 “Next milestones after fat-band execution” item → Discovery modes (including large-system workflows).
