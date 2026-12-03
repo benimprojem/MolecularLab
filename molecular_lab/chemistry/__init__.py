@@ -13,6 +13,12 @@ from molecular_lab.chemistry.elements import (
     get_element_by_atomic_number,
 )
 from molecular_lab.chemistry.formula import FormulaParseError, parse_formula
+from molecular_lab.chemistry.research_facets import (
+    get_element_research_facets,
+    get_elements_by_research_facet,
+    get_research_facet_definitions,
+    research_facet_names,
+)
 
 __all__ = [
     "Element",
@@ -21,5 +27,9 @@ __all__ = [
     "find_element_by_name",
     "get_element",
     "get_element_by_atomic_number",
+    "get_element_research_facets",
+    "get_elements_by_research_facet",
+    "get_research_facet_definitions",
+    "research_facet_names",
     "parse_formula",
 ]
