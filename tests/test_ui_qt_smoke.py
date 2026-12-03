@@ -202,6 +202,7 @@ def test_cancel_queued_job_without_starting_solver(tmp_path):
 
 
 def test_material_discovery_candidate_hands_off_structure_to_calculation_setup(tmp_path):
+    app = QApplication.instance() or QApplication([])
     from molecular_lab_ui.project import initialize_project
     project_root = tmp_path / "material-handoff"
     project_root.mkdir()
@@ -217,6 +218,7 @@ def test_material_discovery_candidate_hands_off_structure_to_calculation_setup(t
     panel.table.setCurrentCell(row, 0)
     assert panel.use_structure_button.isEnabled()
     panel.use_structure_button.click()
+    panel.use_structure_button.click()  # Reuse the same imported structure without duplicate metadata.
 
     assert len(window._project.structure_files) == 1
     selected = Path(window._structure_panel.selector.currentData())
