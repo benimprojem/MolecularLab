@@ -1,0 +1,55 @@
+{
+  "format": "molecular-lab-calculation-recipe/v1",
+  "recipe_id": "si-qe-pbe-fatbands-smoke",
+  "title": "Silicon PBE QE fat-band smoke workflow",
+  "status": "verified_smoke_recipe",
+  "structure": {
+    "structure_id": "silicon-diamond-primitive",
+    "file": "molecular_lab/materials/data/structures/si_diamond_primitive.json",
+    "space_group": "Fd-3m (No. 227)",
+    "lattice_parameter_angstrom": 5.431,
+    "temperature_context": "room-temperature reference lattice rounded to 5.431 Å; example can scale this value"
+  },
+  "pseudopotential": {
+    "record_id": "si-pbe-sssp-1.3.0-pslibrary-1.0.0-uspp",
+    "manifest": "molecular_lab/materials/data/pseudopotentials/si_pbe_sssp_1.3.0.json",
+    "file": "molecular_lab/materials/data/pseudopotentials/Si.pbe-n-rrkjus_psl.1.0.0.UPF",
+    "license": "GPL-2.0-or-later"
+  },
+  "workflow": {
+    "script": "examples/qe_silicon_fatbands.py",
+    "backend": "Quantum ESPRESSO",
+    "verified_version": "7.6",
+    "task": "SCF -> bands -> projections -> fat-band SVG",
+    "smoke_settings": {
+      "exchange_correlation": "PBE",
+      "ecutwfc_rydberg": 44,
+      "ecutrho_rydberg": 176,
+      "scf_kpoint_mesh": [4, 4, 4],
+      "band_path": [
+        {"label": "Gamma", "coordinates": [0.0, 0.0, 0.0], "points_to_next": 6},
+        {"label": "X", "coordinates": [0.5, 0.0, 0.5], "points_to_next": 6},
+        {"label": "L", "coordinates": [0.5, 0.5, 0.5], "points_to_next": 6},
+        {"label": "Gamma", "coordinates": [0.0, 0.0, 0.0], "points_to_next": 0}
+      ]
+    }
+  },
+  "expected_artifacts": [
+    "calculations/qe-silicon-fatbands/results/run_manifest.json",
+    "calculations/qe-silicon-fatbands/results/qe_stdout.log",
+    "calculations/qe-silicon-fatbands/results/qe_stderr.log",
+    "calculations/qe-silicon-fatbands/results/silicon-fat-bands.svg"
+  ],
+  "offline_input_status": "complete: the structure and exact pseudopotential are bundled locally; no download is required for the scientific inputs",
+  "runtime_requirements": [
+    "Quantum ESPRESSO 7.6 or a compatible installation providing pw.x, bands.x and projwfc.x",
+    "Python environment with Molecular Lab and ASE dependencies"
+  ],
+  "validation": {
+    "workflow_run": "https://github.com/benimprojem/MolecularLab/actions/runs/47011343309",
+    "result": "passed",
+    "qe_version": "7.6",
+    "total_energy_ev": -310.5629559763869,
+    "note": "Smoke settings only. Perform independent cutoff, k-mesh, path and physical-state convergence before production or publication."
+  }
+}
