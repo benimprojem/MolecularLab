@@ -80,7 +80,7 @@ Keep the scientific reference data needed by the project in the repository so ro
 
 The bundled baseline is considered complete for a release only when:
 1. every record/file in the manifest exists and its checksum matches;
-2. all 118 element identities are retained and discovery-relevance classifications/evidence are complete for the declared default-search scope;
+2. all 118 element identities are retained; every declared facet has an explicit evidence state, and all non-unknown claims are source-backed;
 3. each bundled structure validates and has source/license/provenance;
 4. the silicon example opens and its recipe can be prepared offline;
 5. no routine lookup requires an external document or API;
@@ -88,4 +88,4 @@ The bundled baseline is considered complete for a release only when:
 
 ## Current checkpoint and next task
 
-MATLIB-00 is complete. The 118-element starter-set API/data/tests and package-data configuration are committed; the shared silicon primitive structure/loader is committed and the latest real QE/GPAW workflows pass. Next implement MATLIB-01's independent evidence-backed facet schema and validation. Then complete MATLIB-02B through MATLIB-08 in order, preserving the offline/license/provenance gates.
+MATLIB-00 is complete. The 118-element starter-set API/data/tests and package-data configuration are committed; the shared silicon primitive structure/loader is committed and the latest real QE/GPAW workflows pass. MATLIB-01 facet schema/API and initial evidence records are implemented. CI for the newest NIST-seeded molecular evidence update is pending. Continue broadening evidence source-by-source and integrating facet-aware filters; then complete MATLIB-02B through MATLIB-08 in order, preserving the offline/license/provenance gates.
