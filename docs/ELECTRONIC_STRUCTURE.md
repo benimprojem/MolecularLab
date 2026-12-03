@@ -27,7 +27,11 @@ A high-symmetry path and a full Brillouin-zone mesh are different sampling objec
 - interpolate_band_energy performs periodic trilinear interpolation from the eight surrounding grid vertices. It is a simple piecewise-linear estimate, not a plane-wave or Wannier interpolation.
 - calculate_effective_mass uses periodic central finite differences at a sampled local minimum (electron mass) or maximum (hole mass). It transforms the fractional-coordinate Hessian through the explicit reciprocal basis and returns the Cartesian mass tensor and principal masses in units of m_e.
 
-Effective masses are local finite-difference estimates. They are sensitive to mesh spacing, band crossings, degeneracy and the selected extremum. A converged result requires mesh refinement and a stable extremum/band identity. The synthetic analytic tests validate the formulas and coordinate transform; they do not establish convergence for a real material. Fermi-surface extraction is deliberately deferred until periodic interpolation and real uniform-mesh references have been checked.
+Effective masses are local finite-difference estimates. They are sensitive to mesh spacing, band crossings, degeneracy and the selected extremum. A converged result requires mesh refinement and a stable extremum/band identity. The synthetic analytic tests validate the formulas and coordinate transform; they do not establish convergence for a real material.
+
+- extract_fermi_surface applies periodic marching tetrahedra to one spin channel and one band on a full 3-D mesh. Each cell is split into six tetrahedra; edge crossings are linearly interpolated to produce independent triangles in fractional reciprocal coordinates. The output preserves unwrapped coordinates at periodic seams.
+
+This is a visualization-level piecewise-linear isosurface. It does not track band identity through crossings, weld mesh vertices, perform plane-wave/Wannier interpolation, or establish a converged Fermi surface. A reliable material result still needs a dense, converged mesh and solver-specific band tracking.
 ## Density of states
 
 - **DensityOfStatesChannel** stores non-negative total DOS values in states/eV for one spin channel.
@@ -48,9 +52,9 @@ The normalization must state whether DOS is per cell, atom, formula unit, or ano
 
 ## Current status
 
-Implemented: standard-library records and tests for k-points, spin-resolved bands, occupation arrays, direct/indirect gap screening, total DOS, atom/orbital-resolved PDOS, full regular 3-D reciprocal meshes, periodic trilinear band interpolation, and local effective-mass tensors.
+Implemented: standard-library records and tests for k-points, spin-resolved bands, occupation arrays, direct/indirect gap screening, total DOS, atom/orbital-resolved PDOS, full regular 3-D reciprocal meshes, periodic trilinear band interpolation, local effective-mass tensors, and marching-tetrahedra Fermi-surface extraction.
 
-Partially implemented: QE BANDS, total DOS, collinear scalar-relativistic atom/orbital PDOS and k-resolved collinear atomic projections; GPAW BANDS, total DOS, atom/orbital PDOS and collinear spin-polarized BANDS. A real GPAW full-zone silicon mesh/interpolation smoke workflow is being validated separately. Not implemented: fully relativistic j-resolved and non-collinear spinor projections, real-mesh convergence of effective masses/interpolation, Fermi-surface extraction, optical transitions, or experimental validation.
+Partially implemented: QE BANDS, total DOS, collinear scalar-relativistic atom/orbital PDOS and k-resolved collinear atomic projections; GPAW BANDS, total DOS, atom/orbital PDOS and collinear spin-polarized BANDS. A real GPAW full-zone silicon mesh/interpolation smoke workflow passed; this validates sampling/interpolation behavior only, not a converged effective mass or Fermi surface. Not implemented: fully relativistic j-resolved and non-collinear spinor projections, real-mesh convergence of effective masses/Fermi surfaces, solver-specific band tracking across crossings, optical transitions, or experimental validation.
 
 
 ## Quantum ESPRESSO output ingestion
