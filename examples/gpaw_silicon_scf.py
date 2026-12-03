@@ -11,22 +11,7 @@ from molecular_lab.calculations.dft_settings import (
     EnergyCutoff, EnergyUnit, KPointMesh, KPointScheme,
 )
 from molecular_lab.calculations.execution import execute_dft_calculation
-from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
-
-
-def build_silicon(a: float = 5.431) -> CrystalStructure:
-    half = a / 2.0
-    return CrystalStructure(
-        structure_id="silicon-diamond-primitive",
-        lattice_vectors_angstrom=(
-            (0.0, half, half), (half, 0.0, half), (half, half, 0.0),
-        ),
-        sites=(
-            CrystalSite("Si1", "Si", (0.0, 0.0, 0.0)),
-            CrystalSite("Si2", "Si", (0.25, 0.25, 0.25)),
-        ),
-        source="Ideal diamond-cubic silicon primitive-cell smoke-test model",
-    )
+from molecular_lab.materials.silicon import build_silicon
 
 
 def main() -> int:
