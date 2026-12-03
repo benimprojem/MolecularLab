@@ -1746,3 +1746,19 @@ fully relativistic/non-collinear spinor projections. Four-component QE spinor
 input is currently rejected intentionally; it must not be treated as supported
 until the data model, parser, analysis/visualization and a real solver reference
 are added.
+
+
+## 16. Material Discovery and running-job cancellation (2026-12-03)
+
+### Material Discovery UI increment
+- Candidate selection now enables a 3-D structure preview when a structure file is available. Bundled package structures are resolved through `importlib.resources`; project-local paths are resolved under the active project root and reject traversal outside that root.
+- Candidate selection also enables verified-recipe inspection only when a bundled recipe is linked to that exact structure. The inspection dialog shows backend/version/task, XC functional, pseudopotential and license metadata, smoke settings, expected artifacts, validation run and scientific limitations. Recipe lookup order is deterministic.
+- Regression coverage checks the bundled Si structure preview, verified recipe selection, missing-recipe behavior and project-path traversal rejection.
+- Remaining UI work: connect selected candidates to a validated calculation setup/queue action without silently treating smoke settings as production defaults.
+
+### QE running-process cancellation
+- Added a cancellation event from the desktop worker to the DFT execution adapter. QE SCF/RELAX/VC_RELAX now runs in a dedicated process group when cancellation is enabled.
+- On user stop, POSIX process groups receive SIGTERM and then SIGKILL after a bounded grace period; Windows uses `taskkill /T /F` to stop the process tree. The job is persisted as `CANCELLED`, with its log and execution summary retained.
+- Queued jobs remain cancellable before execution. PREPARING jobs can be stopped before solver start. Running QE jobs can be stopped through the Jobs panel.
+- Running GPAW cannot yet be interrupted safely from the UI: it executes in-process through ASE/GPAW. The UI explicitly refuses to force-kill it and leaves the job running. A future cooperative GPAW interruption/checkpoint design is still required.
+- Tests cover process-tree stop behavior and persistence of cancellation before solver start. CI for commit `7eb5ba56da10dff8770d5285c3fcdaaf4a9ad437` passed: 586 passed/6 skipped with RDKit and 572 passed/12 skipped without RDKit. The final UI wiring commit `2ee06ca70d908871ee446d2e168edd51b838f9ed` is awaiting its Qt/OpenGL smoke result.
