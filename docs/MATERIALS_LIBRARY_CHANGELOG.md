@@ -9,4 +9,4 @@
 - Added verified QE 7.6 fat-band and GPAW 26.11.0 SCF smoke recipes. GPAW's `gpaw-data` PAW setup package remains an external runtime dependency.
 - Added NIST molecular-species and COD compound-crystal element facet evidence; unknown facets remain explicit and non-negative.
 - Added default bundled-catalog UI loading, non-destructive project overlays, and formula/element/class/phase/tag/property/evidence/structure-availability filters.
-- Validation: Python 494 passed/5 skipped with RDKit and 489 passed/10 skipped without RDKit; Qt/OpenGL 15 passed; real QE 7.6 and GPAW 26.11.0 silicon smoke workflows passed.
+- Validation: Python 495 passed/5 skipped with RDKit and 490 passed/10 skipped without RDKit; Qt/OpenGL 15 passed; offline manifest CLI passed; real QE 7.6 and GPAW 26.11.0 silicon smoke workflows passed.
