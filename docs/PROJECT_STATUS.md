@@ -172,6 +172,8 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 - [x] Add advisory projection-character tracking and serialize a real silicon reference artifact (76 track points; 22 flagged ambiguous; run 47016245206).
 - [ ] Validate exact band-crossing eigenstate continuity with wavefunction-overlap reference cases. QE 7.6 overlap reordering failed on the silicon smoke case (bands reported too far apart), so it remains experimental and disabled by default.
 - [ ] Add spin-polarized BANDS and spin-resolved fat bands.
+  - [x] Implement separate QE `bands.x` spin_component=1/2 runs and merge explicit spin-up/down channels; synthetic workflow tests pass.
+  - [ ] Verify a real collinear magnetic QE reference, including spin-resolved `atomic_proj.xml` fat-band joins.
 - [ ] Add GPAW BANDS / DOS / projection capabilities where the backend supports them.
 - [ ] Add k-resolved and fully relativistic projection support as separate, explicitly tested extensions.
 - [ ] Add effective-mass and Fermi-surface analysis only after sampling/interpolation contracts are defined.
@@ -207,10 +209,10 @@ Verified latest full Python test matrix on commit
 RDKit. Desktop UI smoke also passed on this commit.
 
 
-Latest molecule/conformer/ASE bridge test commit
-`f024180f81c34ae418381f4633bbac4c01cb4f41` passed:
+Latest molecule/conformer/ASE and collinear-spin workflow test commit
+`f1f408f6441d6e3824f3e0a80806d965391d74fc` passed:
 **519 passed, 6 skipped** with RDKit and **505 passed, 12 skipped** without
-RDKit ([run 47044964976](https://github.com/benimprojem/MolecularLab/actions/runs/47044964976)).
+RDKit ([run 47045552253](https://github.com/benimprojem/MolecularLab/actions/runs/47045552253)).
 The added ASE molecular bridge is data conversion only; it does not claim a
 calculator-backed molecular optimization.
 
