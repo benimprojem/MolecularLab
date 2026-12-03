@@ -36,3 +36,17 @@ def test_silicon_pbe_reference_manifest_is_complete_and_explicitly_not_bundled()
         "wavefunction": 44,
         "charge_density": 176,
     }
+
+
+
+def test_verified_silicon_qe_recipe_links_bundled_structure_and_pseudopotential():
+    recipe_path = ROOT / "molecular_lab" / "materials" / "data" / "recipes" / "si_qe_pbe_fatbands_smoke.json"
+    recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
+    assert recipe["format"] == "molecular-lab-calculation-recipe/v1"
+    assert recipe["status"] == "verified_smoke_recipe"
+    assert (ROOT / recipe["structure"]["file"]).is_file()
+    assert (ROOT / recipe["pseudopotential"]["file"]).is_file()
+    assert recipe["offline_input_status"].startswith("complete")
+    assert recipe["workflow"]["verified_version"] == "7.6"
+    assert recipe["validation"]["result"] == "passed"
+    assert recipe["expected_artifacts"]
