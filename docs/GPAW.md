@@ -81,3 +81,14 @@ eV, and DOS values in states/eV. Spin-polarized calculations produce separate
 This implementation uses GPAW's local PAW setup database. It does not yet
 provide band-path sampling, k-resolved projections, atom/orbital PDOS, or
 cross-backend real-reference validation for DOS.
+
+
+### Real total-DOS reference
+
+The real GPAW 26.11.0 silicon PBE workflow passed with the installed
+`gpaw-data` PAW setups: 401 points from -10 to +10 eV, Gaussian width
+0.15 eV, and Fermi level 5.661276 eV. The archived JSON contains the absolute
+energy grid and DOS values in states/eV.
+
+- CI run: https://github.com/benimprojem/MolecularLab/actions/runs/47046763244
+- Artifact: `gpaw-silicon-real-run` (includes `calculations/gpaw-silicon-dos/dos_reference.json`)
