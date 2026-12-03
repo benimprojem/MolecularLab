@@ -1,3 +1,7 @@
+from molecular_lab.materials.catalog import (
+    EvidenceKind, MaterialCandidate, MaterialCatalog, MaterialProperty,
+    PropertyConstraint, load_bundled_material_catalog,
+)
 """Material phases, defects, and physical-property models.
 
 Version: 0.1 | Rev.: 04
@@ -30,5 +34,6 @@ __all__ = [
     "MaterialResponseDataset", "MetamaterialDesign", "MetamaterialMechanism",
     "MetamaterialPropertyDomain", "MetamaterialPropertyTarget", "MetamaterialUnitCell",
     "ResponseSample", "SolverProvenance", "TargetRelation", "UnitCellParameter",
-    "assess_electrical_behavior",
+    "assess_electrical_behavior", "EvidenceKind", "MaterialCandidate", "MaterialCatalog",
+    "MaterialProperty", "PropertyConstraint", "load_bundled_material_catalog",
 ]
