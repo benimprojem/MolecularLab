@@ -9,6 +9,7 @@ on:
       - "examples/gpaw_silicon_scf.py"
       - "examples/gpaw_silicon_dos.py"
       - "examples/gpaw_silicon_bands.py"
+      - "examples/gpaw_silicon_kmesh.py"
       - "examples/gpaw_alpha_fe_spin_bands.py"
       - "molecular_lab/calculations/gpaw.py"
       - "molecular_lab/calculations/execution.py"
@@ -62,6 +63,13 @@ jobs:
         run: |
           python examples/gpaw_silicon_bands.py
 
+      - name: Run real GPAW full-zone silicon k-point mesh and interpolation
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          python examples/gpaw_silicon_kmesh.py
+
       - name: Run real GPAW spin-polarized alpha-Fe band path
         env:
           OMP_NUM_THREADS: "1"
@@ -78,6 +86,7 @@ jobs:
             calculations/gpaw-silicon-scf/
             calculations/gpaw-silicon-dos/
             calculations/gpaw-silicon-bands/
+            calculations/gpaw-silicon-kmesh/
             calculations/gpaw-alpha-fe-spin-bands/
           if-no-files-found: warn
           retention-days: 30
