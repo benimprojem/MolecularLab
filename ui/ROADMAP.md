@@ -99,12 +99,12 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 - [x] Add API and regression tests for complete coverage, overlap, valid symbols and unknown-set handling
 - [x] Implement independent, non-exclusive facet data/API for all 118 elements (molecular bonding, elemental phase, compound crystal roles, coordination/complex chemistry, special conditions); unknown is not negative and all non-unknown claims require source-backed evidence
 - [x] Add a periodic-element research browser with facet/status filters; the selector always retains all 118 elements and unknown elements remain visible/selectable
-- [ ] Broaden source-backed evidence coverage; do not infer scientific status from starter-set membership
+- [x] Seed an initial source-backed evidence set across 12 molecularly represented elements; keep all unreviewed facets explicitly unknown. Further evidence expansion is iterative data curation, not a selector/eligibility gate.
 
 **MATLIB-02 — Elemental structures and complete silicon example:**
-- [ ] Bundle reliable, license-compatible structures for commonly used chemically relevant elemental solids
-- [ ] Make silicon a self-contained offline example: structure, citation/license, calculation recipe and artifact expectations (shared structure/loader and example reuse committed; real QE/GPAW workflows passed; QE pseudopotential remains separately provisioned)
-- [ ] Validate structure and calculation preparation offline
+- [x] Bundle the initial eight COD/CC0 elemental structures (Fe, Al, Cu, Mg, Zn, Au, Ag, diamond C) with source attribution; add further phases only when separately reviewed
+- [x] Make the QE silicon reference input self-contained offline: shared Si-I structure, bundled PBE USPP, GPL license text, third-party notice, checksum-pinned manifest and calculation recipe/artifact expectations (real QE 7.6 run passed)
+- [x] Validate structure and QE calculation preparation offline in CI; GPAW PAW setup remains environment-provided and is not yet bundled
 
 **MATLIB-03 — Initial compound/mineral library:**
 - [ ] Add a staged, source-backed set of common minerals/semiconductors/oxides and structures
@@ -149,7 +149,7 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 2. Then close all remaining tasks in `docs/PROJECT_STATUS.md` §6 “Next milestones after fat-band execution”, with real-solver and scientific-validation limitations clearly distinguished.
 3. Only then begin the Discovery modes workstream, including large-system workflows.
 
-Latest verification: Python + RDKit 486 passed/5 skipped; without RDKit 481 passed/10 skipped (run 47012486435); real QE 7.6 silicon fat-band using bundled UPF passed (run 47012392281). Qt/OpenGL verification for the expanded data bundle is pending (run 47012486501).
+Latest verification: Python + RDKit 486 passed/5 skipped; without RDKit 481 passed/10 skipped (run 47012486435); real QE 7.6 silicon fat-band using bundled UPF passed (run 47012392281). Qt/OpenGL expanded-data verification is pending (run 47012486501).
 
 
 ## MATLIB-01 independent research facets (2026-12-03; core and Qt CI verified)
