@@ -106,6 +106,16 @@ def get_elements_by_research_facet(
     )
 
 
+def get_research_source(source_id: str) -> dict:
+    """Return a defensive copy of source metadata referenced by evidence records."""
+    import copy
+
+    try:
+        return copy.deepcopy(_payload()["sources"][source_id])
+    except KeyError as exc:
+        raise ValueError(f"Unknown research source: {source_id!r}") from exc
+
+
 def get_research_facet_definitions() -> dict:
     """Return a defensive copy of the facet descriptions."""
     import copy
@@ -118,4 +128,5 @@ __all__ = [
     "get_element_research_facets",
     "get_elements_by_research_facet",
     "get_research_facet_definitions",
+    "get_research_source",
 ]
