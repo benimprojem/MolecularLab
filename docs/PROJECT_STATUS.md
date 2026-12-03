@@ -1,6 +1,6 @@
 # CURRENT HAND-OFF — 2026-12-03 (authoritative update)
 
-Latest completed full Python test commit: `866c746cc8d8568081427ae383ff9fc25a8338a1` — **496 passed, 5 skipped** with RDKit and **491 passed, 10 skipped** without RDKit ([run 47016285554](https://github.com/benimprojem/MolecularLab/actions/runs/47016285554)). Qt/OpenGL: **20 passed** ([run 47016285561](https://github.com/benimprojem/MolecularLab/actions/runs/47016285561)). Qt/OpenGL verification of material class/phase/tag/evidence/structure filters and project overlays passed **15 tests** (run 47014850467).
+Latest full Python test commit: `bae7b3a8cc69a3560b7087d656fcf7a5e1ce91f1` — **527 passed, 6 skipped** with RDKit and **513 passed, 12 skipped** without RDKit ([run 47146461173](https://github.com/benimprojem/MolecularLab/actions/runs/47146461173)). Qt/OpenGL smoke passed ([run 47146461082](https://github.com/benimprojem/MolecularLab/actions/runs/47146461082)). Real QE 7.6 Si spin-resolved fat-band remains passed; real GPAW 26.11 Si SCF and DOS passed. GPAW BANDS ran but its reference-example shape assertion failed because it accessed a nonexistent `BandStructureData.number_of_bands`; fixed in commit `054fe7a09437bcdb85598c39ab93fe136e38536b`, and the real GPAW workflow has been retriggered. Do not mark GPAW BANDS validated until that rerun succeeds.
 
 Previous full baseline:
 - Python + RDKit: **470 passed, 4 skipped** — [run 47007501579](https://github.com/benimprojem/MolecularLab/actions/runs/47007501579).
@@ -162,7 +162,7 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 
 ### Electronic-structure sequence
 
-**Dispatch correction (2026-12-03):** The public `execute_dft_calculation("gpaw", ...)` entry point still short-circuited BANDS to `BACKEND_UNAVAILABLE` even though the direct GPAW executor implemented fixed-density BANDS. Removed the stale branch and added a regression test for public dispatch. Python CI on commit `bae7b3a8cc69a3560b7087d656fcf7a5e1ce91f1`: **527 passed, 6 skipped** with RDKit and **513 passed, 12 skipped** without RDKit. The real GPAW workflow was re-triggered on this commit and is currently running; do not close the real-reference item until it succeeds.
+**Dispatch and real-reference update (2026-12-03):** Fixed the public `execute_dft_calculation("gpaw", ...)` BANDS dispatch, which had incorrectly returned `BACKEND_UNAVAILABLE`, and added regression coverage. Python CI passed on `bae7b3a8cc69a3560b7087d656fcf7a5e1ce91f1` (527 passed/6 skipped with RDKit; 513 passed/12 skipped without); Qt/OpenGL passed on run 47146461082. The real GPAW workflow run 47146461119 successfully completed Si SCF and total DOS, and computed the BANDS path, but the example then failed its post-run shape check by reading nonexistent `BandStructureData.number_of_bands`. Corrected the check to derive band count from `bands.channels[0].energies_ev` in commit `054fe7a09437bcdb85598c39ab93fe136e38536b`. The workflow is automatically rerunning from this change; keep the real GPAW BANDS item open until it succeeds.
 
 
 - [x] Complete QE fat-band execution integration with synthetic/mocked workflow tests.
