@@ -181,7 +181,7 @@ def test_unsupported_smearing_shift_and_outputs_are_rejected():
         ))
     with pytest.raises(GPAWInputError, match="not implemented"):
         prepare_gpaw_input(crystal(), settings(
-            requested_outputs=(DFTOutput.TOTAL_ENERGY, DFTOutput.BAND_STRUCTURE)
+            requested_outputs=(DFTOutput.TOTAL_ENERGY, DFTOutput.PROJECTED_DOS)
         ))
 
 
