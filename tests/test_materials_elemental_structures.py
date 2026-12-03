@@ -20,6 +20,7 @@ STRUCTURES = {
 def test_initial_cod_elemental_structures_parse_and_preserve_provenance():
     root = ROOT / "molecular_lab" / "materials" / "data" / "structures"
     assert len(STRUCTURES) == 8
+    assert (root / "LICENSE.CC0-1.0.txt").is_file()
     for filename, (symbol, site_count, space_group, cod_id) in STRUCTURES.items():
         structure = read_crystal_structure(root / filename)
         assert structure.sites
