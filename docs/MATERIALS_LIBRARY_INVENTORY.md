@@ -27,7 +27,17 @@ Related plan: [MATERIALS_LIBRARY_PLAN.md](MATERIALS_LIBRARY_PLAN.md)
 - `c_diamond_cubic.json` — COD 9008564
 - `si_diamond_primitive.json` — shared Si-I reference
 
-The eight COD structures are normalized conventional cells, public domain/CC0, and retain Wyckoff attribution; their source CIFs do not state measurement temperature.
+The eight elemental COD structures are normalized conventional cells, public domain/CC0, and retain Wyckoff attribution; their source CIFs do not state measurement temperature.
+
+Initial compound/mineral structures are also bundled:
+
+- `nacl_halite.json` — COD 9008678
+- `mgo_periclase.json` — COD 9008671
+- `zns_sphalerite.json` — COD 9000107
+- `gaas_zincblende.json` — COD 9008845
+- `tio2_rutile.json` — COD 9009083
+
+`material_catalog.json` contains 14 searchable material records with structured class, phase, structure type, space group, conditions, tags, license, source, and unit-bearing lattice/cell-volume properties. `library_manifest.json` covers 20 bundled files with SHA-256, size, source, license and validation metadata. `load_bundled_material_catalog()` and `validate_bundled_library()` are offline APIs.
 
 ## Audit conclusions
 
@@ -36,7 +46,7 @@ The eight COD structures are normalized conventional cells, public domain/CC0, a
 3. A source-backed shared silicon structure JSON now exists at `molecular_lab/materials/data/structures/si_diamond_primitive.json`; the existing demo crystal remains a synthetic UI fixture.
 4. The shared silicon structure/loader, bundled Si PBE UPF, GPL license text, exact checksum and QE smoke recipe are implemented. Real QE 7.6 fat-band CI now uses the bundled file and passes. The solver executable is still an external runtime dependency; the global library manifest/index remains open.
 5. No global materials manifest currently certifies that all expected files exist or that source/license/checksum fields are complete.
-6. The catalog UI still uses project-imported catalogs; integration with the bundled global index remains a MATLIB-05 task.
+6. Material Discovery now loads the bundled 14-record catalog by default and merges project catalogs as overlays. Formula, element, class, phase, tag and property filters are active; evidence and structure-availability filters remain future refinements.
 
 ## Immediate implementation sequence
 
