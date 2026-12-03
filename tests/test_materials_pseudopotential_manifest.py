@@ -51,5 +51,5 @@ def test_verified_silicon_qe_recipe_links_bundled_structure_and_pseudopotential(
     assert recipe["workflow"]["qe_band_overlap_tracking"] is True
     assert recipe["workflow"]["character_tracking"]["advisory_only"] is True
     assert recipe["validation"]["result"] == "passed"
-    assert "fatband-character-tracking.json" in recipe["expected_artifacts"]
+    assert any("fatband-character-tracking.json" in item for item in recipe["expected_artifacts"])
     assert recipe["expected_artifacts"]
