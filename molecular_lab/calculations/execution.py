@@ -12,6 +12,9 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import os
+import signal
+import time
 from typing import Sequence
 
 from molecular_lab.calculations.ase_bridge import ASEUnavailableError, ase_availability
@@ -49,6 +52,7 @@ class DFTExecutionStatus(str, Enum):
     BACKEND_UNAVAILABLE = "backend_unavailable"
     TIMED_OUT = "timed_out"
     NOT_CONVERGED = "not_converged"
+    CANCELLED = "cancelled"
 
 
 @dataclass(frozen=True, slots=True)
@@ -262,6 +266,69 @@ def _parse_qe_stress(output: str) -> tuple[tuple[float, float, float], ...] | No
     return blocks[-1] if blocks else None
 
 
+def _run_solver_process(command, *, cwd, input_text, timeout_seconds, cancel_event=None):
+    """Run one solver process, allowing safe process-tree cancellation."""
+    creationflags = 0
+    popen_options = {"start_new_session": True} if os.name == "posix" else {}
+    if os.name == "nt":
+        creationflags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    process = subprocess.Popen(
+        command, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, text=True, creationflags=creationflags,
+        **popen_options,
+    )
+    started = time.monotonic()
+    while True:
+        if cancel_event is not None and cancel_event.is_set():
+            if process.poll() is None:
+                if os.name == "posix":
+                    try:
+                        os.killpg(process.pid, signal.SIGTERM)
+                    except ProcessLookupError:
+                        pass
+                elif os.name == "nt":
+                    subprocess.run(
+                        ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                        capture_output=True, check=False,
+                    )
+                else:
+                    process.terminate()
+                try:
+                    stdout, stderr = process.communicate(timeout=5)
+                except subprocess.TimeoutExpired:
+                    if os.name == "posix":
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    else:
+                        process.kill()
+                    stdout, stderr = process.communicate()
+            else:
+                stdout, stderr = process.communicate()
+            return subprocess.CompletedProcess(command, process.returncode, stdout, stderr), True
+        remaining = timeout_seconds - (time.monotonic() - started)
+        if remaining <= 0:
+            if os.name == "posix":
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+            else:
+                process.kill()
+            try:
+                stdout, stderr = process.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                stdout, stderr = process.communicate()
+            raise subprocess.TimeoutExpired(command, timeout_seconds, output=stdout, stderr=stderr)
+        try:
+            stdout, stderr = process.communicate(input=input_text, timeout=min(0.2, remaining))
+            return subprocess.CompletedProcess(command, process.returncode, stdout, stderr), False
+        except subprocess.TimeoutExpired:
+            input_text = None
+
+
 def execute_quantum_espresso(
     structure: CrystalStructure,
     settings: DFTCalculationSettings,
@@ -270,6 +337,7 @@ def execute_quantum_espresso(
     executable: str = "pw.x",
     timeout_seconds: float = 3600.0,
     command_prefix: Sequence[str] = (),
+    cancel_event=None,
 ) -> DFTExecutionResult:
     """Run QE pw.x for SCF, fixed-cell RELAX or variable-cell VC_RELAX."""
     _validate_request(structure, settings)
@@ -311,15 +379,18 @@ def execute_quantum_espresso(
         )
     (workdir / "tmp").mkdir(exist_ok=True)
     try:
-        completed = subprocess.run(
+        completed, cancelled = _run_solver_process(
             [*command_prefix, executable_path],
-            input=prepared.input_text,
-            cwd=workdir,
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
-            check=False,
+            input_text=prepared.input_text, cwd=workdir,
+            timeout_seconds=timeout_seconds, cancel_event=cancel_event,
         )
+        if cancelled:
+            return DFTExecutionResult(
+                "quantum_espresso", DFTExecutionStatus.CANCELLED,
+                "QE process tree was stopped at the user's request.",
+                return_code=completed.returncode,
+                stdout=completed.stdout or "", stderr=completed.stderr or "",
+            )
     except subprocess.TimeoutExpired as exc:
         return DFTExecutionResult(
             "quantum_espresso", DFTExecutionStatus.TIMED_OUT,
@@ -1312,6 +1383,7 @@ def execute_dft_calculation(
     log_file: str | Path | None = None,
     bands_executable: str = "bands.x",
     projwfc_executable: str = "projwfc.x",
+    cancel_event=None,
 ) -> DFTExecutionResult:
     """Common user-facing entry point dispatching to a selected DFT backend."""
     backend_key = backend.strip().lower()
@@ -1338,9 +1410,11 @@ def execute_dft_calculation(
         return execute_quantum_espresso(
             structure, settings, working_directory=working_directory,
             executable=executable, timeout_seconds=timeout_seconds,
-            command_prefix=command_prefix,
+            command_prefix=command_prefix, cancel_event=cancel_event,
         )
     if backend_key == "gpaw":
+        if cancel_event is not None and cancel_event.is_set():
+            return DFTExecutionResult("gpaw", DFTExecutionStatus.CANCELLED, "GPAW job was cancelled before calculator execution began.")
         return execute_gpaw(structure, settings, log_file=log_file)
     return DFTExecutionResult(
         backend_key or "unknown", DFTExecutionStatus.BACKEND_UNAVAILABLE,
