@@ -17,6 +17,7 @@ from molecular_lab.chemistry.research_facets import (
     get_element_research_facets,
     get_elements_by_research_facet,
     get_research_facet_definitions,
+    get_research_source,
     research_facet_names,
 )
 
@@ -30,6 +31,7 @@ __all__ = [
     "get_element_research_facets",
     "get_elements_by_research_facet",
     "get_research_facet_definitions",
+    "get_research_source",
     "research_facet_names",
     "parse_formula",
 ]
