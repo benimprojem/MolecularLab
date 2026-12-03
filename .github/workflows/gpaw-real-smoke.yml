@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/gpaw-real-smoke.yml"
       - "examples/gpaw_silicon_scf.py"
+      - "examples/gpaw_silicon_dos.py"
       - "molecular_lab/calculations/gpaw.py"
       - "molecular_lab/calculations/execution.py"
       - "molecular_lab/structures/**"
@@ -44,11 +45,20 @@ jobs:
         run: |
           python examples/gpaw_silicon_scf.py
 
+      - name: Run real GPAW PBE silicon total DOS
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          python examples/gpaw_silicon_dos.py
+
       - name: Upload real solver outputs and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gpaw-silicon-real-run
-          path: calculations/gpaw-silicon-scf/
+          path: |
+            calculations/gpaw-silicon-scf/
+            calculations/gpaw-silicon-dos/
           if-no-files-found: warn
           retention-days: 30
