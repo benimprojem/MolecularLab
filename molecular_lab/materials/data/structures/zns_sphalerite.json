@@ -108,7 +108,7 @@
   "space_group": "F-43m (No. 216)",
   "source": "Crystallography Open Database (COD) 9000107; Skinner, B. J., Unit-cell edges of natural and synthetic sphalerites, American Mineralogist 46 (1961), 1399–1411. COD record: https://www.crystallography.net/cod/9000107.cif.",
   "notes": [
-    "Sphalerite (Zn); zinc blende structure. Conventional cubic cell, lattice parameter 5.4093 Å as recorded in the COD entry.",
+    "Sphalerite (ZnS); zinc blende structure. Conventional cubic cell, lattice parameter 5.4093 Å as recorded in the COD entry.",
     "Normalized to the complete conventional F-centred cell with four cation and four anion sites; fractional coordinates are in the conventional unit cell.",
     "COD data are public domain (CC0); preserve the COD record ID and original author attribution. See https://www.crystallography.net/cod/ and https://creativecommons.org/publicdomain/zero/1.0/.",
     "The COD record does not specify measurement temperature; treat the lattice parameter as a source-record value, not a universal temperature-independent constant."
