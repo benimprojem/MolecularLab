@@ -1,5 +1,6 @@
 """Background worker for a single persisted DFT job."""
 from pathlib import Path
+from threading import Event
 import json
 from PySide6.QtCore import QObject, QRunnable, Signal
 from molecular_lab.calculations.dft_settings import DFTTask
@@ -11,13 +12,16 @@ from molecular_lab.structures.crystal import CrystalStructure
 from molecular_lab.structures.io import read_structure, write_crystal_structure
 
 
-def execute_persisted_job(job_id, project_root, store, *, executor=execute_dft_calculation):
+def execute_persisted_job(job_id, project_root, store, *, executor=execute_dft_calculation, cancel_event=None):
     root = Path(project_root).expanduser().resolve()
     job = store.get(job_id)
     if job.status is not JobStatus.QUEUED:
         raise ValueError("job must be queued")
     store.transition(job_id, JobStatus.PREPARING, stage="Validating snapshot")
     try:
+        if cancel_event is not None and cancel_event.is_set():
+            store.transition(job_id, JobStatus.CANCELLED, stage="Cancelled before solver start", error_message="Cancelled by user before solver execution.")
+            return DFTExecutionResult(job.backend, DFTExecutionStatus.CANCELLED, "Cancelled before solver execution.")
         task = DFTTask(job.task)
         if task not in (DFTTask.SCF, DFTTask.RELAX, DFTTask.VC_RELAX, DFTTask.BANDS, DFTTask.DOS):
             raise ValueError("worker does not support this DFT task")
@@ -38,7 +42,10 @@ def execute_persisted_job(job_id, project_root, store, *, executor=execute_dft_c
         log = work / "logs" / "execution.log"
         log.parent.mkdir(parents=True, exist_ok=True)
         store.transition(job_id, JobStatus.RUNNING, stage="DFT backend", log_file=str(log))
-        result = executor(job.backend, structure, settings, working_directory=work, log_file=log)
+        if executor is execute_dft_calculation:
+            result = executor(job.backend, structure, settings, working_directory=work, log_file=log, cancel_event=cancel_event)
+        else:
+            result = executor(job.backend, structure, settings, working_directory=work, log_file=log)
         log.write_text(
             f"Backend: {result.backend}\nStatus: {result.status.value}\nMessage: {result.message}\n"
             f"\nSTDOUT\n{result.stdout or ''}\n\nSTDERR\n{result.stderr or ''}\n",
@@ -102,7 +109,10 @@ def execute_persisted_job(job_id, project_root, store, *, executor=execute_dft_c
             json.dumps(summary, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
             encoding="utf-8",
         )
-        if result.status is DFTExecutionStatus.SUCCEEDED:
+        if result.status is DFTExecutionStatus.CANCELLED:
+            store.transition(job_id, JobStatus.CANCELLED, stage="Cancelled", exit_code=result.return_code,
+                            error_message=result.message, output_files=tuple(outputs))
+        elif result.status is DFTExecutionStatus.SUCCEEDED:
             store.transition(job_id, JobStatus.SUCCEEDED, stage="Completed",
                             exit_code=result.return_code, output_files=tuple(outputs))
         else:
@@ -128,11 +138,15 @@ class DFTJobWorker(QRunnable):
         self.project_root = str(project_root)
         self.store = store
         self.signals = _Signals()
+        self.cancel_event = Event()
         self.setAutoDelete(True)
+
+    def cancel(self):
+        self.cancel_event.set()
 
     def run(self):
         try:
-            result = execute_persisted_job(self.job_id, self.project_root, self.store)
+            result = execute_persisted_job(self.job_id, self.project_root, self.store, cancel_event=self.cancel_event)
             self.signals.finished.emit(self.job_id, result.succeeded, result.message)
         except Exception as exc:
             self.signals.finished.emit(self.job_id, False, f"{type(exc).__name__}: {exc}")
