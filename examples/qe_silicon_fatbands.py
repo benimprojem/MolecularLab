@@ -41,6 +41,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--a", type=float, default=5.431, help="Starting cubic lattice parameter in angstrom")
     parser.add_argument("--kmesh", type=int, default=6, help="SCF Monkhorst-Pack grid count per axis")
     parser.add_argument("--points-per-segment", type=int, default=30)
+    parser.add_argument("--spin-polarized", action="store_true", help="run collinear nspin=2 with separate up/down bands")
     parser.add_argument("--workdir", type=Path, default=Path("calculations/qe-silicon-fatbands"))
     parser.add_argument("--pw", default="pw.x")
     parser.add_argument("--bands", default="bands.x")
@@ -138,6 +139,7 @@ def main() -> int:
         pseudopotentials={"Si": pseudo},
         requested_outputs=(DFTOutput.FAT_BAND_STRUCTURE,),
         band_path=band_path,
+        spin_polarized=args.spin_polarized,
         notes="Silicon QE fat-band smoke test; convergence must be assessed separately.",
     )
 
@@ -188,6 +190,7 @@ def main() -> int:
             "ecutrho_ry": args.ecutrho_ry,
             "scf_kpoint_mesh": [args.kmesh, args.kmesh, args.kmesh],
             "qe_band_overlap_tracking": settings.qe_band_overlap_tracking,
+            "spin_polarized": settings.spin_polarized,
             "band_path_coordinate_system": band_path.coordinate_system,
             "band_path": [
                 {"coordinates": point.coordinates, "label": point.label,
@@ -226,7 +229,7 @@ def main() -> int:
     )
     svg = render_fatband_svg(
         plot_data,
-        title="Silicon — QE fat-band smoke test",
+        title=("Silicon — QE spin-polarized fat bands" if settings.spin_polarized else "Silicon — QE fat-band smoke test"),
         width=1280,
         height=800,
     )
