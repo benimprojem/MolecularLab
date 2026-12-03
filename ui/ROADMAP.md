@@ -148,3 +148,10 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 3. Only then begin the Discovery modes workstream, including large-system workflows.
 
 Latest verification: Python + RDKit 470 passed/4 skipped; without RDKit 465 passed/9 skipped; Qt/OpenGL 7 passed; real QE silicon fat-band and GPAW silicon SCF workflows passed. See Actions runs 47007501579, 47007501582, 47007501783 and 47007502295.
+
+
+## MATLIB-01 independent research facets (2026-12-03; CI pending)
+
+Implemented five independent evidence-backed facets for all 118 elements in `molecular_lab/chemistry/data/element_research_facets.json`, with a query API and tests. Unknown is distinct from negative; only source-backed records may be marked supported/condition-dependent/not-supported. The Si-I elemental phase is the only seeded positive claim; other unreviewed facet records intentionally remain unknown. Every element remains selectable. Next: inspect CI, extend evidence validation, then integrate facet-aware discovery without hiding unknown records.
+
+Agreed order remains: finish MATLIB-00..08 → close every remaining §6 “Next milestones after fat-band execution” item → Discovery modes (including large-system workflows).
