@@ -29,7 +29,7 @@ Related plan: [MATERIALS_LIBRARY_PLAN.md](MATERIALS_LIBRARY_PLAN.md)
 - **MATLIB-00 audit:** completed by this inventory and the plan.
 - **MATLIB-01A:** extend the existing 118 identity records with `discovery_relevance`, evidence/rationale and source references. Default molecule/crystal discovery should emphasize experimentally meaningful bonding/structure chemistry; reference-only or extremely short-lived cases remain accessible through advanced selection. Natural occurrence is not a required filter.
 - **MATLIB-01B:** validate classification coverage, uniqueness, provenance and default/advanced search behavior.
-- **MATLIB-02A:** extract the primitive silicon geometry from the existing example builders into one reusable, versioned structure file, with an explicit source and license decision. Keep the UI demo structure separate.
+- **MATLIB-02A (implementation committed; CI pending):** added `molecular_lab/materials/data/structures/si_diamond_primitive.json`, based on diamond-cubic Si-I (Fd-3m) and a cited room-temperature lattice parameter. Added `molecular_lab/materials/silicon.py` as the shared loader and switched the QE, GPAW and convergence examples to it. Keep the UI demo structure separate. Commit sequence ends at `4188446a74543b3d767cb21fc51f152814254597`; regression tests are in `tests/test_materials_silicon_reference.py`.
 - **MATLIB-02B:** link both QE/GPAW examples and the convergence workflow to that shared structure and add a local material record/manifest entry.
 - **MATLIB-04:** introduce the global manifest/checksum validator before bulk adding many structures.
 
