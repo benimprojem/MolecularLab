@@ -238,6 +238,7 @@ class DFTCalculationSettings:
     charge_density_cutoff: EnergyCutoff | None = None
     qe_band_overlap_tracking: bool = False
     total_magnetization: int | None = None
+    starting_magnetization: Mapping[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not isinstance(self.task, DFTTask):
@@ -248,6 +249,16 @@ class DFTCalculationSettings:
                 raise ValueError("total_magnetization must be an integer or None")
             if not self.spin_polarized:
                 raise ValueError("total_magnetization requires spin_polarized=True")
+        starting_magnetization = dict(self.starting_magnetization)
+        if starting_magnetization and not self.spin_polarized:
+            raise ValueError("starting_magnetization requires spin_polarized=True")
+        if any(
+            not isinstance(element, str) or not element.strip()
+            or isinstance(value, bool) or not isinstance(value, (int, float))
+            or not isfinite(value) or abs(value) > 1.0
+            for element, value in starting_magnetization.items()
+        ):
+            raise ValueError("starting_magnetization values must be finite fractions in [-1, 1]")
         if not self.exchange_correlation.strip():
             raise ValueError("exchange_correlation cannot be empty")
         if not isinstance(self.energy_cutoff, EnergyCutoff):
@@ -295,6 +306,7 @@ class DFTCalculationSettings:
         elif self.dos is not None:
             raise ValueError("dos settings are only valid for a DOS task")
         object.__setattr__(self, "pseudopotentials", MappingProxyType(pseudo))
+        object.__setattr__(self, "starting_magnetization", MappingProxyType(starting_magnetization))
         object.__setattr__(self, "requested_outputs", outputs)
 
     def validate_for_structure(self, structure: CrystalStructure) -> None:
