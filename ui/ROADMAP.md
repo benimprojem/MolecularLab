@@ -6,9 +6,9 @@
 
 ## Current verified checkpoint (2026-12-03)
 
-- Python + RDKit: **463 passed, 4 skipped** — [CI run 47002797323](https://github.com/benimprojem/MolecularLab/actions/runs/47002797323)
-- Python without RDKit: **458 passed, 9 skipped** (same matrix run)
-- Qt/OpenGL desktop smoke: **passed** — [CI run 47002797283](https://github.com/benimprojem/MolecularLab/actions/runs/47002797283)
+- Python + RDKit: **478 passed, 4 skipped** — [CI run 47009386243](https://github.com/benimprojem/MolecularLab/actions/runs/47009386243)
+- Python without RDKit: **473 passed, 9 skipped** (same matrix run)
+- Qt/OpenGL desktop smoke: **7 passed** — [CI run 47009386209](https://github.com/benimprojem/MolecularLab/actions/runs/47009386209)
 - New material-catalog regression coverage is included in commit `1574e95237da1a06d835797681bf6ddd104026fe`.
 
 ## UI-01 — Project workspace shell: DONE
@@ -97,11 +97,12 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 - [x] Preserve all 118 elements in the periodic reference; no element is removed from research availability
 - [x] Add overlapping molecular-bonding, crystal/solid-structure, combined and all-element starting sets (curated convenience sets, not exclusive capability labels)
 - [x] Add API and regression tests for complete coverage, overlap, valid symbols and unknown-set handling
-- [ ] Implement independently evidenced, non-exclusive facets (bonding types, elemental phases, compound crystal roles, coordination chemistry, conditions and confidence); no single eligibility flag; natural occurrence remains optional provenance
+- [x] Implement independent, non-exclusive facet data/API for all 118 elements (molecular bonding, elemental phase, compound crystal roles, coordination/complex chemistry, special conditions); unknown is not negative and all non-unknown claims require source-backed evidence
+- [ ] Broaden evidence coverage and connect facet-aware search controls without hiding unknown elements
 
 **MATLIB-02 — Elemental structures and complete silicon example:**
 - [ ] Bundle reliable, license-compatible structures for commonly used chemically relevant elemental solids
-- [ ] Make silicon a self-contained offline example: structure, citation/license, calculation recipe and artifact expectations (shared structure/loader and example reuse committed; latest real QE/GPAW workflows passed)
+- [ ] Make silicon a self-contained offline example: structure, citation/license, calculation recipe and artifact expectations (shared structure/loader and example reuse committed; real QE/GPAW workflows passed; QE pseudopotential remains separately provisioned)
 - [ ] Validate structure and calculation preparation offline
 
 **MATLIB-03 — Initial compound/mineral library:**
