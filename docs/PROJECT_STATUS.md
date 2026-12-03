@@ -180,6 +180,8 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 
 - [x] Add backend-neutral molecular Cartesian geometry plus optional RDKit ETKDGv3 conformer generation and MMFF94s/MMFF94/UFF minimization. Deterministic seed, explicit force-field energy units and unsupported spin/charge cases are reported; not a quantum-chemistry geometry optimization.
 - [ ] Molecular optimization and force-field / quantum-chemistry backend integration.
+  - [x] Optional RDKit classical force-field conformer minimization and finite-molecule ASE conversion with charge/spin/bond metadata.
+  - [ ] Add calculator-specific molecular energy/force evaluation and geometry optimization (including charge/multiplicity mapping, convergence criteria and real reference molecules).
 - [ ] Molecular orbital, vibrational and optical spectra workflows.
 - [x] Add diagonal supercell generation and explicit vacancy, substitution/dopant, antisite and interstitial materialization with site/charge validation and provenance notes. Arbitrary supercell matrices, defect enumeration/relaxation and symmetry re-determination remain future extensions.
 - [x] Add calculation provenance snapshots, persistent JSON job records, output artifact indexing and queued-job cancellation.
@@ -203,6 +205,14 @@ Verified latest full Python test matrix on commit
 `b85d05334511e94d129e91d1783fb9937bf926bc`:
 **509 passed, 5 skipped** with RDKit and **504 passed, 10 skipped** without
 RDKit. Desktop UI smoke also passed on this commit.
+
+
+Latest molecule/conformer/ASE bridge test commit
+`f024180f81c34ae418381f4633bbac4c01cb4f41` passed:
+**519 passed, 6 skipped** with RDKit and **505 passed, 12 skipped** without
+RDKit ([run 47044964976](https://github.com/benimprojem/MolecularLab/actions/runs/47044964976)).
+The added ASE molecular bridge is data conversion only; it does not claim a
+calculator-backed molecular optimization.
 
 ## 7. Test and validation record
 
