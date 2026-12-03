@@ -16,9 +16,13 @@ def test_facet_model_covers_all_118_elements_and_keeps_unknown_distinct():
     for element in all_elements():
         facets = get_element_research_facets(element.symbol)
         assert set(facets) == set(research_facet_names())
-        assert all(item["status"] == "unknown" for item in facets.values()) or any(
-            item["status"] != "unknown" for item in facets.values()
+        expected_unknown = not (
+            element.symbol == "Si"
         )
+        for facet_name, item in facets.items():
+            is_seeded = element.symbol == "Si" and facet_name == "elemental_phase"
+            assert (item["status"] == "unknown") is (not is_seeded)
+            assert bool(item["evidence"]) is is_seeded
 
 
 def test_silicon_elemental_phase_is_supported_by_cited_crystal_record():
@@ -55,3 +59,9 @@ def test_facet_results_are_defensive_copies():
     facets = get_element_research_facets("Si")
     facets["elemental_phase"]["status"] = "unknown"
     assert get_element_research_facets("Si")["elemental_phase"]["status"] == "supported"
+
+
+def test_unknown_elements_remain_selectable_even_when_facet_search_is_narrow():
+    # Facet queries are filters, not the source of the periodic-table selector.
+    assert len(all_elements()) == 118
+    assert get_element_research_facets("Og")["molecular_bonding"]["status"] == "unknown"
