@@ -83,3 +83,37 @@ def test_missing_channel_and_invalid_band_are_rejected():
         calculate_effective_mass(
             mesh, spin_channel="total", band_index=2, mesh_index=(0, 0, 0)
         )
+
+
+
+def test_reciprocal_metric_transforms_fractional_hessian_to_cartesian():
+    shape = (5, 5, 5)
+    reciprocal = (
+        (1.0, 0.3, 0.0),
+        (0.0, 1.2, 0.2),
+        (0.1, 0.0, 0.9),
+    )
+    target_curvatures = (2.0, 4.0, 8.0)
+    values = []
+    for i in range(shape[0]):
+        for j in range(shape[1]):
+            for k in range(shape[2]):
+                q = tuple(min(index / size, 1.0 - index / size)
+                          for index, size in zip((i, j, k), shape))
+                cartesian = tuple(sum(q[row] * reciprocal[row][column]
+                                      for row in range(3)) for column in range(3))
+                values.append(0.5 * sum(curvature * coordinate ** 2
+                                        for curvature, coordinate in zip(target_curvatures, cartesian)))
+    count = math.prod(shape)
+    mesh = BandStructureMesh(
+        grid_shape=shape,
+        channels=(BandChannelData("total", (tuple(values),)),),
+        reciprocal_lattice_vectors_inv_angstrom=reciprocal,
+        weights=(1.0 / count,) * count,
+    )
+    result = calculate_effective_mass(
+        mesh, spin_channel="total", band_index=1, mesh_index=(0, 0, 0)
+    )
+    assert sorted(result.curvature_eigenvalues_ev_angstrom2) == pytest.approx(
+        list(target_curvatures), abs=1e-10
+    )
