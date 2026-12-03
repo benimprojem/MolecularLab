@@ -80,26 +80,29 @@ The repository is a research/prototype codebase. A feature being implemented or 
 
 | Workstream | Current state | Notes |
 |---|---|---|
-| Element identity and chemical formula parsing | Implemented foundation | 118-element identity data and syntax-level formula parser |
-| Composition enumeration and diagnostics | Prototype implemented | Bounded enumeration; advisory plausibility checks |
-| Molecular graph generation | Prototype implemented | Restricted acyclic/unicyclic graph paths and fused benzenoid examples |
-| General molecular 3D geometry and conformers | Not implemented | Needs geometry engine and validation |
-| Crystal structures and sites | Implemented foundation | Periodic cell, sites, defects and related records |
-| Shared DFT settings and ASE bridge | Implemented foundation | Backend-neutral settings and structure conversion |
-| QE SCF / RELAX / VC_RELAX | Implemented prototype | QE execution and parsed energy/structure/forces/stress |
-| GPAW SCF / RELAX / VC_RELAX | Implemented prototype | GPAW execution through ASE |
-| QE band structure | Implemented prototype | SCF → pw.x BANDS → bands.x → .gnu parser |
-| QE total DOS | Implemented prototype | SCF → NSCF → dos.x |
-| QE atom/orbital PDOS | Implemented prototype | SCF → NSCF → projwfc.x; collinear scalar-relativistic support |
-| Band-edge / PDOS correlation | Implemented analysis helper | Energy-window summaries; not k-resolved band character |
-| QE k-resolved projection parser, fat-band data model and QE execution | Implemented prototype | Opt-in `DFTOutput.FAT_BAND_STRUCTURE`; synthetic workflow tests pass; real QE run still pending |
-| Fat-band plot-data preparation | Implemented prototype | Grouped series, reciprocal path distance, symmetry ticks, filters and display-only normalization |
-| Fat-band SVG renderer | Implemented prototype | Self-contained SVG; static output only, interactive UI not yet selected |
-| GPAW BANDS / DOS | Not implemented | Explicitly reported as unavailable |
-| Spin-polarized QE BANDS | Not implemented | Current BANDS runner rejects it |
-| Molecular electronic structure and spectra | Not implemented | Future work |
-| Job scheduling, cancellation and production calculation manager | Not implemented | Current runners are direct sequential execution prototypes |
-| Experimental validation | Not performed | No material property claims should be presented as measured |
+| Element identity, formula parsing and research facets | Implemented foundation | 118 elements; independent source-backed facets; unknown is not negative |
+| Composition enumeration and diagnostics | Bounded prototype | Deterministic enumeration and advisory diagnostics, not chemical validation |
+| Molecular graph generation | Restricted prototype | Neutral H/C/N/O/F/Cl; bounded acyclic/unicyclic and registered fused-benzenoid templates |
+| Molecular conformers | Optional implemented feature | RDKit ETKDGv3 and classical force fields; not quantum optimization |
+| Forward discovery | Integrated bounded prototype | Composition, diagnostics, reference lookup and restricted graph proposals; no general 3-D/energy/stability workflow |
+| Inverse discovery | Not implemented | Requirements and candidate dimensions documented only |
+| Crystal structures and defects | Implemented foundation | Cells/sites, diagonal supercells and explicit point-defect materialization; no defect energies |
+| Materials library | Initial offline baseline complete | 14 records, 21-file manifest, source/license/checksum validation, overlays and discovery filters |
+| QE periodic DFT | Working prototype | SCF, RELAX/VC_RELAX, BANDS, total DOS, atom/orbital PDOS, collinear spin BANDS/fat bands |
+| GPAW periodic DFT | Working prototype | SCF, RELAX/VC_RELAX, BANDS, total DOS and atom/orbital PDOS; real Si/alpha-Fe references |
+| Fat-band analysis | Implemented prototype, real QE validated | Raw projection weights, filters, plot data, SVG and Qt viewer; exact overlap continuity remains experimental |
+| Full-zone mesh and interpolation | Analysis baseline | Explicit 3-D mesh, periodic trilinear interpolation and real GPAW mesh smoke validation |
+| Effective mass / Fermi surface | Bounded analysis baseline | Local finite-difference tensor and marching-tetrahedra API; real metallic validation/convergence/3-D UI deferred |
+| Molecular quantum chemistry | Initial real references | GPAW H2 singlet; QE H2 singlet and O2 triplet |
+| Molecular orbitals | Export baseline | GPAW pseudo-wavefunction cube export; no orbital projections or user-facing visualization |
+| Vibrations / IR | Initial baseline | Harmonic finite-difference modes; real H2 smoke; relative activity only, not calibrated km/mol |
+| Optical response | Initial baseline | Real GPAW Casida TDDFT Na2 spectrum; convergence remains open |
+| Magnetic/electrical/optical response | Data contracts plus narrow examples | General response/transport solver integrations are not implemented |
+| Job management | Safe initial baseline | Persistent queue, worker, artifacts and queued cancellation |
+| Production execution | Not implemented | Running-process cancellation, resource scheduler, restart/checkpoint, MPI/distributed execution absent |
+| Desktop UI | Useful prototype | Project, structure, calculation setup, jobs, results and material discovery; several end-to-end actions remain |
+| Large systems / macromolecules | Roadmap only | Fragment, polymer and biomolecular workflows not implemented |
+| Experimental validation | Not performed | No computed property is presented as measured |
 
 ## 3. Latest completed work
 
