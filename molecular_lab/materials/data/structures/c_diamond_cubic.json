@@ -1,0 +1,116 @@
+{
+  "format": "molecular-lab-crystal/v1",
+  "structure_id": "carbon-diamond-cubic",
+  "lattice_vectors_angstrom": [
+    [
+      3.56679,
+      0,
+      0
+    ],
+    [
+      0,
+      3.56679,
+      0
+    ],
+    [
+      0,
+      0,
+      3.56679
+    ]
+  ],
+  "periodic_boundary_conditions": [
+    true,
+    true,
+    true
+  ],
+  "sites": [
+    {
+      "site_id": "C1",
+      "element": "C",
+      "fractional_coordinates": [
+        0,
+        0,
+        0
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "C2",
+      "element": "C",
+      "fractional_coordinates": [
+        0,
+        0.5,
+        0.5
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "C3",
+      "element": "C",
+      "fractional_coordinates": [
+        0.5,
+        0,
+        0.5
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "C4",
+      "element": "C",
+      "fractional_coordinates": [
+        0.5,
+        0.5,
+        0
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "C5",
+      "element": "C",
+      "fractional_coordinates": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "C6",
+      "element": "C",
+      "fractional_coordinates": [
+        0.25,
+        0.75,
+        0.75
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "C7",
+      "element": "C",
+      "fractional_coordinates": [
+        0.75,
+        0.25,
+        0.75
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "C8",
+      "element": "C",
+      "fractional_coordinates": [
+        0.75,
+        0.75,
+        0.25
+      ],
+      "occupancy": 1
+    }
+  ],
+  "space_group": "Fd-3m (No. 227)",
+  "source": "Crystallography Open Database (COD) 9008564; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008564.cif.",
+  "notes": [
+    "diamond; diamond cubic. Lattice constants are transcribed from the cited COD record; temperature is not specified in COD record.",
+    "Normalized to a complete conventional P1-expanded cell for atomistic calculations; fractional coordinates are in the conventional unit cell.",
+    "COD data are public domain (CC0); preserve the COD record ID and original Wyckoff attribution. See https://www.crystallography.net/cod/ and https://creativecommons.org/publicdomain/zero/1.0/.",
+    "Reference structure, not a relaxed result. Recheck phase stability and temperature/pressure conditions before production calculations."
+  ]
+}
