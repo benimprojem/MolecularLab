@@ -121,6 +121,7 @@ jobs:
             "https://sources.debian.org/data/main/q/quantum-espresso-data-sssp/1.3.0-3/O.pbe-n-kjpaw_psl.0.1.UPF" \
             -o calculations/qe-o2-triplet/pseudo/O.pbe-n-kjpaw_psl.0.1.UPF
           test "$(stat -c %s calculations/qe-o2-triplet/pseudo/O.pbe-n-kjpaw_psl.0.1.UPF)" = "930566"
+          echo "7c4b6ed541f83d0afdf5c1d3a8c611340f073f3e2b11e95b7963bb2ee26929aa  calculations/qe-o2-triplet/pseudo/O.pbe-n-kjpaw_psl.0.1.UPF" | sha256sum -c -
           grep -q "Element:  O" calculations/qe-o2-triplet/pseudo/O.pbe-n-kjpaw_psl.0.1.UPF
           grep -q "Pseudopotential type: PAW" calculations/qe-o2-triplet/pseudo/O.pbe-n-kjpaw_psl.0.1.UPF
           grep -q "dft='PBE'" calculations/qe-o2-triplet/pseudo/O.pbe-n-kjpaw_psl.0.1.UPF
