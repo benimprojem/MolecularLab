@@ -180,10 +180,11 @@ def test_unsupported_smearing_shift_and_outputs_are_rejected():
                 (4, 4, 4), KPointScheme.GAMMA_CENTERED, (0.5, 0, 0)
             )
         ))
-    with pytest.raises(GPAWInputError, match="not implemented"):
-        prepare_gpaw_input(crystal(), settings(
-            requested_outputs=(DFTOutput.TOTAL_ENERGY, DFTOutput.PROJECTED_DOS)
-        ))
+    pdos_prepared = prepare_gpaw_input(crystal(), settings(
+        task=DFTTask.DOS,
+        requested_outputs=(DFTOutput.TOTAL_ENERGY, DFTOutput.PROJECTED_DOS),
+    ))
+    assert pdos_prepared.task is DFTTask.DOS
 
 
 def test_calculator_factory_reports_missing_gpaw(monkeypatch):
