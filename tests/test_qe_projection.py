@@ -3,8 +3,9 @@ import pytest
 from molecular_lab.calculations.fatband import build_fatband_dataset
 from molecular_lab.calculations.qe_projection import (
     QEProjectionParseError,
-    parse_qe_atomic_proj_xml,
+    parse_qe_atomic_proj_xml, parse_qe_projwfc_band_output,
 )
+from molecular_lab.calculations.dft_settings import BandPath, BandPathPoint
 from molecular_lab.materials.electronic_structure import (
     BandChannelData, BandStructureData, KPoint,
 )
@@ -506,3 +507,34 @@ def test_fatband_builder_attaches_projection_warnings_automatically():
     assert len(dataset.projection_warnings) == 1
     assert dataset.projection_warnings[0].code == "zero_total_weight"
     assert dataset.projection_warnings == diagnose_fatband_projection_weights(dataset)
+
+
+def test_projwfc_band_output_parses_collinear_spin_channels_and_qe_fixed_width_kpoints():
+    output = """
+ ------ SPIN UP ------------
+ k = 0.0000 0.0000 0.0000 ( 100 PWs) bands (ev):
+ ==== e( 1) = -1.0000 eV ====
+ ==== e( 2) =  2.0000 eV ====
+ k = 0.5000 0.0000-0.0000 ( 101 PWs) bands (ev):
+ ==== e( 1) = -0.5000 eV ====
+ ==== e( 2) =  2.5000 eV ====
+ ------ SPIN DOWN ----------
+ k = 0.0000 0.0000 0.0000 ( 100 PWs) bands (ev):
+ ==== e( 1) = -0.9000 eV ====
+ ==== e( 2) =  2.1000 eV ====
+ k = 0.5000 0.0000-0.0000 ( 101 PWs) bands (ev):
+ ==== e( 1) = -0.4000 eV ====
+ ==== e( 2) =  2.6000 eV ====
+ Lowdin Charges:
+"""
+    path = BandPath((
+        BandPathPoint((0.0, 0.0, 0.0), "G", 1),
+        BandPathPoint((0.5, 0.0, 0.0), "X", 0),
+    ))
+    data = parse_qe_projwfc_band_output(output, band_path=path)
+    assert [channel.spin_channel for channel in data.channels] == [
+        "spin_up", "spin_down"
+    ]
+    assert data.channels[0].energies_ev[0] == (-1.0, -0.5)
+    assert data.channels[1].energies_ev[0] == (-0.9, -0.4)
+    assert len(data.kpoints) == 2
