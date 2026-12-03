@@ -12,7 +12,7 @@ def test_dft_settings_snapshot_roundtrip():
         pseudopotentials={"Si":PseudopotentialReference("Si","Si.upf","PBE","local",valence_electrons=4)},
         convergence=ConvergenceSettings(energy_tolerance_ev=1e-7,force_tolerance_ev_per_angstrom=0.02,max_scf_iterations=150),
         requested_outputs=(DFTOutput.BAND_STRUCTURE,),band_path=BandPath((BandPathPoint((0,0,0),"G",20),BandPathPoint((0.5,0,0),"X",0))),
-        spin_polarized=True,total_magnetization=1)
+        spin_polarized=True,total_magnetization=1,starting_magnetization={"Si":0.1})
     assert dft_settings_from_dict(dft_settings_to_dict(settings))==settings
 
 def test_dos_settings_snapshot_roundtrip():
