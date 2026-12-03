@@ -68,3 +68,40 @@ def test_mesh_index_validation():
         mesh.flat_index(2, 0, 0)
     with pytest.raises(TypeError):
         mesh.flat_index(True, 0, 0)
+
+
+
+def test_periodic_trilinear_interpolation_hits_grid_points_and_wraps_boundaries():
+    from molecular_lab.materials.kpoint_mesh import interpolate_band_energy
+
+    energies = tuple(float(index) for index in range(8))
+    mesh = _mesh(channels=(BandChannelData("total", (energies,)),))
+    assert interpolate_band_energy(
+        mesh, (0.5, 0.0, 0.5), spin_channel="total", band_index=1
+    ) == pytest.approx(5.0)
+    assert interpolate_band_energy(
+        mesh, (1.0, 0.0, 0.0), spin_channel="total", band_index=1
+    ) == pytest.approx(0.0)
+
+
+def test_trilinear_interpolation_uses_fractional_shift_and_weighted_vertices():
+    from molecular_lab.materials.kpoint_mesh import interpolate_band_energy
+
+    energies = tuple(float(index) for index in range(8))
+    mesh = _mesh(channels=(BandChannelData("total", (energies,)),), shift=(0.5, 0.0, 0.5))
+    assert interpolate_band_energy(
+        mesh, (0.5, 0.0, 0.5), spin_channel="total", band_index=1
+    ) == pytest.approx(0.0)
+    assert interpolate_band_energy(
+        mesh, (0.75, 0.25, 0.75), spin_channel="total", band_index=1
+    ) == pytest.approx(3.5)
+
+
+def test_trilinear_interpolation_rejects_unknown_channel_and_band():
+    from molecular_lab.materials.kpoint_mesh import interpolate_band_energy
+
+    mesh = _mesh()
+    with pytest.raises(ValueError, match="not present"):
+        interpolate_band_energy(mesh, (0.0, 0.0, 0.0), spin_channel="missing", band_index=1)
+    with pytest.raises(ValueError, match="band_index"):
+        interpolate_band_energy(mesh, (0.0, 0.0, 0.0), spin_channel="total", band_index=3)
