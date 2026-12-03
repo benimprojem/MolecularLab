@@ -178,10 +178,10 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 
 ### Broader project sequence
 
-- [ ] General molecular 3D geometry and conformer generation.
+- [x] Add backend-neutral molecular Cartesian geometry plus optional RDKit ETKDGv3 conformer generation and MMFF94s/MMFF94/UFF minimization. Deterministic seed, explicit force-field energy units and unsupported spin/charge cases are reported; not a quantum-chemistry geometry optimization.
 - [ ] Molecular optimization and force-field / quantum-chemistry backend integration.
 - [ ] Molecular orbital, vibrational and optical spectra workflows.
-- [ ] Expand crystal generation, defect/dopant handling and structural validation.
+- [x] Add diagonal supercell generation and explicit vacancy, substitution/dopant, antisite and interstitial materialization with site/charge validation and provenance notes. Arbitrary supercell matrices, defect enumeration/relaxation and symmetry re-determination remain future extensions.
 - [x] Add calculation provenance snapshots, persistent JSON job records, output artifact indexing and queued-job cancellation.
 - [ ] Add bounded scheduling/resource limits and cancellation of an already-running external solver process.
 - [x] Build the Qt results workspace for bands/DOS/PDOS/fat-band SVGs and multi-job result comparison; interactive zoom/pan is enabled.
@@ -189,6 +189,20 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 - [ ] Connect optical, magnetic and electrical response datasets to real backend calculations; current response module is a validated data schema, not a solver.
 - [x] Add real QE 7.6 and GPAW 26.11.0 silicon reference workflows and record their input/settings/provenance; QE convergence settings are captured in the convergence workflow.
 - [ ] Expand beyond the silicon reference to a reproducible cross-material/cross-backend benchmark matrix.
+
+### Section 6 progress update (2026-12-03)
+
+The first two broader milestones have been implemented with bounded scope:
+molecular 3D conformer generation is an optional RDKit feature (ETKDGv3 plus
+MMFF94s/MMFF94/UFF), and crystal geometry supports diagonal supercells and
+explicit point-defect materialization. These functions preserve source
+structures and record method/limitations; they do not imply chemical
+stability, solver relaxation or defect formation-energy predictions.
+
+Verified latest full Python test matrix on commit
+`b85d05334511e94d129e91d1783fb9937bf926bc`:
+**509 passed, 5 skipped** with RDKit and **504 passed, 10 skipped** without
+RDKit. Desktop UI smoke also passed on this commit.
 
 ## 7. Test and validation record
 
