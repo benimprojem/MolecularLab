@@ -312,3 +312,23 @@ def test_fatband_projection_input_accepts_collinear_spin_and_rejects_soc():
     )
     with pytest.raises(QuantumEspressoInputError, match="spinor"):
         prepare_qe_fatband_projection_input(soc)
+
+
+def test_spin_polarized_pw_input_sets_fixed_occupation_total_magnetization():
+    value = settings(spin_polarized=True)
+    deck = prepare_pw_input(crystal(), value).input_text
+    assert "nspin = 2" in deck
+    assert "tot_magnetization = 0" in deck
+
+    magnetic = settings(spin_polarized=True, total_magnetization=2)
+    magnetic_deck = prepare_pw_input(crystal(), magnetic).input_text
+    assert "tot_magnetization = 2" in magnetic_deck
+
+
+def test_total_magnetization_requires_collinear_spin_and_integer_value():
+    with pytest.raises(ValueError, match="requires spin_polarized"):
+        settings(total_magnetization=1)
+    with pytest.raises(ValueError, match="must be an integer"):
+        settings(spin_polarized=True, total_magnetization=1.5)
+    with pytest.raises(ValueError, match="must be an integer"):
+        settings(spin_polarized=True, total_magnetization=True)
