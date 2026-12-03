@@ -168,7 +168,12 @@ def test_spin_polarized_bands_runs_two_spin_component_postprocesses(tmp_path, mo
                 else "molecular_lab.bands.spin_down.gnu"
             )
             (workdir / output_name).write_text(
-                "0 -1\\n0.5 -0.5\\n\\n0 1\\n0.5 2\\n",
+                """0 -1
+0.5 -0.5
+
+0 1
+0.5 2
+""",
                 encoding="utf-8",
             )
         return SimpleNamespace(returncode=0, stdout="JOB DONE.", stderr=""), None
