@@ -1,6 +1,6 @@
 # CURRENT HAND-OFF — 2026-12-03 (authoritative update)
 
-Latest full Python test commit: `bae7b3a8cc69a3560b7087d656fcf7a5e1ce91f1` — **527 passed, 6 skipped** with RDKit and **513 passed, 12 skipped** without RDKit ([run 47146461173](https://github.com/benimprojem/MolecularLab/actions/runs/47146461173)). Qt/OpenGL smoke passed ([run 47146461082](https://github.com/benimprojem/MolecularLab/actions/runs/47146461082)). Real QE 7.6 Si spin-resolved fat-band remains passed; real GPAW 26.11 Si SCF and DOS passed. GPAW BANDS ran but its reference-example shape assertion failed because it accessed a nonexistent `BandStructureData.number_of_bands`; fixed in commit `054fe7a09437bcdb85598c39ab93fe136e38536b`, and the real GPAW workflow has been retriggered. Do not mark GPAW BANDS validated until that rerun succeeds.
+Latest completed full Python test commit remains `bae7b3a8cc69a3560b7087d656fcf7a5e1ce91f1` — **527 passed, 6 skipped** with RDKit and **513 passed, 12 skipped** without RDKit ([run 47146461173](https://github.com/benimprojem/MolecularLab/actions/runs/47146461173)). Qt/OpenGL smoke passed ([run 47146461082](https://github.com/benimprojem/MolecularLab/actions/runs/47146461082)). Real QE 7.6 Si spin-resolved fat-band remains passed. GPAW 26.11.0 Si SCF, total DOS and BANDS now passed in real run [47148022462](https://github.com/benimprojem/MolecularLab/actions/runs/47148022462); BANDS reference has 19 path points and 8 bands/channel. GPAW atom/orbital PDOS extraction and its real Si reference are being added; the newest Python and real GPAW workflow reruns are pending.
 
 Previous full baseline:
 - Python + RDKit: **470 passed, 4 skipped** — [run 47007501579](https://github.com/benimprojem/MolecularLab/actions/runs/47007501579).
@@ -162,7 +162,7 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 
 ### Electronic-structure sequence
 
-**Dispatch and real-reference update (2026-12-03):** Fixed the public `execute_dft_calculation("gpaw", ...)` BANDS dispatch, which had incorrectly returned `BACKEND_UNAVAILABLE`, and added regression coverage. Python CI passed on `bae7b3a8cc69a3560b7087d656fcf7a5e1ce91f1` (527 passed/6 skipped with RDKit; 513 passed/12 skipped without); Qt/OpenGL passed on run 47146461082. The real GPAW workflow run 47146461119 successfully completed Si SCF and total DOS, and computed the BANDS path, but the example then failed its post-run shape check by reading nonexistent `BandStructureData.number_of_bands`. Corrected the check to derive band count from `bands.channels[0].energies_ev` in commit `054fe7a09437bcdb85598c39ab93fe136e38536b`. The workflow is automatically rerunning from this change; keep the real GPAW BANDS item open until it succeeds.
+**Dispatch and real-reference update (2026-12-03):** Fixed the public `execute_dft_calculation("gpaw", ...)` BANDS dispatch and added regression coverage. Python CI passed on `bae7b3a8cc69a3560b7087d656fcf7a5e1ce91f1` (527 passed/6 skipped with RDKit; 513 passed/12 skipped without); Qt/OpenGL passed on run 47146461082. The real GPAW run [47148022462](https://github.com/benimprojem/MolecularLab/actions/runs/47148022462) passed Si SCF, total DOS and BANDS after correcting the reference shape assertion; it produced 19 band-path points and 8 bands/channel. The BANDS real-reference item is now closed for the smoke-test level, not for scientific convergence or magnetic validation. GPAW atom/orbital PDOS extraction was added to the DOS execution path, including spin channels, angular components and a JSON reference manifest. An initial CI run caught a missing `PROJECTED_DOS` allowance in the backend-neutral execution contract; that contract and its outdated rejection test were corrected. The latest Python and real GPAW reruns are pending; keep PDOS real-reference validation open until they pass.
 
 
 - [x] Complete QE fat-band execution integration with synthetic/mocked workflow tests.
@@ -180,7 +180,9 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
   - [x] Implement GPAW total DOS post-processing for non-spin and spin-polarized calculations using the installed DOSCalculator API; energy grid, Fermi level, width and channel units are explicit.
   - [x] Validate total DOS against real GPAW 26.11.0 silicon PBE output (401-point grid; Fermi level 5.661276 eV; run 47046763244).
   - [x] Implement explicit fractional BandPath sampling and fixed-density GPAW BANDS extraction with shared energy/channel normalization; synthetic spin-channel tests pass.
-  - [ ] Real GPAW silicon BANDS reference is running in CI; atom/orbital PDOS remains open.
+  - [x] Validate real GPAW silicon BANDS on run 47148022462 (19 path points, 8 bands/channel; smoke-level validation only).
+  - [x] Implement GPAW atom/orbital PDOS extraction with spin and m-resolved angular components; synthetic tests and real silicon reference workflow added.
+  - [ ] Validate real GPAW silicon atom/orbital PDOS and confirm manifest/units in CI (latest run pending).
 - [ ] Add k-resolved and fully relativistic projection support as separate, explicitly tested extensions.
 - [ ] Add effective-mass and Fermi-surface analysis only after sampling/interpolation contracts are defined.
 
