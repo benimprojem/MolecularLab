@@ -471,8 +471,8 @@ def parse_qe_projwfc_band_output(
     Keeping energies from projwfc.x stdout preserves that state identity at
     crossings. When a BandPath is supplied, exact fractional path coordinates
     are reconstructed from its vertices/subdivisions rather than assuming a
-    unit convention for QE's printed k-vector. Only scalar, non-spin-polarized
-    output is supported here.
+    unit convention for QE's printed k-vector. Collinear spin-up/down output
+    is parsed into independent channels; spinor/SOC output is not supported.
     """
     spin_up_match = re.search(r"SPIN\s+UP", output, re.IGNORECASE)
     spin_down_match = re.search(r"SPIN\s+DOWN", output, re.IGNORECASE)
@@ -513,7 +513,8 @@ def parse_qe_projwfc_band_output(
 
     number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][-+]?\d+)?"
     kpoint_re = re.compile(
-        rf"^\s*k\s*=\s*({number})\s+({number})\s+({number})\s*$",
+        rf"^\s*k\s*=\s*({number})\s*({number})\s*({number})"
+        rf"(?:\s*\(\s*\d+\s+PWs\s*\)\s*bands\s*\(ev\):)?\s*$",
         re.IGNORECASE | re.MULTILINE,
     )
     energy_re = re.compile(
