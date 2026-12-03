@@ -175,7 +175,7 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 - [x] Add advisory projection-character tracking and serialize a real silicon reference artifact (76 track points; 22 flagged ambiguous; run 47016245206).
 - [ ] Validate exact band-crossing eigenstate continuity with solver-produced wavefunction-overlap reference cases. Added `match_bands_by_wavefunction_overlap()` as a solver-neutral, one-to-one maximum-overlap assignment primitive; synthetic crossing/degeneracy/invalid-input tests are added in commit `03c3195f79f1a103dd90b8378f25d4a9e0bdf7de`. This validates assignment behavior only, not real wavefunction overlap acquisition. QE 7.6 overlap reordering failed on the silicon smoke case (bands reported too far apart), so solver integration remains experimental and disabled by default.
 - [x] Add collinear spin-polarized BANDS and spin-resolved fat-band channels in QE 7.6. Separate `bands.x` spin_component=1/2 runs and original projwfc eigenvalues are joined by spin; real silicon spin-channel pipeline passed (run 47048486183).
-  - [ ] Validate magnetic spin splitting on a genuinely magnetically ordered material; current Si reference is nonmagnetic and verifies channel plumbing, not a physical spin-splitting prediction. QE 7.6 `bands.x` rejects constrained `tot_magnetization`, so that mode remains explicitly unsupported for spin BANDS.
+  - [ ] Validate magnetic spin splitting on a genuinely magnetically ordered material. GPAW now maps explicit `CrystalSite.magnetic_moment_mu_b` values to ASE initial moments in site order; moments require `spin_polarized=True`. Added a real alpha-Fe bcc spin-BANDS smoke example using the bundled COD structure and a CI workflow step. The run must complete and its manifest/log be inspected before this item closes. QE 7.6 `bands.x` still rejects constrained `tot_magnetization` for spin BANDS.
 - [ ] Add GPAW BANDS / DOS / projection capabilities where the backend supports them.
   - [x] Implement GPAW total DOS post-processing for non-spin and spin-polarized calculations using the installed DOSCalculator API; energy grid, Fermi level, width and channel units are explicit.
   - [x] Validate total DOS against real GPAW 26.11.0 silicon PBE output (401-point grid; Fermi level 5.661276 eV; run 47046763244).
@@ -1670,3 +1670,18 @@ GPAW 26.11:
 Both backends therefore show cutoff changes below 1 meV/atom across the tested cutoff steps, and the last two k-mesh refinements (10->12 and 12->16) are below 1 meV/atom. The 8->10 change remains above the tolerance, confirming that 8x8x8 is too coarse. The 12x12x12 and 16x16x16 results are mutually stable at the selected 1 meV/atom threshold.
 
 These runs hold the ideal 5.431 Å lattice fixed. They do not yet establish the equilibrium lattice parameter, a fully relaxed structure, a publication-quality band gap or agreement with experiment. QE and GPAW absolute energies remain non-comparable because the USPP and PAW energy references differ. The convergence workflow and artifacts should be retained as reproducible numerical evidence, not as a universal preset for other materials or pseudopotentials.
+
+
+## Magnetic BANDS checkpoint — 2026-12-03
+
+GPAW preparation now forwards explicit per-site initial moments to ASE via
+`Atoms.set_initial_magnetic_moments`, preserving crystal site order and using
+zero for unspecified sites when any site moment is supplied. The adapter rejects
+site moments unless spin-polarized mode is enabled. Regression tests cover this
+mapping. Added `examples/gpaw_alpha_fe_spin_bands.py`, which loads the bundled
+alpha-Fe bcc structure, seeds 2.2 μB per Fe, executes a spin-polarized PBE
+band path and requires finite data plus measurable up/down splitting. The real
+GPAW workflow now runs this example and uploads its manifest/log. This is an
+attempted magnetic smoke validation; the milestone remains open until the run
+passes and its output is inspected. No magnetic ground-state or convergence
+claim is made.
