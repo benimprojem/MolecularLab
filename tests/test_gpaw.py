@@ -18,6 +18,10 @@ from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
 class FakeAtoms:
     def __init__(self):
         self.calc = None
+        self.initial_magnetic_moments = None
+
+    def set_initial_magnetic_moments(self, moments):
+        self.initial_magnetic_moments = tuple(moments)
 
 
 @pytest.fixture(autouse=True)
@@ -158,13 +162,20 @@ def test_total_dos_settings_are_prepared():
     assert prepared.calculator_parameters["kpts"]["size"] == (6, 6, 6)
 
 
-def test_soc_partial_pbc_and_site_moments_are_rejected():
+def test_soc_partial_pbc_and_site_moment_mapping():
     with pytest.raises(GPAWInputError, match="SOC"):
         prepare_gpaw_input(crystal(), settings(spin_orbit_coupling=True))
     with pytest.raises(GPAWInputError, match="3D PBC"):
         prepare_gpaw_input(crystal((True, True, False)), settings())
-    with pytest.raises(GPAWInputError, match="site-resolved"):
-        prepare_gpaw_input(crystal(moments=(1.0, -1.0)), settings(spin_polarized=True))
+    magnetic_structure = crystal(moments=(2.2, -2.2))
+    with pytest.raises(GPAWInputError, match="spin_polarized=True"):
+        prepare_gpaw_input(magnetic_structure, settings())
+    prepared = prepare_gpaw_input(
+        magnetic_structure, settings(spin_polarized=True)
+    )
+    assert prepared.calculator_parameters["spinpol"] is True
+    assert prepared.atoms.initial_magnetic_moments == (2.2, -2.2)
+    assert any("site moments" in warning for warning in prepared.warnings)
 
 
 def test_unsupported_smearing_shift_and_outputs_are_rejected():
