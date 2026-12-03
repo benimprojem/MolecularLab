@@ -60,3 +60,18 @@ def test_element_facet_details_expose_clickable_source_citations():
     assert "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7803625" in rendered
     assert "https://it.iucr.org/Ia/bz5005/" in rendered
     panel.close()
+
+
+
+def test_compound_crystal_facet_filter_does_not_remove_elements_from_selector():
+    app = QApplication.instance() or QApplication([])
+    panel = MaterialDiscoveryPanel()
+    panel.facet_selector.setCurrentIndex(
+        panel.facet_selector.findData("compound_crystal_roles")
+    )
+    panel.facet_status_selector.setCurrentIndex(
+        panel.facet_status_selector.findData("supported")
+    )
+    assert panel.element_results.rowCount() == 9
+    assert panel.element_selector.count() == 118
+    panel.close()
