@@ -262,7 +262,7 @@ def test_execute_gpaw_dos_returns_absolute_energy_grid_and_spin_channels(
         task=DFTTask.DOS,
         dos=DOSSettings(-4.0, 4.0, points=5, broadening_ev=0.2),
         spin_polarized=spin_polarized,
-        requested_outputs=(DFTOutput.DENSITY_OF_STATES,),
+        requested_outputs=(DFTOutput.DENSITY_OF_STATES, DFTOutput.PROJECTED_DOS),
     )
     prepared = PreparedGPAWInput(
         atoms=FakeAtoms(), calculator_parameters={},
@@ -289,7 +289,8 @@ def test_execute_gpaw_dos_returns_absolute_energy_grid_and_spin_channels(
     pdos = result.projected_density_of_states
     assert pdos is not None
     assert pdos.energies_ev == result.density_of_states.energies_ev
-    assert len(pdos.records) == 8 if not spin_polarized else len(pdos.records) == 16
+    expected_record_count = 16 if spin_polarized else 8
+    assert len(pdos.records) == expected_record_count
     first = pdos.records[0]
     assert first.atom_index == 1
     assert first.element == "Si"
