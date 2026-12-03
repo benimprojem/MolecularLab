@@ -146,13 +146,37 @@ def test_qe_workflow_stops_when_scf_fails(tmp_path, monkeypatch):
     assert called == []
 
 
-def test_spin_polarized_bands_is_explicitly_rejected(tmp_path, monkeypatch):
-    patch_scf(monkeypatch)
-    value = bands_settings()
+def test_spin_polarized_bands_runs_two_spin_component_postprocesses(tmp_path, monkeypatch):
     from dataclasses import replace
-    value = replace(value, spin_polarized=True)
+
+    patch_scf(monkeypatch)
+    value = replace(bands_settings(), spin_polarized=True)
+    post_inputs = []
+
+    def run(executable, input_text, *, workdir, **kwargs):
+        if executable == "bands.x":
+            post_inputs.append(input_text)
+            output_name = (
+                "molecular_lab.bands.spin_up.gnu"
+                if "spin_component = 1" in input_text
+                else "molecular_lab.bands.spin_down.gnu"
+            )
+            (workdir / output_name).write_text(
+                "0 -1\\n0.5 -0.5\\n\\n0 1\\n0.5 2\\n",
+                encoding="utf-8",
+            )
+        return SimpleNamespace(returncode=0, stdout="JOB DONE.", stderr=""), None
+
+    monkeypatch.setattr(execution, "_run_qe_input", run)
     result = execute_qe_bands(crystal(), value, working_directory=tmp_path)
-    assert result.status is DFTExecutionStatus.BACKEND_UNAVAILABLE
+    assert result.status is DFTExecutionStatus.SUCCEEDED
+    assert len(post_inputs) == 2
+    assert "spin_component = 1" in post_inputs[0]
+    assert "spin_component = 2" in post_inputs[1]
+    assert [channel.spin_channel for channel in result.band_structure.channels] == [
+        "spin_up", "spin_down"
+    ]
+    assert result.band_structure.channels[1].energies_ev[0] == (-1, -0.5)
 
 
 
