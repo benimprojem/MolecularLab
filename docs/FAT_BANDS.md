@@ -74,7 +74,7 @@ normalized scale without overwriting them.
 This first implementation supports collinear scalar-relativistic projections.
 Fully relativistic j-resolved and non-collinear/spinor formats, band
 interpolation, and automatic verification of the raw QE k-vector coordinate convention and
-band-crossing state tracking remain unsupported.
+exact wavefunction-overlap eigenstate identity at band crossings remains unsupported. The advisory projection-character tracker is described below; it does not claim exact state identity.
 
 
 ## Execution workflow
@@ -104,8 +104,34 @@ layer can establish a verified mapping.
 
 The current runner supports non-spin-polarized scalar projections only.
 Spin-polarized BANDS, SOC/spinor data and fully relativistic j-resolved
-projections remain unavailable. The automated workflow tests use synthetic XML
-and mocked executables; a real QE reference calculation is still required.
+projections remain unavailable. A real QE 7.6 silicon fat-band workflow using
+the bundled Si PBE UPF passed (Actions run 47016245206). It also exercises the
+advisory projection-character tracker on 19 k-points × 4 bands (76 track points);
+22 points were flagged ambiguous and are deliberately not presented as proven
+state identity.
+
+
+
+
+## Real QE reference and advisory character tracking
+
+The silicon smoke example runs QE 7.6 with the bundled Si PBE UPF and records
+both the original fat-band dataset and a separate
+`fatband-character-tracking.json` artifact. The tracker assigns adjacent
+k-point bands using projection-character similarity, preserves all raw weights,
+and records similarity, ambiguity margin and ambiguity flags for every point.
+It is advisory only: ambiguous matches remain visible and must be reviewed.
+
+The latest real reference run produced 76 track points over 19 k-points and 4
+bands; 22 points were flagged ambiguous. This validates the parser, data
+transformation and advisory tracking pipeline against real QE output, not the
+physical identity of every band through a crossing.
+
+QE `bands.x` overlap reordering remains an experimental opt-in. Enabling it
+in the same low-band-count silicon smoke case caused QE 7.6 to stop with
+`bands 1 and 1 are very far away`; it is therefore disabled in the verified
+recipe and no silent fallback is performed. Exact wavefunction-overlap
+continuity and a deliberately selected real crossing reference remain open.
 
 ## Projection output source
 
@@ -155,8 +181,9 @@ their exact path positions are returned as symmetry ticks. The supplied
 using only the Python standard library. It draws the underlying band curves,
 high-symmetry boundaries and labels, and atom/orbital contribution markers.
 Marker size follows the selected display-weight scale; each marker's SVG title
-retains its raw weight. This provides a renderer-independent file format while
-the desktop UI framework remains undecided.
+retains its raw weight. This provides a renderer-independent file format. The desktop UI uses Qt/PySide6;
+`ResultsPanel` displays SVG plots in an interactive `QGraphicsView` with mouse-wheel
+zoom, drag-to-pan and explicit zoom/reset controls.
 
 ## End-to-end Python example
 
