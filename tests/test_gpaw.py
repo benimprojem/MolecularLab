@@ -2,7 +2,7 @@ import pytest
 
 from molecular_lab.calculations import gpaw as gpaw_module
 from molecular_lab.calculations.dft_settings import (
-    ConvergenceSettings, DOSSettings, DFTCalculationSettings, DFTOutput, DFTTask,
+    BandPath, BandPathPoint, ConvergenceSettings, DOSSettings, DFTCalculationSettings, DFTOutput, DFTTask,
     EnergyCutoff, EnergyUnit, KPointMesh, KPointScheme,
     PseudopotentialReference, SmearingScheme, SmearingSettings,
 )
@@ -132,10 +132,18 @@ def test_vc_relax_pressure_converts_to_ev_per_angstrom3(monkeypatch):
     assert target.kwargs["scalar_pressure"] == pytest.approx(0.006241509074)
 
 
-def test_bands_are_still_rejected_until_path_sampling_is_implemented():
-    value = settings(task=DFTTask.BANDS, band_path_ref="path:test")
-    with pytest.raises(GPAWInputError, match="BANDS"):
-        prepare_gpaw_input(crystal(), value)
+def test_bands_preparation_requires_explicit_path_and_band_count():
+    path = BandPath((
+        BandPathPoint((0.0, 0.0, 0.0), "G", 2),
+        BandPathPoint((0.5, 0.0, 0.0), "X", 0),
+    ))
+    value = settings(
+        task=DFTTask.BANDS, band_path=path, number_of_bands=8,
+        requested_outputs=(DFTOutput.BAND_STRUCTURE,),
+    )
+    prepared = prepare_gpaw_input(crystal(), value)
+    assert prepared.task is DFTTask.BANDS
+    assert prepared.calculator_parameters["nbands"] == 8
 
 
 def test_total_dos_settings_are_prepared():
