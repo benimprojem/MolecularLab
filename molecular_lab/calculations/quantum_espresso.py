@@ -195,6 +195,8 @@ def prepare_pw_input(
     ]
     if structure.total_charge is not None:
         system.append(f"  tot_charge = {_number(float(structure.total_charge))}")
+    if settings.number_of_bands is not None:
+        system.append(f"  nbnd = {settings.number_of_bands}")
     if settings.spin_polarized:
         system.append("  nspin = 2")
         if settings.smearing is not None and settings.total_magnetization is None:
