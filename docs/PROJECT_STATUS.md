@@ -200,7 +200,10 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 - [x] Add backend-neutral molecular Cartesian geometry plus optional RDKit ETKDGv3 conformer generation and MMFF94s/MMFF94/UFF minimization. Deterministic seed, explicit force-field energy units and unsupported spin/charge cases are reported; not a quantum-chemistry geometry optimization.
 - [ ] Molecular optimization and force-field / quantum-chemistry backend integration.
   - [x] Optional RDKit classical force-field conformer minimization and finite-molecule ASE conversion with charge/spin/bond metadata.
-  - [ ] Add calculator-specific molecular energy/force evaluation and geometry optimization (including charge/multiplicity mapping, convergence criteria and real reference molecules).
+  - [x] Add an initial GPAW finite-molecule execution API for LCAO energy/force evaluation and ASE BFGS geometry relaxation. Charge and spin multiplicity are mandatory and checked against the molecular electron count; SCF convergence is kept separate from geometry convergence. Initial moments are distributed uniformly as a starting guess, not asserted as chemically correct.
+  - [ ] Validate the GPAW molecular adapter on a real H2 PBE/LCAO relaxation and inspect its artifact; verify bond distance, forces, SCF iterations and optimizer convergence. Workflow run is pending.
+  - [ ] Add a Quantum ESPRESSO isolated-molecule adapter and cross-check charged/open-shell molecular cases; establish basis/vacuum/cutoff convergence before making molecular property claims.
+  - Python CI on commit `012429c8c7180ca99c8dd959e4c51a0dfe7500ec`: 568 passed/6 skipped with RDKit and 554 passed/12 skipped without RDKit (run 47167703164).
 - [ ] Molecular orbital, vibrational and optical spectra workflows.
 - [x] Add diagonal supercell generation and explicit vacancy, substitution/dopant, antisite and interstitial materialization with site/charge validation and provenance notes. Arbitrary supercell matrices, defect enumeration/relaxation and symmetry re-determination remain future extensions.
 - [x] Add calculation provenance snapshots, persistent JSON job records, output artifact indexing and queued-job cancellation.
