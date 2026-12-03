@@ -26,7 +26,7 @@ from molecular_lab.calculations import (
     prepare_fatband_plot_data,
     render_fatband_svg,
 )
-from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
+from molecular_lab.materials.silicon import build_silicon
 
 
 def parse_args() -> argparse.Namespace:
@@ -45,26 +45,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--bands", default="bands.x")
     parser.add_argument("--projwfc", default="projwfc.x")
     return parser.parse_args()
-
-
-def build_silicon(a: float) -> CrystalStructure:
-    half = a / 2.0
-    return CrystalStructure(
-        structure_id="silicon-diamond-primitive",
-        lattice_vectors_angstrom=(
-            (0.0, half, half),
-            (half, 0.0, half),
-            (half, half, 0.0),
-        ),
-        sites=(
-            CrystalSite("Si1", "Si", (0.0, 0.0, 0.0)),
-            CrystalSite("Si2", "Si", (0.25, 0.25, 0.25)),
-        ),
-        source="Ideal diamond-cubic silicon primitive-cell smoke-test model",
-        notes=(
-            "Starting lattice parameter only; relax/converge before scientific interpretation.",
-        ),
-    )
 
 
 def build_silicon_band_path(points_per_segment: int) -> BandPath:
