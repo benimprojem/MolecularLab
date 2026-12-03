@@ -318,6 +318,12 @@ class DFTCalculationSettings:
                 "missing pseudopotential references for: " + ", ".join(sorted(missing))
             )
         extra = set(self.pseudopotentials).difference(required)
+        extra_magnetization = set(self.starting_magnetization).difference(required)
+        if extra_magnetization:
+            raise ValueError(
+                "starting_magnetization contains elements absent from structure: "
+                + ", ".join(sorted(extra_magnetization))
+            )
         if extra:
             raise ValueError(
                 "pseudopotential references contain elements absent from structure: "
