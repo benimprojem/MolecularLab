@@ -529,7 +529,7 @@ def execute_gpaw(
                     convergence={"bands": settings.number_of_bands},
                     txt="-",
                 )
-                atoms.calc = band_calculator
+                prepared.atoms.calc = band_calculator
                 band_calculator.get_potential_energy()
                 ase_band_structure = band_calculator.band_structure()
                 raw_energies = ase_band_structure.energies
