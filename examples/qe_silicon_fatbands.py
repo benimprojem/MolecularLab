@@ -42,7 +42,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--kmesh", type=int, default=6, help="SCF Monkhorst-Pack grid count per axis")
     parser.add_argument("--points-per-segment", type=int, default=30)
     parser.add_argument("--spin-polarized", action="store_true", help="run collinear nspin=2 with separate up/down bands")
-    parser.add_argument("--total-magnetization", type=int, default=None, help="QE total magnetization (integer electron difference) for spin-polarized mode")
+    parser.add_argument("--total-magnetization", type=int, default=None, help="QE total magnetization (integer electron difference) for supported non-BANDS tasks")
+    parser.add_argument("--starting-magnetization", type=float, default=0.1, help="QE initial spin fraction for the Si species in spin-polarized mode")
     parser.add_argument("--workdir", type=Path, default=Path("calculations/qe-silicon-fatbands"))
     parser.add_argument("--pw", default="pw.x")
     parser.add_argument("--bands", default="bands.x")
@@ -142,6 +143,10 @@ def main() -> int:
         band_path=band_path,
         spin_polarized=args.spin_polarized,
         total_magnetization=args.total_magnetization,
+        starting_magnetization=(
+            {"Si": args.starting_magnetization}
+            if args.spin_polarized and args.total_magnetization is None else {}
+        ),
         smearing=(
             SmearingSettings(SmearingScheme.FERMI_DIRAC, EnergyCutoff(0.02, EnergyUnit.EV))
             if args.spin_polarized and args.total_magnetization is None else None
@@ -198,6 +203,7 @@ def main() -> int:
             "qe_band_overlap_tracking": settings.qe_band_overlap_tracking,
             "spin_polarized": settings.spin_polarized,
             "total_magnetization": settings.total_magnetization,
+            "starting_magnetization": dict(settings.starting_magnetization),
             "smearing": None if settings.smearing is None else {
                 "scheme": settings.smearing.scheme.value,
                 "width_ev": settings.smearing.width.to(EnergyUnit.EV).value,
