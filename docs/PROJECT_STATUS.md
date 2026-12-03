@@ -1,6 +1,6 @@
 # CURRENT HAND-OFF — 2026-12-03 (authoritative update)
 
-Latest verified implementation CI: facet API/evidence validation at commit `3f6959bd65ca14ee38122f4c29b95f123a362da0` — **476 passed, 4 skipped** with RDKit and **471 passed, 9 skipped** without RDKit ([run 47009192325](https://github.com/benimprojem/MolecularLab/actions/runs/47009192325)). Subsequent test-only and documentation changes are passing in the observed Python jobs; the newest sourced-data extension at `85fd82f006d552c87838ed9f4cae486d4f4b4d48` is queued for final CI ([run 47009277583](https://github.com/benimprojem/MolecularLab/actions/runs/47009277583)).
+Latest verified test commit: `320b14c3211657893eaf0d469d311850ba0cf640` — **478 passed, 4 skipped** with RDKit and **473 passed, 9 skipped** without RDKit ([run 47009282928](https://github.com/benimprojem/MolecularLab/actions/runs/47009282928)). The next source-data expansion adds water, methane, ammonia, hydrogen chloride and hydrogen fluoride records at `3c3c799170a02679689c1666245cbd239534cf0f`; its full CI is pending ([run 47009328163](https://github.com/benimprojem/MolecularLab/actions/runs/47009328163)).
 
 Previous full baseline:
 - Python + RDKit: **470 passed, 4 skipped** — [run 47007501579](https://github.com/benimprojem/MolecularLab/actions/runs/47007501579).
@@ -9,7 +9,7 @@ Previous full baseline:
 - Real QE 7.6 silicon fat-band workflow: **passed** — [run 47007501783](https://github.com/benimprojem/MolecularLab/actions/runs/47007501783).
 - Real GPAW silicon SCF workflow: **passed** — [run 47007502295](https://github.com/benimprojem/MolecularLab/actions/runs/47007502295).
 
-The 118-element identity table remains complete. Four overlapping research starter sets are convenience scopes only. Independent facets are implemented for all 118 elements: molecular bonding, elemental phase, compound-crystal roles, coordination/complex chemistry, and special conditions. Unknown is not a negative; non-unknown statuses require evidence, a valid source URL, confidence, and globally unique evidence IDs. Current seeded claims: Si-I elemental phase (IUCr source); H2, N2 and CO2 molecular-species records (NIST sources), supporting molecular-bonding facets for H, N, C and O. All other unreviewed facet combinations remain unknown. No facet makes an element unselectable.
+The 118-element identity table remains complete. Four overlapping research starter sets are convenience scopes only. Independent facets are implemented for all 118 elements: molecular bonding, elemental phase, compound-crystal roles, coordination/complex chemistry, and special conditions. Unknown is not a negative; non-unknown statuses require evidence, a valid source URL, confidence, and globally unique evidence IDs. Current seeded claims: Si-I elemental phase (IUCr); H2, N2, CO2, H2O, CH4, NH3, HCl and HF molecular-species records (NIST), supporting molecular-bonding facets for H, N, C, O, Cl and F. All other unreviewed facet combinations remain unknown. No facet makes an element unselectable.
 
 MATLIB-02A shared silicon structure/loader and example reuse are implemented and verified by real QE/GPAW workflows. QE pseudopotential availability remains separate from the bundled structure; the silicon example is not yet fully self-contained offline.
 
