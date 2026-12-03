@@ -197,6 +197,17 @@ def prepare_pw_input(
         system.append(f"  tot_charge = {_number(float(structure.total_charge))}")
     if settings.spin_polarized:
         system.append("  nspin = 2")
+        if settings.smearing is not None and settings.total_magnetization is None:
+            if not any(value != 0.0 for value in settings.starting_magnetization.values()):
+                raise QuantumEspressoInputError(
+                    "spin-polarized smearing requires at least one nonzero starting_magnetization fraction"
+                )
+        for index, element in enumerate(species, start=1):
+            if element in settings.starting_magnetization:
+                system.append(
+                    f"  starting_magnetization({index}) = "
+                    f"{_number(float(settings.starting_magnetization[element]))}"
+                )
         if settings.total_magnetization is not None:
             system.append(f"  tot_magnetization = {settings.total_magnetization}")
         elif settings.smearing is None:
