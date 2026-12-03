@@ -23,7 +23,7 @@ jobs:
         shell: bash -el {0}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Quantum ESPRESSO 7.6 from conda-forge
         uses: mamba-org/setup-micromamba@v2
@@ -131,7 +131,7 @@ jobs:
 
       - name: Upload real solver outputs and logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: qe-silicon-real-run
           path: |
