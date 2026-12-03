@@ -171,9 +171,8 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 - [x] Add explicit display-only normalization options without modifying raw weights.
 - [x] Add advisory projection-character tracking and serialize a real silicon reference artifact (76 track points; 22 flagged ambiguous; run 47016245206).
 - [ ] Validate exact band-crossing eigenstate continuity with wavefunction-overlap reference cases. QE 7.6 overlap reordering failed on the silicon smoke case (bands reported too far apart), so it remains experimental and disabled by default.
-- [ ] Add spin-polarized BANDS and spin-resolved fat bands.
-  - [x] Implement separate QE `bands.x` spin_component=1/2 runs and merge explicit spin-up/down channels; synthetic workflow tests pass.
-  - [ ] Verify a real collinear magnetic QE reference, including spin-resolved `atomic_proj.xml` fat-band joins.
+- [x] Add collinear spin-polarized BANDS and spin-resolved fat-band channels in QE 7.6. Separate `bands.x` spin_component=1/2 runs and original projwfc eigenvalues are joined by spin; real silicon spin-channel pipeline passed (run 47048486183).
+  - [ ] Validate magnetic spin splitting on a genuinely magnetically ordered material; current Si reference is nonmagnetic and verifies channel plumbing, not a physical spin-splitting prediction. QE 7.6 `bands.x` rejects constrained `tot_magnetization`, so that mode remains explicitly unsupported for spin BANDS.
 - [ ] Add GPAW BANDS / DOS / projection capabilities where the backend supports them.
   - [x] Implement GPAW total DOS post-processing for non-spin and spin-polarized calculations using the installed DOSCalculator API; energy grid, Fermi level, width and channel units are explicit.
   - [x] Validate total DOS against real GPAW 26.11.0 silicon PBE output (401-point grid; Fermi level 5.661276 eV; run 47046763244).
@@ -212,9 +211,11 @@ Verified latest full Python test matrix on commit
 RDKit. Desktop UI smoke also passed on this commit.
 
 
-Latest full Python test commit `df20ec3d46caedf2e276472d5f0affd6b03889f7` passed:
+Latest full Python test commit `c0f979f87a70318f3ff64954b6e69f41770a4898` passed:
 **525 passed, 6 skipped** with RDKit and **511 passed, 12 skipped** without
-RDKit ([run 47047824505](https://github.com/benimprojem/MolecularLab/actions/runs/47047824505)).
+RDKit ([run 47048512857](https://github.com/benimprojem/MolecularLab/actions/runs/47048512857)).
+Real QE 7.6 spin-resolved fat-band pipeline passed on run
+[47048486183](https://github.com/benimprojem/MolecularLab/actions/runs/47048486183), in addition to the non-spin reference.
 Real GPAW 26.11.0 silicon total DOS also passed on run
 [47046763244](https://github.com/benimprojem/MolecularLab/actions/runs/47046763244):
 401 energy points, Fermi level 5.661276 eV, absolute energy grid.
