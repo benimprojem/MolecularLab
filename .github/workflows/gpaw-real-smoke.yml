@@ -13,6 +13,7 @@ on:
       - "examples/gpaw_alpha_fe_spin_bands.py"
       - "examples/gpaw_h2_molecular_relax.py"
       - "examples/gpaw_h2_vibrations.py"
+      - "examples/gpaw_na2_optical_spectrum.py"
       - "molecular_lab/calculations/vibrations.py"
       - "molecular_lab/calculations/molecular_dft.py"
       - "molecular_lab/calculations/gpaw.py"
@@ -96,6 +97,13 @@ jobs:
         run: |
           python examples/gpaw_h2_vibrations.py
 
+      - name: Run real GPAW Na2 linear-response TDDFT optical spectrum
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          python examples/gpaw_na2_optical_spectrum.py
+
       - name: Upload real solver outputs and logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -109,5 +117,6 @@ jobs:
             calculations/gpaw-alpha-fe-spin-bands/
             calculations/gpaw-h2-molecular/
             calculations/gpaw-h2-vibrations/
+            calculations/gpaw-na2-optical/
           if-no-files-found: warn
           retention-days: 30
