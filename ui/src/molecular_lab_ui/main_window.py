@@ -17,6 +17,8 @@ from molecular_lab_ui.widgets.material_discovery import MaterialDiscoveryPanel
 from molecular_lab_ui.widgets.structure_panel import StructurePanel
 from molecular_lab_ui.widgets.structure_viewer import StructureViewer
 
+MAX_CONCURRENT_DFT_JOBS = 1  # Conservative default until per-backend memory estimates exist.
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -24,6 +26,7 @@ class MainWindow(QMainWindow):
         self._job_store: JobStore | None = None
         self._loaded_structures: tuple[Path, ...] = ()
         self._thread_pool=QThreadPool(self)
+        self._thread_pool.setMaxThreadCount(MAX_CONCURRENT_DFT_JOBS)
         self._active_job_ids=set()
         self._active_workers={}
         self.setWindowTitle("Molecular Lab")
