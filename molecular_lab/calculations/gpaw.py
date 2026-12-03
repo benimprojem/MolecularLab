@@ -78,10 +78,10 @@ def prepare_gpaw_input(
     if not isinstance(settings, DFTCalculationSettings):
         raise TypeError("settings must be DFTCalculationSettings")
 
-    if settings.task not in (DFTTask.SCF, DFTTask.RELAX, DFTTask.VC_RELAX):
+    if settings.task not in (DFTTask.SCF, DFTTask.RELAX, DFTTask.VC_RELAX, DFTTask.DOS):
         raise GPAWInputError(
-            "GPAW adapter currently supports SCF, RELAX and VC_RELAX; "
-            "BANDS and DOS require separate post-SCF workflows"
+            "GPAW adapter supports SCF, RELAX, VC_RELAX and total DOS; "
+            "BANDS and projected DOS remain separate post-SCF workflows"
         )
     if settings.spin_orbit_coupling:
         raise GPAWInputError(
@@ -100,6 +100,7 @@ def prepare_gpaw_input(
 
     supported_outputs = {
         DFTOutput.TOTAL_ENERGY, DFTOutput.FORCES, DFTOutput.STRESS,
+        DFTOutput.DENSITY_OF_STATES,
     }
     unsupported = set(settings.requested_outputs).difference(supported_outputs)
     if unsupported:
