@@ -109,7 +109,7 @@ def _validate_request(
         DFTTask.SCF: {DFTOutput.TOTAL_ENERGY, DFTOutput.STRESS},
         DFTTask.RELAX: {DFTOutput.TOTAL_ENERGY, DFTOutput.FORCES, DFTOutput.STRESS},
         DFTTask.VC_RELAX: {DFTOutput.TOTAL_ENERGY, DFTOutput.FORCES, DFTOutput.STRESS},
-        DFTTask.DOS: {DFTOutput.TOTAL_ENERGY, DFTOutput.DENSITY_OF_STATES},
+        DFTTask.DOS: {DFTOutput.TOTAL_ENERGY, DFTOutput.DENSITY_OF_STATES, DFTOutput.PROJECTED_DOS},
         DFTTask.BANDS: {DFTOutput.TOTAL_ENERGY, DFTOutput.BAND_STRUCTURE},
     }.get(settings.task, set())
     if settings.task is DFTTask.DOS and settings.dos is None:
