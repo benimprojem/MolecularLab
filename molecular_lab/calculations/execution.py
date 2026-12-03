@@ -268,6 +268,12 @@ def _parse_qe_stress(output: str) -> tuple[tuple[float, float, float], ...] | No
 
 def _run_solver_process(command, *, cwd, input_text, timeout_seconds, cancel_event=None):
     """Run one solver process, allowing safe process-tree cancellation."""
+    if cancel_event is None:
+        completed = subprocess.run(
+            command, input=input_text, cwd=cwd, capture_output=True,
+            text=True, timeout=timeout_seconds, check=False,
+        )
+        return completed, False
     creationflags = 0
     popen_options = {"start_new_session": True} if os.name == "posix" else {}
     if os.name == "nt":
