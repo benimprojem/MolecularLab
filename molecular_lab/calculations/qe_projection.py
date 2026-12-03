@@ -477,37 +477,105 @@ def parse_qe_projwfc_band_output(
     spin_up_match = re.search(r"SPIN\s+UP", output, re.IGNORECASE)
     spin_down_match = re.search(r"SPIN\s+DOWN", output, re.IGNORECASE)
     if spin_up_match and spin_down_match:
-        up_section = output[spin_up_match.end():spin_down_match.start()]
-        down_tail = output[spin_down_match.end():]
-        lowdin = re.search(r"Lowdin\s+Charges", down_tail, re.IGNORECASE)
-        down_section = down_tail[:lowdin.start()] if lowdin else down_tail
-        up_data = parse_qe_projwfc_band_output(
-            up_section, fermi_level_ev=fermi_level_ev,
-            backend_version=backend_version,
-            exchange_correlation=exchange_correlation,
-            band_path=band_path,
+        number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][-+]?\d+)?"
+        kpoint_re = re.compile(
+            rf"^\s*k\s*=\s*({number})\s*({number})\s*({number})"
+            rf"(?:\s*\(\s*\d+\s+PWs\s*\)\s*bands\s*\(ev\):)?\s*$",
+            re.IGNORECASE | re.MULTILINE,
         )
-        down_data = parse_qe_projwfc_band_output(
-            down_section, fermi_level_ev=fermi_level_ev,
-            backend_version=backend_version,
-            exchange_correlation=exchange_correlation,
-            band_path=band_path,
+        numeric_row_re = re.compile(
+            rf"^\s*{number}(?:\s+{number})*\s*$",
+            re.IGNORECASE,
         )
-        if len(up_data.kpoints) != len(down_data.kpoints) or any(
-            max(abs(a - b) for a, b in zip(left.coordinates, right.coordinates)) > 1e-8
-            for left, right in zip(up_data.kpoints, down_data.kpoints)
+        table_end = re.search(
+            r"Atomic states used for projection", output[spin_down_match.end():],
+            re.IGNORECASE,
+        )
+        down_end = (
+            spin_down_match.end() + table_end.start()
+            if table_end else len(output)
+        )
+        spin_sections = (
+            ("spin_up", output[spin_up_match.end():spin_down_match.start()]),
+            ("spin_down", output[spin_down_match.end():down_end]),
+        )
+        parsed = []
+        for spin_name, section in spin_sections:
+            matches = list(kpoint_re.finditer(section))
+            if not matches:
+                raise QEProjectionParseError(
+                    f"No band-table k-point records were found in projwfc.x {spin_name} section."
+                )
+            raw_points = []
+            band_rows = []
+            for index, match in enumerate(matches):
+                raw_points.append(tuple(float(value.replace("D", "E").replace("d", "e"))
+                                      for value in match.groups()))
+                block_end = matches[index + 1].start() if index + 1 < len(matches) else len(section)
+                block = section[match.end():block_end]
+                values = []
+                for line in block.splitlines():
+                    if numeric_row_re.fullmatch(line):
+                        values.extend(float(value.replace("D", "E").replace("d", "e"))
+                                     for value in re.findall(number, line, re.IGNORECASE))
+                if not values:
+                    raise QEProjectionParseError(
+                        f"No eigenvalue row was found for {spin_name} k-point {index}."
+                    )
+                band_rows.append(values)
+            band_count = len(band_rows[0])
+            if any(len(row) != band_count for row in band_rows):
+                raise QEProjectionParseError(
+                    f"QE projwfc.x {spin_name} band table has inconsistent band counts."
+                )
+            parsed.append((spin_name, tuple(raw_points), tuple(
+                tuple(row[band] for row in band_rows)
+                for band in range(band_count)
+            )))
+
+        up_name, up_points, up_energies = parsed[0]
+        down_name, down_points, down_energies = parsed[1]
+        if len(up_points) != len(down_points) or any(
+            max(abs(a - b) for a, b in zip(up, down)) > 5.1e-5
+            for up, down in zip(up_points, down_points)
         ):
             raise QEProjectionParseError(
-                "Spin-up and spin-down projwfc.x eigenvalues have different k-point paths."
+                "Spin-up and spin-down projwfc.x band tables have different k-point paths."
             )
-        return replace(
-            up_data,
+        if band_path is not None:
+            path_coordinates = []
+            for index, start_point in enumerate(band_path.points[:-1]):
+                end_point = band_path.points[index + 1]
+                subdivisions = start_point.points_to_next
+                for step in range(subdivisions):
+                    fraction = step / subdivisions
+                    path_coordinates.append(tuple(
+                        start_point.coordinates[axis]
+                        + fraction * (end_point.coordinates[axis] - start_point.coordinates[axis])
+                        for axis in range(3)
+                    ))
+            path_coordinates.append(band_path.points[-1].coordinates)
+            if len(path_coordinates) != len(up_points):
+                raise QEProjectionParseError(
+                    f"BandPath defines {len(path_coordinates)} k-points but spin projwfc.x reports {len(up_points)}."
+                )
+            kpoints = tuple(KPoint(point, 1.0, "fractional") for point in path_coordinates)
+        else:
+            kpoints = tuple(KPoint(point, 1.0, "qe_output") for point in up_points)
+        return BandStructureData(
+            kpoints=kpoints,
             channels=(
-                replace(up_data.channels[0], spin_channel="spin_up"),
-                replace(down_data.channels[0], spin_channel="spin_down"),
+                BandChannelData("spin_up", up_energies),
+                BandChannelData("spin_down", down_energies),
             ),
-            notes=up_data.notes + (
-                "Collinear spin-up and spin-down eigenvalues were parsed from their separate projwfc.x output sections.",
+            fermi_level_ev=fermi_level_ev,
+            method="Quantum ESPRESSO projwfc.x collinear spin band table",
+            backend="quantum_espresso",
+            backend_version=backend_version,
+            exchange_correlation=exchange_correlation,
+            notes=(
+                "Spin-resolved original eigenvalues were parsed from the separate projwfc.x band tables.",
+                "K-point coordinates are reconstructed from the supplied BandPath when available.",
             ),
         )
 
