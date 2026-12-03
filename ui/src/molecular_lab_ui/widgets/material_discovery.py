@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
+from importlib.resources import as_file, files
 
 from PySide6.QtWidgets import (
-    QComboBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
+    QComboBox, QDialog, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
     QLineEdit, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem,
     QTextBrowser, QTextEdit, QVBoxLayout, QWidget,
 )
@@ -13,6 +15,8 @@ from molecular_lab.chemistry.elements import all_elements
 from molecular_lab.chemistry.research_facets import (
     get_element_research_facets, get_research_facet_definitions, get_research_source,
 )
+from molecular_lab.structures.io import read_structure
+from molecular_lab_ui.widgets.structure_viewer import StructureViewer
 from molecular_lab.materials.catalog import (
     EvidenceKind, MaterialCatalog, PropertyConstraint, load_bundled_material_catalog,
 )
@@ -25,6 +29,7 @@ class MaterialDiscoveryPanel(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._catalog_path: Path | None = None
+        self._project_root: Path | None = None
         self._bundled_catalog = load_bundled_material_catalog()
         self._project_catalog = MaterialCatalog(())
         self._catalog = self._bundled_catalog
@@ -144,6 +149,16 @@ class MaterialDiscoveryPanel(QWidget):
         self.details.setReadOnly(True)
         self.details.setPlaceholderText("Candidate provenance and recorded properties appear here.")
         layout.addWidget(self.details, stretch=1)
+        action_row = QHBoxLayout()
+        self.preview_structure_button = QPushButton("Preview Structure")
+        self.preview_structure_button.setEnabled(False)
+        self.preview_structure_button.clicked.connect(self.preview_selected_structure)
+        action_row.addWidget(self.preview_structure_button)
+        self.inspect_recipe_button = QPushButton("Inspect Verified Recipe")
+        self.inspect_recipe_button.setEnabled(False)
+        self.inspect_recipe_button.clicked.connect(self.inspect_selected_recipe)
+        action_row.addWidget(self.inspect_recipe_button)
+        layout.addLayout(action_row)
         self.apply_filters()
 
     def _toggle_element_research(self, expanded: bool):
@@ -253,7 +268,8 @@ class MaterialDiscoveryPanel(QWidget):
         )
 
     def set_project_root(self, root: str | Path | None):
-        self._catalog_path = Path(root).resolve() / ".molecular-lab" / "materials.json" if root is not None else None
+        self._project_root = Path(root).resolve() if root is not None else None
+        self._catalog_path = self._project_root / ".molecular-lab" / "materials.json" if self._project_root is not None else None
         self._project_catalog = MaterialCatalog(())
         if self._catalog_path is None or not self._catalog_path.is_file():
             self._catalog = self._bundled_catalog
@@ -341,8 +357,12 @@ class MaterialDiscoveryPanel(QWidget):
         row = self.table.currentRow()
         if row < 0 or row >= len(self._visible):
             self.details.clear()
+            self.preview_structure_button.setEnabled(False)
+            self.inspect_recipe_button.setEnabled(False)
             return
         candidate = self._visible[row]
+        self.preview_structure_button.setEnabled(bool(candidate.structure_file))
+        self.inspect_recipe_button.setEnabled(self._find_bundled_recipe(candidate) is not None)
         lines = [
             f"Candidate: {candidate.material_id}",
             f"Formula: {candidate.formula}",
@@ -371,3 +391,110 @@ class MaterialDiscoveryPanel(QWidget):
                 f"  Method: {prop.method or 'not recorded'}",
             ))
         self.details.setPlainText("\n".join(lines))
+
+
+    def _selected_candidate(self):
+        row = self.table.currentRow()
+        if row < 0 or row >= len(self._visible):
+            return None
+        return self._visible[row]
+
+    @staticmethod
+    def _bundled_recipe_resources():
+        directory = files("molecular_lab").joinpath("materials/data/recipes")
+        return tuple(
+            item for item in directory.iterdir()
+            if item.name.endswith(".json") and item.is_file()
+        )
+
+    def _find_bundled_recipe(self, candidate):
+        if not candidate.structure_file:
+            return None
+        for resource in self._bundled_recipe_resources():
+            try:
+                recipe = json.loads(resource.read_text(encoding="utf-8"))
+            except (OSError, ValueError, TypeError):
+                continue
+            structure = recipe.get("structure", {})
+            if structure.get("file") == candidate.structure_file:
+                return recipe
+        return None
+
+    def _read_candidate_structure(self, candidate):
+        relative = candidate.structure_file.replace("\\", "/")
+        if relative.startswith("molecular_lab/"):
+            resource_path = relative[len("molecular_lab/"):]
+            resource = files("molecular_lab").joinpath(*resource_path.split("/"))
+            with as_file(resource) as local_path:
+                return read_structure(local_path)
+        if self._project_root is None:
+            raise ValueError("Project-local structure paths require an open project.")
+        target = (self._project_root / relative).resolve()
+        try:
+            target.relative_to(self._project_root)
+        except ValueError as exc:
+            raise ValueError("Project structure path escapes the active project directory.") from exc
+        if not target.is_file():
+            raise FileNotFoundError(target)
+        return read_structure(target)
+
+    def preview_selected_structure(self):
+        candidate = self._selected_candidate()
+        if candidate is None or not candidate.structure_file:
+            return
+        try:
+            structure = self._read_candidate_structure(candidate)
+        except (OSError, ValueError, TypeError) as exc:
+            QMessageBox.warning(self, "Cannot preview structure", str(exc))
+            return
+        dialog = QDialog(self)
+        dialog.setWindowTitle(f"Structure preview — {candidate.formula} ({candidate.material_id})")
+        dialog.resize(900, 650)
+        layout = QVBoxLayout(dialog)
+        viewer = StructureViewer(dialog)
+        viewer.set_structure(structure)
+        layout.addWidget(viewer)
+        dialog.exec()
+
+    def inspect_selected_recipe(self):
+        candidate = self._selected_candidate()
+        if candidate is None:
+            return
+        recipe = self._find_bundled_recipe(candidate)
+        if recipe is None:
+            QMessageBox.information(self, "No verified recipe", "No bundled verified calculation recipe is linked to this candidate.")
+            return
+        workflow = recipe.get("workflow", {})
+        validation = recipe.get("validation", {})
+        pseudopotential = recipe.get("pseudopotential", {})
+        lines = [
+            f"Recipe: {recipe.get('title', recipe.get('recipe_id', 'Unnamed recipe'))}",
+            f"Status: {recipe.get('status', 'not specified')}",
+            f"Backend: {workflow.get('backend', 'not specified')}",
+            f"Verified version: {workflow.get('verified_version', 'not specified')}",
+            f"Task: {workflow.get('task', 'not specified')}",
+            f"Exchange-correlation: {workflow.get('smoke_settings', {}).get('exchange_correlation', 'not specified')}",
+            f"Pseudopotential: {pseudopotential.get('file', 'not specified')}",
+            f"Pseudopotential license: {pseudopotential.get('license', 'not specified')}",
+            f"Validation result: {validation.get('result', 'not specified')}",
+            f"Validation run: {validation.get('workflow_run', 'not specified')}",
+            "",
+            "SMOKE SETTINGS",
+            json.dumps(workflow.get("smoke_settings", {}), indent=2, ensure_ascii=False),
+            "",
+            "EXPECTED ARTIFACTS",
+            *recipe.get("expected_artifacts", []),
+            "",
+            "SCIENTIFIC LIMITATIONS",
+            validation.get("note", "No validation note recorded."),
+            "A verified smoke recipe is not a converged production preset.",
+        ]
+        dialog = QDialog(self)
+        dialog.setWindowTitle(f"Calculation recipe — {candidate.formula}")
+        dialog.resize(760, 620)
+        layout = QVBoxLayout(dialog)
+        text = QTextEdit(dialog)
+        text.setReadOnly(True)
+        text.setPlainText("\n".join(lines))
+        layout.addWidget(text)
+        dialog.exec()
