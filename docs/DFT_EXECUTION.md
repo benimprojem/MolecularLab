@@ -138,3 +138,17 @@ contains per-band/per-spin grouped series, reciprocal-space path distances and
 high-symmetry ticks. Element/orbital/atom filters and display-only weight
 normalization are supported. The plotting transformation preserves raw
 projection weights and does not require a GUI or plotting library.
+
+
+## Finite-molecule DFT preparation
+
+`prepare_qe_molecular_input(molecule, MolecularQESettings(...))` prepares a standalone Quantum ESPRESSO `pw.x` SCF or fixed-cell molecular RELAX input. It is intentionally separate from `DFTCalculationSettings`, whose current validation contract is crystal-oriented.
+
+- Builds a centered cubic supercell from Cartesian molecular coordinates, applies the requested vacuum padding on every side, and uses `K_POINTS gamma`.
+- Enables QE's Martyna–Tuckerman isolated-system correction (`assume_isolated='mt'`) and fixed occupations.
+- Requires explicit molecular net charge and spin multiplicity. Electron-count parity is checked; open-shell multiplicity maps to collinear `nspin=2` and `tot_magnetization=multiplicity-1`.
+- RELAX uses ionic BFGS and maps explicit force/energy tolerances and maximum ionic steps.
+- Pseudopotential filenames are referenced but not fetched or validated. Vacuum, cutoffs, pseudopotential quality and charged-cell finite-size behavior require system-specific convergence tests.
+- This helper prepares an input deck only. It does not launch `pw.x`, parse output, or claim a converged molecular result. The real GPAW neutral-singlet H2 smoke workflow is separate evidence and does not validate this QE adapter.
+
+The initial implementation is covered by isolated-molecule deck tests for neutral singlet, charged doublet, triplet, relaxation, parity, missing pseudopotentials and unsafe paths. Real QE execution with molecular pseudopotentials remains pending.
