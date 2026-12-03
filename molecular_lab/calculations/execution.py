@@ -683,11 +683,6 @@ def execute_qe_bands(
     """Execute SCF -> pw.x BANDS -> bands.x and optional projwfc.x fat bands."""
     if settings.task is not DFTTask.BANDS or settings.band_path is None:
         raise ValueError("execute_qe_bands requires BANDS settings with a structured BandPath")
-    if settings.spin_polarized:
-        return DFTExecutionResult(
-            "quantum_espresso", DFTExecutionStatus.BACKEND_UNAVAILABLE,
-            "Spin-polarized BANDS execution is not yet supported by the common QE workflow.",
-        )
     wants_fatband = DFTOutput.FAT_BAND_STRUCTURE in settings.requested_outputs
     workdir = Path(working_directory).expanduser().resolve()
     if timeout_seconds <= 0:
@@ -716,10 +711,6 @@ def execute_qe_bands(
         return replace(scf_result, message="BANDS workflow stopped at prerequisite SCF: " + scf_result.message)
     try:
         bands_input = prepare_pw_input(structure, settings, outdir="./tmp", pseudo_dir="./pseudo")
-        post_input = prepare_qe_bands_postprocess_input(
-            settings, output_file=output_file,
-            track_band_overlaps=settings.qe_band_overlap_tracking,
-        )
         projection_input = (
             prepare_qe_fatband_projection_input(settings)
             if wants_fatband else None
@@ -732,45 +723,102 @@ def execute_qe_bands(
             backend_version=scf_result.backend_version,
         )
     (workdir / "tmp").mkdir(exist_ok=True)
-    gnu_path = workdir / (output_file + ".gnu")
-    if gnu_path.exists():
-        gnu_path.unlink()
+    bands_input = prepare_pw_input(structure, settings, outdir="./tmp", pseudo_dir="./pseudo")
     bands_run, error = _run_qe_input(
         executable, bands_input.input_text, workdir=workdir,
         timeout_seconds=timeout_seconds, command_prefix=command_prefix,
     )
     if error is not None:
         return replace(error, message="BANDS workflow stopped at pw.x BANDS stage: " + error.message)
-    post_run, error = _run_qe_input(
-        bands_executable, post_input.input_text, workdir=workdir,
-        timeout_seconds=timeout_seconds, command_prefix=command_prefix,
+
+    spin_specs = (
+        (("spin_up", 1), ("spin_down", 2))
+        if settings.spin_polarized else (( "non_spin_polarized", None),)
     )
-    if error is not None:
-        return replace(error, message="BANDS workflow stopped at bands.x stage: " + error.message)
-    if not gnu_path.is_file():
-        return DFTExecutionResult(
-            "quantum_espresso", DFTExecutionStatus.FAILED,
-            f"bands.x completed but expected output was not found: {gnu_path.name}",
-            total_energy_ev=scf_result.total_energy_ev,
-            backend_version=scf_result.backend_version,
-            stdout=(bands_run.stdout or "") + (post_run.stdout or ""),
-            stderr=(bands_run.stderr or "") + (post_run.stderr or ""),
-        )
+    post_runs = []
+    parsed_spin_bands = []
     try:
         fermi_level = parse_qe_fermi_level(scf_result.stdout)
-        band_data = parse_qe_bands_gnu(
-            gnu_path.read_text(encoding="utf-8"),
-            fermi_level_ev=fermi_level,
-            backend_version=scf_result.backend_version,
-            exchange_correlation=settings.exchange_correlation,
-        )
-    except (OSError, QEOutputParseError) as exc:
+        for spin_name, spin_component in spin_specs:
+            spin_output = (
+                f"{output_file}.{spin_name}"
+                if settings.spin_polarized else output_file
+            )
+            gnu_path = workdir / (spin_output + ".gnu")
+            if gnu_path.exists():
+                gnu_path.unlink()
+            post_input = prepare_qe_bands_postprocess_input(
+                settings,
+                output_file=spin_output,
+                spin_component=spin_component,
+                track_band_overlaps=settings.qe_band_overlap_tracking,
+            )
+            post_run, error = _run_qe_input(
+                bands_executable, post_input.input_text, workdir=workdir,
+                timeout_seconds=timeout_seconds, command_prefix=command_prefix,
+            )
+            if error is not None:
+                return replace(
+                    error,
+                    message=f"BANDS workflow stopped at bands.x ({spin_name}) stage: "
+                    + error.message,
+                )
+            post_runs.append(post_run)
+            if not gnu_path.is_file():
+                return DFTExecutionResult(
+                    "quantum_espresso", DFTExecutionStatus.FAILED,
+                    f"bands.x completed but expected output was not found: {gnu_path.name}",
+                    total_energy_ev=scf_result.total_energy_ev,
+                    backend_version=scf_result.backend_version,
+                    stdout=(bands_run.stdout or "") + "".join(
+                        run.stdout or "" for run in post_runs
+                    ),
+                    stderr=(bands_run.stderr or "") + "".join(
+                        run.stderr or "" for run in post_runs
+                    ),
+                )
+            parsed_spin_bands.append(parse_qe_bands_gnu(
+                gnu_path.read_text(encoding="utf-8"),
+                spin_channel=spin_name,
+                fermi_level_ev=fermi_level,
+                backend_version=scf_result.backend_version,
+                exchange_correlation=settings.exchange_correlation,
+            ))
+    except (OSError, QEOutputParseError, ValueError) as exc:
         return DFTExecutionResult(
             "quantum_espresso", DFTExecutionStatus.FAILED,
             f"BANDS workflow output parsing failed: {exc}",
             total_energy_ev=scf_result.total_energy_ev,
             backend_version=scf_result.backend_version,
+            stdout=(scf_result.stdout or "") + (bands_run.stdout or ""),
+            stderr=bands_run.stderr or "",
         )
+
+    post_run = post_runs[-1]
+    post_stdout = "".join(run.stdout or "" for run in post_runs)
+    post_stderr = "".join(run.stderr or "" for run in post_runs)
+    if settings.spin_polarized:
+        up, down = parsed_spin_bands
+        if len(up.kpoints) != len(down.kpoints) or any(
+            abs(a.coordinates[0] - b.coordinates[0]) > 1e-8
+            for a, b in zip(up.kpoints, down.kpoints)
+        ):
+            return DFTExecutionResult(
+                "quantum_espresso", DFTExecutionStatus.FAILED,
+                "Spin-up and spin-down bands.x outputs have different k-path grids.",
+                total_energy_ev=scf_result.total_energy_ev,
+                backend_version=scf_result.backend_version,
+            )
+        band_data = replace(
+            up,
+            channels=(
+                replace(up.channels[0], spin_channel="spin_up"),
+                replace(down.channels[0], spin_channel="spin_down"),
+            ),
+            notes=up.notes + ("Spin-up/down channels were parsed from separate bands.x spin_component runs.",),
+        )
+    else:
+        band_data = parsed_spin_bands[0]
     if len(band_data.kpoints) != settings.band_path.sample_count:
         return DFTExecutionResult(
             "quantum_espresso", DFTExecutionStatus.FAILED,
@@ -800,8 +848,8 @@ def execute_qe_bands(
                 total_energy_ev=scf_result.total_energy_ev,
                 backend_version=scf_result.backend_version,
                 stdout=(scf_result.stdout or "") + (bands_run.stdout or "")
-                    + (post_run.stdout or "") + (projection_run.stdout or ""),
-                stderr=(bands_run.stderr or "") + (post_run.stderr or "")
+                    + post_stdout + (projection_run.stdout or ""),
+                stderr=(bands_run.stderr or "") + post_stderr
                     + (projection_run.stderr or ""),
             )
         try:
