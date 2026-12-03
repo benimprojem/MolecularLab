@@ -1,6 +1,7 @@
 """Worker integration tests use a fake executor; no external solver is started."""
 import json
 import sys
+from threading import Event
 from dataclasses import replace
 from pathlib import Path
 
@@ -82,3 +83,22 @@ def test_worker_rejects_unsupported_task_and_marks_failure(tmp_path):
     with pytest.raises(ValueError, match="only by Quantum ESPRESSO"):
         execute_persisted_job("job", tmp_path / "other", other)
     assert other.get("job").status is JobStatus.FAILED
+
+
+
+def test_worker_persists_user_cancellation_before_solver_start(tmp_path):
+    store, _job = fixture(tmp_path)
+    cancel = Event()
+    cancel.set()
+
+    def forbidden_executor(*args, **kwargs):
+        raise AssertionError("solver must not start after cancellation")
+
+    result = execute_persisted_job(
+        "job", tmp_path, store, executor=forbidden_executor,
+        cancel_event=cancel,
+    )
+    final = store.get("job")
+    assert result.status is DFTExecutionStatus.CANCELLED
+    assert final.status is JobStatus.CANCELLED
+    assert "before solver execution" in final.error_message.lower()
