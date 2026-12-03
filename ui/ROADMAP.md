@@ -100,7 +100,7 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 
 **MATLIB-02 — Elemental structures and complete silicon example:**
 - [ ] Bundle reliable, license-compatible structures for commonly used chemically relevant elemental solids
-- [ ] Make silicon a self-contained offline example: structure, citation/license, calculation recipe and artifact expectations
+- [ ] Make silicon a self-contained offline example: structure, citation/license, calculation recipe and artifact expectations (shared structure/loader and example reuse committed; CI pending)
 - [ ] Validate structure and calculation preparation offline
 
 **MATLIB-03 — Initial compound/mineral library:**
