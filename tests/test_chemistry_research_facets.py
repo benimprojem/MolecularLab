@@ -21,7 +21,7 @@ def test_facet_model_covers_all_118_elements_and_keeps_unknown_distinct():
             seeded = (
                 element.symbol == "Si" and facet_name == "elemental_phase"
             ) or (
-                element.symbol in {"H", "N", "C", "O", "Cl", "F", "P", "S", "Si", "Br"}
+                element.symbol in {"H", "N", "C", "O", "Cl", "F", "P", "S", "Si", "Br", "B", "I"}
                 and facet_name == "molecular_bonding"
             )
             assert (item["status"] == "unknown") is (not seeded)
@@ -41,7 +41,7 @@ def test_sourced_molecular_records_are_discoverable_and_unknown_is_not_negative(
         "molecular_bonding", statuses=("unknown",)
     )}
     assert {"H", "N", "C", "O", "Cl", "F"} <= supported
-    assert len(unknown) == 108
+    assert len(unknown) == 106
 
 
 def test_facets_are_independent_and_unknown_elements_remain_selectable():
@@ -71,7 +71,7 @@ def test_unknown_elements_remain_selectable_even_when_facet_search_is_narrow():
 
 
 def test_molecular_evidence_points_to_nist_species_records():
-    for symbol in ("H", "N", "C", "O", "Cl", "F", "P", "S", "Si", "Br"):
+    for symbol in ("H", "N", "C", "O", "Cl", "F", "P", "S", "Si", "Br", "B", "I"):
         evidence = get_element_research_facets(symbol)["molecular_bonding"]["evidence"]
         assert evidence
         assert evidence[0]["source_id"].startswith("nist-")
@@ -84,6 +84,8 @@ def test_expanded_nist_molecular_records_cover_sulfur_phosphorus_silicon_and_bro
         "P": "nist-phosphine-record",
         "Si": "nist-silane-record",
         "Br": "nist-hydrogen-bromide-record",
+        "B": "nist-boron-trifluoride-record",
+        "I": "nist-hydrogen-iodide-record",
     }
     for symbol, source_id in expected_sources.items():
         facet = get_element_research_facets(symbol)["molecular_bonding"]
