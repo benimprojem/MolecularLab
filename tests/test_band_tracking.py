@@ -115,3 +115,27 @@ def test_character_tracking_rejects_invalid_thresholds(kwargs):
     dataset = make_dataset(((((1, 0, 1.0),),),))
     with pytest.raises(ValueError, match="must be finite"):
         track_fatband_character(dataset, **kwargs)
+
+
+from molecular_lab.calculations.band_tracking import match_bands_by_wavefunction_overlap
+
+
+def test_wavefunction_overlap_assignment_tracks_eigenstates_through_crossing():
+    # Energy-ordered bands swap at the crossing, but overlap identifies the
+    # same states: source 1 -> target 2 and source 2 -> target 1.
+    matches = match_bands_by_wavefunction_overlap(((0.03, 0.97), (0.96, 0.04)))
+    assert [item.target_band_index for item in matches] == [2, 1]
+    assert all(item.overlap >= 0.96 for item in matches)
+    assert all(not item.ambiguous for item in matches)
+
+
+def test_wavefunction_overlap_degenerate_assignment_is_flagged():
+    matches = match_bands_by_wavefunction_overlap(((0.7, 0.7), (0.7, 0.7)))
+    assert all(item.ambiguous for item in matches)
+    assert all(item.ambiguity_margin == pytest.approx(0.0) for item in matches)
+
+
+@pytest.mark.parametrize("matrix", [(), ((0.5, 0.2),), ((1.2,),), ((float("nan"),),)])
+def test_wavefunction_overlap_rejects_invalid_matrices(matrix):
+    with pytest.raises(ValueError):
+        match_bands_by_wavefunction_overlap(matrix)
