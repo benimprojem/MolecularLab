@@ -175,7 +175,7 @@ def test_spin_polarized_bands_runs_two_spin_component_postprocesses(tmp_path, mo
 
     monkeypatch.setattr(execution, "_run_qe_input", run)
     result = execute_qe_bands(crystal(), value, working_directory=tmp_path)
-    assert result.status is DFTExecutionStatus.SUCCEEDED
+    assert result.status is DFTExecutionStatus.SUCCEEDED, result.message
     assert len(post_inputs) == 2
     assert "spin_component = 1" in post_inputs[0]
     assert "spin_component = 2" in post_inputs[1]
