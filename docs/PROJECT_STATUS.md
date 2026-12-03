@@ -186,6 +186,10 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 - [x] Add k-resolved atomic projection support for collinear QE calculations. The existing `qe_projection.py` parser reads both legacy `PROJECTIONS/K-POINT.N` and newer `EIGENSTATES/PROJS` layouts, retaining complex amplitudes and raw weights per spin/k-point/band/projector; it validates complete coefficient grids and k-point sequence alignment. This is distinct from the DOS projection path.
 - [ ] Add fully relativistic/non-collinear spinor projection support. The current parser explicitly rejects QE `NUMBER_OF_SPIN_COMPONENTS=4`; spinor coefficients, j-resolved metadata, and spinor-aware visualization/analysis need a dedicated contract and real solver reference.
 - [ ] Add effective-mass and Fermi-surface analysis only after sampling/interpolation contracts are defined.
+  - [x] Define BandStructureMesh as a separate full 3-D regular reciprocal-space dataset: grid shape, fractional shift, explicit reciprocal basis in Å⁻¹, per-point weights, periodicity, spin-resolved band arrays, and deterministic k-point flattening/index conventions. This deliberately does not reinterpret a high-symmetry BandStructureData path as a 3-D mesh. Synthetic contract tests cover shifted grids, weights, spin channels, dimensions, singular reciprocal bases and index validation (commits d5321f09fe98ab16e7d06d95c175e1bdad801bc5, b6e0feada826eb82cc1c88ef80c860c22a699337).
+  - [ ] Implement effective-mass tensor extraction from validated local 3-D band extrema, with reciprocal-metric conversion and explicit eV/Å² to electron-mass units.
+  - [ ] Validate interpolation and periodic-boundary behavior on synthetic analytic dispersions and a real QE/GPAW uniform-mesh reference before Fermi-surface extraction.
+  - [ ] Implement Fermi-surface extraction/visualization only after the mesh interpolation checks pass; keep path-only band data unsupported for this workflow.
 
 ### Broader project sequence
 
