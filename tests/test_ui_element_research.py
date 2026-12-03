@@ -10,6 +10,7 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtWidgets import QApplication
 from molecular_lab_ui.widgets.material_discovery import MaterialDiscoveryPanel
+from molecular_lab.materials.catalog import MaterialCandidate, MaterialCatalog
 
 
 def test_element_selector_always_retains_all_118_elements_and_unknowns():
@@ -74,4 +75,42 @@ def test_compound_crystal_facet_filter_does_not_remove_elements_from_selector():
     )
     assert panel.element_results.rowCount() == 9
     assert panel.element_selector.count() == 118
+    panel.close()
+
+
+
+def test_material_discovery_loads_bundled_catalog_by_default():
+    app = QApplication.instance() or QApplication([])
+    panel = MaterialDiscoveryPanel()
+    assert len(panel._bundled_catalog.candidates) == 14
+    assert len(panel._catalog.candidates) == 14
+    assert panel.table.rowCount() == 14
+    assert "Bundled baseline: 14 material(s)" in panel.catalog_status.text()
+    panel.close()
+
+
+def test_project_catalog_is_an_overlay_and_does_not_replace_bundled_records(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    panel = MaterialDiscoveryPanel()
+    project_catalog = MaterialCatalog((
+        MaterialCandidate(
+            material_id="project-propane",
+            formula="C3H8",
+            elements=("C", "H"),
+            notes="Project-local user record",
+        ),
+    ))
+    project_root = tmp_path
+    target = project_root / ".molecular-lab" / "materials.json"
+    project_catalog.write(target)
+
+    panel.set_project_root(project_root)
+    assert len(panel._bundled_catalog.candidates) == 14
+    assert len(panel._project_catalog.candidates) == 1
+    assert len(panel._catalog.candidates) == 15
+    assert panel.table.rowCount() == 15
+    assert "project overlay: 1" in panel.catalog_status.text()
+
+    panel.set_project_root(None)
+    assert len(panel._catalog.candidates) == 14
     panel.close()
