@@ -344,7 +344,7 @@
       "file": "molecular_lab/materials/data/recipes/si_gpaw_pbe_scf_smoke.json",
       "checksum": {
         "algorithm": "sha256",
-        "value": "e9b275355b154368f24f9779286bebcdc724aece44213c3d6c8c506d7d7f53b8",
+        "value": "35d22968ad47e25182efcb16ccbcf9b84b518ae4b934728129e1f63004b346b7",
         "size_bytes": 1620
       },
       "license": "MIT",
