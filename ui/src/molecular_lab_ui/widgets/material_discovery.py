@@ -262,12 +262,15 @@ class MaterialDiscoveryPanel(QWidget):
             self, "Import Material Candidate Catalog", "", "Material catalog JSON (*.json)")
         if not source:
             return
+        previous_overlay = self._project_catalog
         try:
             catalog = MaterialCatalog.read(source)
-            catalog.write(self._catalog_path)
             self._project_catalog = catalog
             self._merge_project_overlay()
+            catalog.write(self._catalog_path)
         except (OSError, ValueError, KeyError, TypeError) as exc:
+            self._project_catalog = previous_overlay
+            self._merge_project_overlay()
             QMessageBox.warning(self, "Invalid material catalog", str(exc))
             return
         self.apply_filters()
