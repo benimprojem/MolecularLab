@@ -37,7 +37,7 @@ Initial compound/mineral structures are also bundled:
 - `gaas_zincblende.json` — COD 9008845
 - `tio2_rutile.json` — COD 9009083
 
-`material_catalog.json` contains 14 searchable material records with structured class, phase, structure type, space group, conditions, tags, license, source, and unit-bearing lattice/cell-volume properties. `library_manifest.json` covers 20 bundled files with SHA-256, size, source, license and validation metadata. `load_bundled_material_catalog()` and `validate_bundled_library()` are offline APIs.
+`material_catalog.json` contains 14 searchable material records with structured class, phase, structure type, space group, conditions, tags, license, source, and unit-bearing lattice/cell-volume properties. `library_manifest.json` covers 21 bundled files with SHA-256, size, source, license and validation metadata, including both QE and GPAW recipes. `load_bundled_material_catalog()` and `validate_bundled_library()` are offline APIs.
 
 ## Audit conclusions
 
