@@ -151,7 +151,7 @@ def test_total_dos_settings_are_prepared():
     value = settings(
         task=DFTTask.DOS,
         dos=DOSSettings(-5.0, 5.0, points=101, broadening_ev=0.15),
-        requested_outputs=(DFTOutput.DENSITY_OF_STATES,),
+        requested_outputs=(DFTOutput.DENSITY_OF_STATES, DFTOutput.PROJECTED_DOS),
     )
     prepared = prepare_gpaw_input(crystal(), value)
     assert prepared.task is DFTTask.DOS
@@ -234,6 +234,13 @@ def test_execute_gpaw_dos_returns_absolute_energy_grid_and_spin_channels(
             value = 1.0 if spin is None else float(spin + 1)
             return [value for _ in energies]
 
+        def raw_pdos(self, energies, *, a, l, m, spin, width):
+            assert width == pytest.approx(0.2)
+            value = 0.1 * (l + 1) + 0.01 * m + 0.001 * a
+            if spin is not None:
+                value += 0.1 * spin
+            return [value for _ in energies]
+
     class FakeCalculator:
         dft = object()
 
@@ -278,6 +285,19 @@ def test_execute_gpaw_dos_returns_absolute_energy_grid_and_spin_channels(
     else:
         assert result.density_of_states.channels[0].spin_channel == "total"
         assert result.density_of_states.channels[0].density_states_per_ev == (1.0,) * 5
+
+    pdos = result.projected_density_of_states
+    assert pdos is not None
+    assert pdos.energies_ev == result.density_of_states.energies_ev
+    assert len(pdos.records) == 8 if not spin_polarized else len(pdos.records) == 16
+    first = pdos.records[0]
+    assert first.atom_index == 1
+    assert first.element == "Si"
+    assert first.angular_momentum == 0
+    assert first.components[0].component_label == "s"
+    assert first.local_dos_states_per_ev == first.components[0].density_states_per_ev
+    p_record = next(record for record in pdos.records if record.angular_momentum == 1)
+    assert [item.component_label for item in p_record.components] == ["p_y", "p_z", "p_x"]
 
 
 def test_execute_gpaw_bands_returns_normalized_spin_channels(monkeypatch):
