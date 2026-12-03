@@ -9,7 +9,7 @@
 - The O PAW pseudopotential checksum is pinned in .github/workflows/qe-real-smoke.yml; its verification rerun is [47184981797](https://github.com/benimprojem/MolecularLab/actions/runs/47184981797).
 - QE/GPAW silicon, GPAW alpha-Fe, QE H2, GPAW H2 vibration and Na2 TDDFT real smoke references are recorded below and in docs/MOLECULAR_DFT.md.
 
-**Next action:** follow P0 in the project audit, then implement P1 in order. Deferred scientific and production features must remain explicitly marked deferred; do not redo completed MATLIB, silicon electronic-structure, or molecular smoke workflows without a specific defect or convergence requirement.
+**P0 CI/package hygiene: complete.** GitHub Actions were upgraded to current Node 24-compatible major versions (checkout v5, setup-python v6, upload-artifact v6). The Python test workflow now builds and installs the core wheel, verifies bundled JSON package data from the installed wheel, and builds the optional UI wheel. Both matrix jobs passed on run [47189674185](https://github.com/benimprojem/MolecularLab/actions/runs/47189674185): with RDKit 585 passed/6 skipped; without RDKit 571 passed/12 skipped. Core wheel build/install, bundled-data verification and UI wheel build all passed in both jobs. The checksum-pinned QE rerun also passed: [47184981797](https://github.com/benimprojem/MolecularLab/actions/runs/47184981797).\n\n**Next action:** begin P1 end-to-end UI workflows and job execution reliability in the project audit order. Deferred scientific and production features must remain explicitly marked deferred; do not redo completed MATLIB, silicon electronic-structure, or molecular smoke workflows without a specific defect or convergence requirement.
 
 ---
 
