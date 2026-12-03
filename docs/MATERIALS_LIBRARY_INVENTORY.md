@@ -18,7 +18,7 @@ Related plan: [MATERIALS_LIBRARY_PLAN.md](MATERIALS_LIBRARY_PLAN.md)
 ## Audit conclusions
 
 1. The repository already has a 118-element identity table; do not create a second competing list.
-2. The 118-element identity table is not an inventory of naturally occurring elements. Add explicit occurrence classification and supporting references.
+2. The 118-element identity table is not an inventory of naturally occurring elements. Add evidence-based occurrence classifications (confirmed/trace/possible-unconfirmed/not documented) and supporting references. The conventional Z=1–94 baseline needs special trace labels, and some higher transuranic occurrence reports require uncertainty rather than a binary cutoff.
 3. There is no currently registered, source-backed, calculation-ready silicon structure JSON in the shared library. The existing demo crystal is synthetic and must remain labeled as such.
 4. The silicon scripts encode the primitive-cell geometry, but source citation, structure license, reusable file, bundled index and offline recipe linkage are missing.
 5. No global materials manifest currently certifies that all expected files exist or that source/license/checksum fields are complete.
@@ -34,3 +34,13 @@ Related plan: [MATERIALS_LIBRARY_PLAN.md](MATERIALS_LIBRARY_PLAN.md)
 - **MATLIB-04:** introduce the global manifest/checksum validator before bulk adding many structures.
 
 No physical-property values or natural-occurrence claims are added by this audit document. Those require source-backed data in the implementation tasks.
+
+## Reference sources to use during MATLIB-01
+
+- PubChem periodic table (machine-readable element properties; PubChem notes IUPAC collaboration): https://pubchem.ncbi.nlm.nih.gov/ptable/
+- IUPAC Periodic Table of the Elements and Isotopes education technical report (element-specific occurrence/isotope information): https://doi.org/10.1515/pac-2015-0703
+- PubChem/Los Alamos element page for curium: https://pubchem.ncbi.nlm.nih.gov/element/Curium (reports no confirmed crustal occurrence while noting possible minute amounts in uranium deposits)
+- EPA technical report on natural trace plutonium in uranium ore: https://semspub.epa.gov/work/HQ/153375.pdf
+- NCBI Bookshelf, natural radioactivity and decay-chain radionuclides: https://www.ncbi.nlm.nih.gov/books/NBK230654/
+
+These sources do not remove the need for element-by-element review. Each classification should retain a citation and the strength of the occurrence claim.
