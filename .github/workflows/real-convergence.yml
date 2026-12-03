@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/real-convergence.yml"
       - "examples/silicon_convergence.py"
+      - "molecular_lab/materials/data/pseudopotentials/**"
 
 jobs:
   qe-convergence:
@@ -32,15 +33,13 @@ jobs:
       - name: Install Molecular Lab
         run: python -m pip install --no-deps -e .
 
-      - name: Download and verify Si PBE UPF
+      - name: Validate bundled Si PBE UPF
         run: |
-          mkdir -p .test-data
-          curl --fail --location --retry 3 \
-            "https://sources.debian.org/data/main/q/quantum-espresso-data-sssp/1.3.0-3/Si.pbe-n-rrkjus_psl.1.0.0.UPF" \
-            --output .test-data/Si.pbe-n-rrkjus_psl.1.0.0.UPF
-          grep -q 'element="Si"' .test-data/Si.pbe-n-rrkjus_psl.1.0.0.UPF
-          grep -q 'functional="PBE"' .test-data/Si.pbe-n-rrkjus_psl.1.0.0.UPF
-          sha256sum .test-data/Si.pbe-n-rrkjus_psl.1.0.0.UPF
+          PSEUDO="molecular_lab/materials/data/pseudopotentials/Si.pbe-n-rrkjus_psl.1.0.0.UPF"
+          grep -q 'Element: Si' "$PSEUDO"
+          grep -q 'Functional: PBE' "$PSEUDO"
+          grep -q 'Pseudopotential type: USPP' "$PSEUDO"
+          echo "ae3aefd0811f9499dbc4a72f1f9ae02ef4fc7f3568bf6f559b68668719c69e2b  $PSEUDO" | sha256sum --check
 
       - name: Run QE cutoff and k-mesh series
         env:
@@ -48,7 +47,7 @@ jobs:
         run: |
           python examples/silicon_convergence.py \
             --backend qe \
-            --pseudo .test-data/Si.pbe-n-rrkjus_psl.1.0.0.UPF \
+            --pseudo molecular_lab/materials/data/pseudopotentials/Si.pbe-n-rrkjus_psl.1.0.0.UPF \
             --pseudo-family "SSSP 1.3.0 PBE / PSlibrary 1.0.0 USPP" \
             --pseudo-source "https://sources.debian.org/src/quantum-espresso-data-sssp/1.3.0-3/Si.pbe-n-rrkjus_psl.1.0.0.UPF" \
             --pseudo-license "GPL-2.0-or-later (PSlibrary 1.0.0)"
@@ -60,7 +59,7 @@ jobs:
           name: qe-silicon-convergence
           path: |
             calculations/silicon-convergence/qe/
-            .test-data/Si.pbe-n-rrkjus_psl.1.0.0.UPF
+            molecular_lab/materials/data/pseudopotentials/Si.pbe-n-rrkjus_psl.1.0.0.UPF
           if-no-files-found: warn
           retention-days: 30
 
