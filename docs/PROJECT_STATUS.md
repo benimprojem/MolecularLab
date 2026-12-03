@@ -1,6 +1,6 @@
 # CURRENT HAND-OFF — 2026-12-03 (authoritative update)
 
-Latest verified test commit: `320b14c3211657893eaf0d469d311850ba0cf640` — **478 passed, 4 skipped** with RDKit and **473 passed, 9 skipped** without RDKit ([run 47009282928](https://github.com/benimprojem/MolecularLab/actions/runs/47009282928)). The next source-data expansion adds water, methane, ammonia, hydrogen chloride and hydrogen fluoride records at `3c3c799170a02679689c1666245cbd239534cf0f`; its full CI is pending ([run 47009328163](https://github.com/benimprojem/MolecularLab/actions/runs/47009328163)).
+Latest sourced-data test commit: `ef91f86ffdb71e3e20efc0a512c10044918a281b` — **478 passed, 4 skipped** with RDKit and **473 passed, 9 skipped** without RDKit ([run 47009386243](https://github.com/benimprojem/MolecularLab/actions/runs/47009386243)). The matching Qt/OpenGL smoke run is still in progress ([run 47009386209](https://github.com/benimprojem/MolecularLab/actions/runs/47009386209)).
 
 Previous full baseline:
 - Python + RDKit: **470 passed, 4 skipped** — [run 47007501579](https://github.com/benimprojem/MolecularLab/actions/runs/47007501579).
