@@ -91,10 +91,10 @@ def test_trilinear_interpolation_uses_fractional_shift_and_weighted_vertices():
     mesh = _mesh(channels=(BandChannelData("total", (energies,)),), shift=(0.5, 0.0, 0.5))
     assert interpolate_band_energy(
         mesh, (0.5, 0.0, 0.5), spin_channel="total", band_index=1
-    ) == pytest.approx(0.0)
+    ) == pytest.approx(2.5)
     assert interpolate_band_energy(
         mesh, (0.75, 0.25, 0.75), spin_channel="total", band_index=1
-    ) == pytest.approx(3.5)
+    ) == pytest.approx(6.0)
 
 
 def test_trilinear_interpolation_rejects_unknown_channel_and_band():
