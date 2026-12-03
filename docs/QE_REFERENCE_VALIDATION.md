@@ -1,8 +1,8 @@
 # Real QE reference validation: silicon fat bands
 
 This procedure documents the real-solver validation path beyond synthetic/mocked
-tests. The dedicated GitHub Actions workflow now installs QE 7.6, downloads
-the pinned UPF and runs the complete smoke pipeline. Passing this smoke test
+tests. The dedicated GitHub Actions workflow installs QE 7.6, validates the pinned
+UPF already bundled in the repository and runs the complete smoke pipeline. Passing this smoke test
 does not replace cutoff/k-point convergence or independent scientific checks.
 
 ## 1. Requirements
@@ -10,8 +10,9 @@ does not replace cutoff/k-point convergence or independent scientific checks.
 - A working Quantum ESPRESSO installation with `pw.x`, `bands.x` and
   `projwfc.x` available on `PATH` (or pass explicit executable paths).
 - Python dependencies installed for Molecular Lab, including ASE.
-- One silicon **PBE** UPF pseudopotential compatible with the installed QE
-  version. Keep its original license and source information.
+- The bundled silicon **PBE** UPF is available at
+  `molecular_lab/materials/data/pseudopotentials/Si.pbe-n-rrkjus_psl.1.0.0.UPF`.
+  It is GPL-2.0-or-later; retain its license and provenance if selecting another UPF.
 - The exact `ecutwfc` and `ecutrho` recommendations for that pseudopotential.
   Do not copy cutoffs from another UPF, even if the filenames look similar.
 
@@ -21,11 +22,11 @@ From the repository root:
 
 ```bash
 python examples/qe_silicon_fatbands.py \
-  --pseudo /path/to/your/Si-PBE.UPF \
-  --pseudo-family "your pseudo family and release" \
-  --pseudo-source "URL or citation for the UPF" \
-  --ecutwfc-ry YOUR_ECUTWFC_RY \
-  --ecutrho-ry YOUR_ECUTRHO_RY
+  --pseudo molecular_lab/materials/data/pseudopotentials/Si.pbe-n-rrkjus_psl.1.0.0.UPF \
+  --pseudo-family "SSSP 1.3.0 / PSlibrary 1.0.0" \
+  --pseudo-source "Debian quantum-espresso-data-sssp 1.3.0-3" \
+  --ecutwfc-ry 44 \
+  --ecutrho-ry 176
 ```
 
 The example builds the two-atom primitive diamond cell, copies the selected UPF
@@ -136,12 +137,14 @@ The project completed the real silicon fat-band pipeline with Quantum ESPRESSO
 
 - Initial Actions run: https://github.com/benimprojem/MolecularLab/actions/runs/46956352037
 - Bundled offline-input rerun: https://github.com/benimprojem/MolecularLab/actions/runs/47012392281
+- Real-data advisory tracking rerun: https://github.com/benimprojem/MolecularLab/actions/runs/47016245206
+- Tracking artifact: https://github.com/benimprojem/MolecularLab/actions/runs/47016245206/artifacts/15677765634
 - Uploaded artifact: https://github.com/benimprojem/MolecularLab/actions/runs/46956352037/artifacts/15646633349
 - Manifest: `calculations/qe-silicon-fatbands/results/run_manifest.json`
 - SCF converged in 7 iterations; total energy: `-310.5629559763869 eV`.
 - The BANDS, `bands.x`, `projwfc.x`, original-state projection join and
   fat-band SVG stages all completed successfully.
-- The workflow records the UPF SHA-256 and complete calculation settings.
+- The workflow records the UPF SHA-256 and complete calculation settings. It also writes `fatband-character-tracking.json`: the latest real run contains 76 advisory track points (19 k-points × 4 bands), of which 22 are flagged ambiguous. These are projection-character assignments, not exact wavefunction-overlap identities.
 
 Two issues were corrected during this validation: the Ubuntu apt-provided
 QE 6.7MaX binary crashed in `bands.x`, so CI now installs QE 7.6 from
@@ -160,11 +163,12 @@ small energy differences or presenting results as scientifically converged.
 
 The dedicated workflow
 `.github/workflows/real-convergence.yml` completed a real QE 7.6 PBE
-silicon SCF series using the same pinned Si USPP and fixed 5.431 Å primitive
-cell.
+silicon SCF series using the bundled, SHA-256-pinned Si USPP and fixed 5.431 Å primitive
+cell. The workflow no longer downloads the pseudopotential at runtime.
 
-- Actions run: https://github.com/benimprojem/MolecularLab/actions/runs/46957544675
-- QE artifact: https://github.com/benimprojem/MolecularLab/actions/runs/46957544675/artifacts/15645349027
+- Initial Actions run: https://github.com/benimprojem/MolecularLab/actions/runs/46957544675
+- Bundled-input rerun: https://github.com/benimprojem/MolecularLab/actions/runs/47015920097
+- QE artifact: https://github.com/benimprojem/MolecularLab/actions/runs/47015920097/artifacts/15677011680
 - Machine-readable report: `calculations/silicon-convergence/qe/convergence_manifest.json`
 
 At 8x8x8, the 44/176, 50/200 and 60/240 Ry cutoff series changed by 0.283
