@@ -2,13 +2,13 @@
 
 ## Purpose
 
-The GPAW adapter prepares an ASE `Atoms` object and a GPAW calculator configuration. It does not run SCF, relax a structure, or execute a solver job.
+The GPAW adapter prepares an ASE `Atoms` object and calculator configuration. The execution layer runs SCF/relaxation and now supports total DOS as a post-SCF task.
 
 Implementation: `molecular_lab/calculations/gpaw.py`.
 
 ## Supported initial scope
 
-- SCF, fixed-cell ionic relaxation, and fully periodic variable-cell relaxation preparation
+- SCF, fixed-cell ionic relaxation, fully periodic variable-cell relaxation, and total DOS execution after SCF
 - GPAW plane-wave mode, with the shared energy cutoff converted to eV
 - Gamma-centered or Monkhorst-Pack k-point mesh selection, with zero explicit fractional shifts
 - Exchange-correlation identifier, total charge, spin-polarized flag, maximum SCF iterations, and convergence dictionary
@@ -22,13 +22,13 @@ GPAW uses PAW setups supplied by the local GPAW installation. It does not consum
 
 ## Explicitly unsupported
 
-- BANDS and DOS as primary tasks; these need separate post-SCF workflows
+- BANDS and projected DOS post-processing
 - Spin-orbit coupling in this initial adapter
 - Site-resolved initial magnetic moments
 - Non-zero explicit k-point shifts
 - Gaussian, Methfessel-Paxton, and cold smearing (Fermi-Dirac only)
 - Partial periodicity in the plane-wave mode
-- Charge-density, band-structure, DOS, and magnetic-moment result extraction
+- Band-structure and projected-DOS result extraction; DOS is total-only at present
 
 Unsupported requests raise `GPAWInputError`.
 
@@ -66,3 +66,18 @@ The example is an execution recipe; the adapter functions themselves do not exec
 ## Scientific boundary
 
 Preparing a calculator is not a calculation result. The user must verify GPAW and ASE versions, PAW setup availability, XC support, cutoff/k-point/SCF convergence, and physical suitability of the model. No experimental property or stability claim follows from this adapter.
+
+
+## Total DOS workflow
+
+`execute_gpaw` accepts `DFTTask.DOS` with an explicit `DOSSettings`. It runs
+the configured SCF calculation, then uses the installed GPAW calculator's
+`dos(shift_fermi_level=False)` API to sample the requested absolute energy
+window. The output stores the Fermi level separately, the Gaussian width in
+eV, and DOS values in states/eV. Spin-polarized calculations produce separate
+`spin_up` and `spin_down` channels; non-spin-polarized calculations produce
+`total`.
+
+This implementation uses GPAW's local PAW setup database. It does not yet
+provide band-path sampling, k-resolved projections, atom/orbital PDOS, or
+cross-backend real-reference validation for DOS.
