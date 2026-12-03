@@ -1,0 +1,36 @@
+# Bundled materials library — inventory
+
+Audit date: 2026-12-03  
+Related plan: [MATERIALS_LIBRARY_PLAN.md](MATERIALS_LIBRARY_PLAN.md)
+
+## Existing files and current gaps
+
+| Existing asset | What it contains | Gap / action |
+|---|---|---|
+| `molecular_lab/chemistry/data/elements.json` | Complete identity list of all 118 named elements: atomic number, symbol, English name | Does not classify natural occurrence, abundance, physical properties, source/license per field, or material structures. Preserve and extend through a versioned data model rather than duplicate element identity. |
+| `examples/ui-demo/structures/demo-crystal.json` | Synthetic four-site carbon FCC-shaped viewer fixture | Explicitly not a physical material; keep as UI fixture, never list as scientific material. |
+| `examples/gpaw_silicon_scf.py` | Constructs a primitive Si diamond cell in code and performs real GPAW SCF | Structure is not a reusable bundled structure file; no standalone structure/source manifest. |
+| `examples/qe_silicon_fatbands.py` | Builds silicon for QE fat-band workflow; requires user-supplied UPF, source/license and cutoffs | QE example is not self-contained offline; pseudopotential redistribution and required metadata need handling. |
+| `examples/silicon_convergence.py` | Silicon cutoff/k-mesh convergence workflow | Depends on backend/pseudopotential setup; no library record linking structure, recipe and results. |
+| `molecular_lab/materials/catalog.py` | Versioned local candidate catalog and exact-unit property filtering | Catalog is import-driven/project-local; no bundled dataset, file manifest or global local-search index. |
+| `examples/ui-demo/.molecular-lab/project.json` | Demo project metadata | No bundled material-library manifest. |
+
+## Audit conclusions
+
+1. The repository already has a 118-element identity table; do not create a second competing list.
+2. The 118-element identity table is not an inventory of naturally occurring elements. Add explicit occurrence classification and supporting references.
+3. There is no currently registered, source-backed, calculation-ready silicon structure JSON in the shared library. The existing demo crystal is synthetic and must remain labeled as such.
+4. The silicon scripts encode the primitive-cell geometry, but source citation, structure license, reusable file, bundled index and offline recipe linkage are missing.
+5. No global materials manifest currently certifies that all expected files exist or that source/license/checksum fields are complete.
+6. Current catalog import and filtering tests are green, but the UI is not yet backed by a bundled offline materials dataset.
+
+## Immediate implementation sequence
+
+- **MATLIB-00 audit:** completed by this inventory and the plan.
+- **MATLIB-01A:** extend the existing element identity records with natural-occurrence status/class, occurrence notes and data-source citation. Retain all 118 identity rows; mark synthetic-only rows as not naturally occurring in the baseline instead of deleting them.
+- **MATLIB-01B:** validate the natural-occurrence classifications against authoritative references and add coverage/uniqueness/provenance tests.
+- **MATLIB-02A:** extract the primitive silicon geometry from the existing example builders into one reusable, versioned structure file, with an explicit source and license decision. Keep the UI demo structure separate.
+- **MATLIB-02B:** link both QE/GPAW examples and the convergence workflow to that shared structure and add a local material record/manifest entry.
+- **MATLIB-04:** introduce the global manifest/checksum validator before bulk adding many structures.
+
+No physical-property values or natural-occurrence claims are added by this audit document. Those require source-backed data in the implementation tasks.
