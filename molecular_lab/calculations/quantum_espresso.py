@@ -614,6 +614,7 @@ def prepare_qe_molecular_input(
         control.extend([
             f"  forc_conv_thr = {_number(force_thr_ry_bohr)}",
             f"  etot_conv_thr = {_number(settings.energy_tolerance_ev / _RY_EV)}",
+            f"  nstep = {settings.max_ionic_steps}",
         ])
     control.extend(["/", ""])
 
@@ -646,7 +647,6 @@ def prepare_qe_molecular_input(
         sections.extend([
             "&IONS",
             "  ion_dynamics = 'bfgs'",
-            f"  upscale = 100",
             "/",
             "",
         ])
