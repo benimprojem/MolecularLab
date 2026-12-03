@@ -17,9 +17,14 @@ def test_facet_model_covers_all_118_elements_and_keeps_unknown_distinct():
         facets = get_element_research_facets(element.symbol)
         assert set(facets) == set(research_facet_names())
         for facet_name, item in facets.items():
-            is_seeded = element.symbol == "Si" and facet_name == "elemental_phase"
-            assert (item["status"] == "unknown") is (not is_seeded)
-            assert bool(item["evidence"]) is is_seeded
+            seeded = (
+                element.symbol == "Si" and facet_name == "elemental_phase"
+            ) or (
+                element.symbol in {"H", "N", "C", "O"}
+                and facet_name == "molecular_bonding"
+            )
+            assert (item["status"] == "unknown") is (not seeded)
+            assert bool(item["evidence"]) is seeded
 
 
 def test_silicon_elemental_phase_is_supported_by_cited_crystal_record():
@@ -29,13 +34,13 @@ def test_silicon_elemental_phase_is_supported_by_cited_crystal_record():
     assert facet["evidence"][0]["confidence"] == "high"
 
 
-def test_unknown_is_not_returned_as_a_negative_or_supported_result():
-    supported = {e.symbol for e in get_elements_by_research_facet("elemental_phase")}
+def test_sourced_molecular_records_are_discoverable_and_unknown_is_not_negative():
+    supported = {e.symbol for e in get_elements_by_research_facet("molecular_bonding")}
     unknown = {e.symbol for e in get_elements_by_research_facet(
         "molecular_bonding", statuses=("unknown",)
     )}
-    assert "Si" in supported
-    assert len(unknown) == 118
+    assert {"H", "N", "C", "O"} <= supported
+    assert len(unknown) == 114
 
 
 def test_facets_are_independent_and_unknown_elements_remain_selectable():
@@ -62,3 +67,10 @@ def test_unknown_elements_remain_selectable_even_when_facet_search_is_narrow():
     # Facet queries are filters, not the source of the periodic-table selector.
     assert len(all_elements()) == 118
     assert get_element_research_facets("Og")["molecular_bonding"]["status"] == "unknown"
+
+
+def test_molecular_evidence_points_to_nist_species_records():
+    for symbol in ("H", "N", "C", "O"):
+        evidence = get_element_research_facets(symbol)["molecular_bonding"]["evidence"]
+        assert evidence
+        assert evidence[0]["source_id"].startswith("nist-")
