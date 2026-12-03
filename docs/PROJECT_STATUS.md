@@ -1,3 +1,21 @@
+# CURRENT HAND-OFF — 2026-12-03 (authoritative update)
+
+Latest verified commit: `d4ed77fe9c31670d44847f2f3cd3264eb3064e8f`.
+
+- Python + RDKit: **470 passed, 4 skipped** — [CI run 47007501579](https://github.com/benimprojem/MolecularLab/actions/runs/47007501579).
+- Python without RDKit: **465 passed, 9 skipped** — same run.
+- Qt/OpenGL smoke: **7 passed** — [run 47007501582](https://github.com/benimprojem/MolecularLab/actions/runs/47007501582).
+- Real QE 7.6 silicon fat-band workflow: **passed** — [run 47007501783](https://github.com/benimprojem/MolecularLab/actions/runs/47007501783).
+- Real GPAW silicon SCF workflow: **passed** — [run 47007502295](https://github.com/benimprojem/MolecularLab/actions/runs/47007502295).
+
+The 118-element identity table remains complete. Four overlapping research starting sets are implemented and packaged. They are convenience search scopes only; they do not assert exhaustive chemistry capability and never exclude any element. The next MATLIB-01 slice is a versioned, evidence-backed multi-facet model with independent facets (bonding, elemental solid/phase, compound crystal roles, coordination/complex chemistry, conditions and confidence). Natural occurrence is optional provenance, never an eligibility gate. Do not implement a single binary or mutually exclusive element eligibility field.
+
+MATLIB-02A shared silicon structure/loader and example reuse are implemented and verified by the real QE/GPAW workflows above. QE pseudopotential availability remains separate from the bundled structure; the current silicon example is not fully self-contained offline until redistribution-compatible potential/setup handling and recipe metadata are completed.
+
+**Agreed sequence:** finish MATLIB-01 through MATLIB-08 and its completion gate; then close every remaining item under §6 “Next milestones after fat-band execution” below; only after that move to “Discovery modes” (including large-system workflows). Keep this order unless the user explicitly changes it.
+
+---
+
 # Molecular Lab — Project Status & Development Roadmap
 
 ## Element research selection model (2026-12-03; CI pending)
