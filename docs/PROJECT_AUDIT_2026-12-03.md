@@ -16,7 +16,7 @@ Latest verification observed during the audit:
 - Python + RDKit: **585 passed, 6 skipped**.
 - Python without RDKit: **571 passed, 12 skipped**.
 - Qt/OpenGL smoke: **10 passed** on run [47185120534](https://github.com/benimprojem/MolecularLab/actions/runs/47185120534).
-- A new checksum-pinned QE workflow rerun was still in progress: [47184981797](https://github.com/benimprojem/MolecularLab/actions/runs/47184981797).
+- The checksum-pinned QE workflow rerun passed: [47184981797](https://github.com/benimprojem/MolecularLab/actions/runs/47184981797).\n- P0 CI/package validation passed on [47189674185](https://github.com/benimprojem/MolecularLab/actions/runs/47189674185): core wheel build/install and bundled-data checks, optional UI wheel build, and both RDKit test variants.
 - Real QE triplet O2 result is independently inspected and passed: [run 47182688079](https://github.com/benimprojem/MolecularLab/actions/runs/47182688079), artifact 15765018001.
 
 ## 2. Capability inventory
@@ -116,7 +116,7 @@ These inconsistencies are the first cleanup task because they make it difficult 
 
 ## 6. Recommended execution order
 
-1. P0 documentation and CI/package hygiene (small, fast, prevents status drift).
+1. [x] P0 documentation and CI/package hygiene (small, fast, prevents status drift) — completed 2026-12-03; see `PROJECT_STATUS.md` and run [47189674185](https://github.com/benimprojem/MolecularLab/actions/runs/47189674185).
 2. P1 UI and job execution reliability (makes the existing science usable end-to-end).
 3. P1 scientific convergence and cross-backend molecular validation.
 4. P1 metallic Fermi-surface real reference and visualization.
