@@ -92,3 +92,18 @@ energy grid and DOS values in states/eV.
 
 - CI run: https://github.com/benimprojem/MolecularLab/actions/runs/47046763244
 - Artifact: `gpaw-silicon-real-run` (includes `calculations/gpaw-silicon-dos/dos_reference.json`)
+
+
+## GPAW fixed-density band path
+
+For `DFTTask.BANDS`, supply both `band_path` and `number_of_bands`.
+The path is sampled linearly from the declared fractional reciprocal-space
+vertices, with each segment's `points_to_next` defining its subdivisions.
+After the ground-state SCF, GPAW's `fixed_density(kpts=..., symmetry="off")`
+workflow evaluates the path. Energies are normalized to the common
+`BandStructureData` model with a separate Fermi level and spin-up/down
+channels when applicable.
+
+The implementation has synthetic tests for the data shape and spin channel
+mapping. A real silicon PBE band-path run is being added to the GPAW reference
+workflow; it must pass before this feature is marked scientifically validated.
