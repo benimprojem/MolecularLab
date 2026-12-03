@@ -13,3 +13,6 @@ dependencies = []
 where = ["."]
 include = ["molecular_lab*"]
 exclude = ["tests*"]
+
+[tool.setuptools.package-data]
+molecular_lab = ["chemistry/data/*.json", "materials/data/structures/*.json"]
