@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_silicon_pbe_reference_manifest_is_complete_and_explicitly_not_bundled():
+def test_silicon_pbe_reference_manifest_is_complete_and_bundled():
     path = ROOT / "molecular_lab" / "materials" / "data" / "pseudopotentials" / "si_pbe_sssp_1.3.0.json"
     record = json.loads(path.read_text(encoding="utf-8"))
 
@@ -48,5 +48,8 @@ def test_verified_silicon_qe_recipe_links_bundled_structure_and_pseudopotential(
     assert (ROOT / recipe["pseudopotential"]["file"]).is_file()
     assert recipe["offline_input_status"].startswith("complete")
     assert recipe["workflow"]["verified_version"] == "7.6"
+    assert recipe["workflow"]["qe_band_overlap_tracking"] is True
+    assert recipe["workflow"]["character_tracking"]["advisory_only"] is True
     assert recipe["validation"]["result"] == "passed"
+    assert "fatband-character-tracking.json" in recipe["expected_artifacts"]
     assert recipe["expected_artifacts"]
