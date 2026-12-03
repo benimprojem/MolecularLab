@@ -7,7 +7,7 @@ Related plan: [MATERIALS_LIBRARY_PLAN.md](MATERIALS_LIBRARY_PLAN.md)
 
 | Existing asset | What it contains | Gap / action |
 |---|---|---|
-| `molecular_lab/chemistry/data/elements.json` | Complete identity list of all 118 named elements: atomic number, symbol, English name | Does not classify natural occurrence, abundance, physical properties, source/license per field, or material structures. Preserve and extend through a versioned data model rather than duplicate element identity. |
+| `molecular_lab/chemistry/data/elements.json` | Complete identity list of all 118 named elements: atomic number, symbol, English name | Does not yet classify chemical discovery relevance, bonding/structure evidence, source/license per field, or material structures. Natural occurrence should be optional metadata, not the discovery gate. Preserve and extend through a versioned data model rather than duplicate element identity. |
 | `examples/ui-demo/structures/demo-crystal.json` | Synthetic four-site carbon FCC-shaped viewer fixture | Explicitly not a physical material; keep as UI fixture, never list as scientific material. |
 | `examples/gpaw_silicon_scf.py` | Constructs a primitive Si diamond cell in code and performs real GPAW SCF | Structure is not a reusable bundled structure file; no standalone structure/source manifest. |
 | `examples/qe_silicon_fatbands.py` | Builds silicon for QE fat-band workflow; requires user-supplied UPF, source/license and cutoffs | QE example is not self-contained offline; pseudopotential redistribution and required metadata need handling. |
@@ -18,7 +18,7 @@ Related plan: [MATERIALS_LIBRARY_PLAN.md](MATERIALS_LIBRARY_PLAN.md)
 ## Audit conclusions
 
 1. The repository already has a 118-element identity table; do not create a second competing list.
-2. The 118-element identity table is not an inventory of naturally occurring elements. Add evidence-based occurrence classifications (confirmed/trace/possible-unconfirmed/not documented) and supporting references. The conventional Z=1–94 baseline needs special trace labels, and some higher transuranic occurrence reports require uncertainty rather than a binary cutoff.
+2. The 118-element identity table is a periodic reference, not the default molecule/crystal candidate list. Add evidence-based chemical relevance and bonding/structure capability; keep natural occurrence as separate optional provenance. Do not exclude a lab-made or radioactive element solely because it is not naturally abundant if useful bonding/structure evidence exists.
 3. There is no currently registered, source-backed, calculation-ready silicon structure JSON in the shared library. The existing demo crystal is synthetic and must remain labeled as such.
 4. The silicon scripts encode the primitive-cell geometry, but source citation, structure license, reusable file, bundled index and offline recipe linkage are missing.
 5. No global materials manifest currently certifies that all expected files exist or that source/license/checksum fields are complete.
@@ -27,13 +27,13 @@ Related plan: [MATERIALS_LIBRARY_PLAN.md](MATERIALS_LIBRARY_PLAN.md)
 ## Immediate implementation sequence
 
 - **MATLIB-00 audit:** completed by this inventory and the plan.
-- **MATLIB-01A:** extend the existing element identity records with natural-occurrence status/class, occurrence notes and data-source citation. Retain all 118 identity rows; mark synthetic-only rows as not naturally occurring in the baseline instead of deleting them.
-- **MATLIB-01B:** validate the natural-occurrence classifications against authoritative references and add coverage/uniqueness/provenance tests.
+- **MATLIB-01A:** extend the existing 118 identity records with `discovery_relevance`, evidence/rationale and source references. Default molecule/crystal discovery should emphasize experimentally meaningful bonding/structure chemistry; reference-only or extremely short-lived cases remain accessible through advanced selection. Natural occurrence is not a required filter.
+- **MATLIB-01B:** validate classification coverage, uniqueness, provenance and default/advanced search behavior.
 - **MATLIB-02A:** extract the primitive silicon geometry from the existing example builders into one reusable, versioned structure file, with an explicit source and license decision. Keep the UI demo structure separate.
 - **MATLIB-02B:** link both QE/GPAW examples and the convergence workflow to that shared structure and add a local material record/manifest entry.
 - **MATLIB-04:** introduce the global manifest/checksum validator before bulk adding many structures.
 
-No physical-property values or natural-occurrence claims are added by this audit document. Those require source-backed data in the implementation tasks.
+No physical-property values, bonding classifications or natural-occurrence claims are added by this audit document. Those require source-backed data in the implementation tasks.
 
 ## Reference sources to use during MATLIB-01
 
