@@ -109,3 +109,25 @@ def test_research_source_lookup_returns_complete_defensive_source_metadata():
     )
     with pytest.raises(ValueError, match="Unknown research source"):
         get_research_source("not-a-source")
+
+
+
+def test_every_non_unknown_facet_record_has_typed_evidence_and_complete_source_metadata():
+    allowed_evidence_types = {
+        "molecular_species_record",
+        "crystallographic_reference",
+    }
+    for element in all_elements():
+        for facet in get_element_research_facets(element.symbol).values():
+            for evidence in facet["evidence"]:
+                assert evidence["evidence_type"] in allowed_evidence_types
+                assert evidence["conditions"]
+                source = get_research_source(evidence["source_id"])
+                assert source["title"]
+                assert source["publisher"]
+                assert source["source_type"] in {
+                    "molecular_species_reference",
+                    "crystallographic_reference",
+                }
+                assert source["accessed"]
+                assert source["url"].startswith("https://")
