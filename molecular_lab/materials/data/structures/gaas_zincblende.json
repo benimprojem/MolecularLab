@@ -1,0 +1,116 @@
+{
+  "format": "molecular-lab-crystal/v1",
+  "structure_id": "gallium-arsenide-zincblende",
+  "lattice_vectors_angstrom": [
+    [
+      5.6537,
+      0,
+      0
+    ],
+    [
+      0,
+      5.6537,
+      0
+    ],
+    [
+      0,
+      0,
+      5.6537
+    ]
+  ],
+  "periodic_boundary_conditions": [
+    true,
+    true,
+    true
+  ],
+  "sites": [
+    {
+      "site_id": "Ga1",
+      "element": "Ga",
+      "fractional_coordinates": [
+        0,
+        0,
+        0
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "Ga2",
+      "element": "Ga",
+      "fractional_coordinates": [
+        0,
+        0.5,
+        0.5
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "Ga3",
+      "element": "Ga",
+      "fractional_coordinates": [
+        0.5,
+        0,
+        0.5
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "Ga4",
+      "element": "Ga",
+      "fractional_coordinates": [
+        0.5,
+        0.5,
+        0
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "As1",
+      "element": "As",
+      "fractional_coordinates": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "As2",
+      "element": "As",
+      "fractional_coordinates": [
+        0.25,
+        0.75,
+        0.75
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "As3",
+      "element": "As",
+      "fractional_coordinates": [
+        0.75,
+        0.25,
+        0.75
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "As4",
+      "element": "As",
+      "fractional_coordinates": [
+        0.75,
+        0.75,
+        0.25
+      ],
+      "occupancy": 1
+    }
+  ],
+  "space_group": "F-43m (No. 216)",
+  "source": "Crystallography Open Database (COD) 9008845; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008845.cif.",
+  "notes": [
+    "GaAs (Ga); zinc blende structure. Conventional cubic cell, lattice parameter 5.6537 Å as recorded in the COD entry.",
+    "Normalized to the complete conventional F-centred cell with four cation and four anion sites; fractional coordinates are in the conventional unit cell.",
+    "COD data are public domain (CC0); preserve the COD record ID and original author attribution. See https://www.crystallography.net/cod/ and https://creativecommons.org/publicdomain/zero/1.0/.",
+    "The COD record does not specify measurement temperature; treat the lattice parameter as a source-record value, not a universal temperature-independent constant."
+  ]
+}
