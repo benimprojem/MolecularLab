@@ -29,9 +29,9 @@ Keep the scientific reference data needed by the project in the repository so ro
 - Establish file naming, IDs, schema versions, units, evidence grades, licensing and checksum rules.
 - Keep existing examples/folders; do not remove or overwrite working examples.
 
-### MATLIB-01 — Chemically relevant element reference
+### MATLIB-01 — Complete periodic reference and research facets
 - Preserve and extend the existing 118 identity records; do not reduce the periodic reference to naturally occurring elements.
-- Add source-backed discovery relevance, bonding/structure evidence and a short rationale. Default candidate generation should include elements with practical known bonding/structure chemistry; unusual, extremely short-lived or speculative cases remain searchable through explicit advanced selection.
+- Do not assign one binary `eligible/ineligible` label. Represent research roles as independent, overlapping facets (molecular/chemical bonding, crystal/solid structure, coordination/complex chemistry, elemental phase, special conditions, etc.) with evidence and confidence. Starter sets are conveniences, not definitive chemistry boundaries; every element remains searchable/selectable.
 - Record natural occurrence as separate provenance metadata when useful; it is not a required eligibility condition.
 - Include core periodic metadata only when sourced (atomic mass convention, category, phase at standard conditions, etc.); never infer a stable crystal from element identity alone.
 - Validate all 118 identities, allowed classifications, evidence/source presence and default-search filtering behavior.
