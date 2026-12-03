@@ -83,8 +83,10 @@ def prepare_gpaw_input(
             "GPAW adapter supports SCF, RELAX, VC_RELAX, total DOS and BANDS; "
             "projected DOS remains a separate post-SCF workflow"
         )
-    if settings.task is DFTTask.BANDS and settings.number_of_bands is None:
-        raise GPAWInputError("GPAW BANDS requires explicit number_of_bands")
+    if settings.task is DFTTask.BANDS and (
+        settings.number_of_bands is None or settings.band_path is None
+    ):
+        raise GPAWInputError("GPAW BANDS requires a BandPath and explicit number_of_bands")
     if settings.spin_orbit_coupling:
         raise GPAWInputError(
             "SOC is not enabled in this initial adapter; a dedicated non-collinear workflow is required"
