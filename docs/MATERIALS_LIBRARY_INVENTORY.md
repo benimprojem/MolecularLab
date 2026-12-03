@@ -12,8 +12,22 @@ Related plan: [MATERIALS_LIBRARY_PLAN.md](MATERIALS_LIBRARY_PLAN.md)
 | `examples/gpaw_silicon_scf.py` | Uses the shared bundled Si-I primitive structure and performs real GPAW SCF | Real run passed; PAW setup remains environment-provided and is not bundled. |
 | `examples/qe_silicon_fatbands.py` | Uses the shared Si-I structure for QE fat-band workflow | Bundled Si PBE USPP, GPL license text, SHA-256-pinned manifest and smoke recipe; real QE 7.6 workflow passes from the local file. |
 | `examples/silicon_convergence.py` | Silicon cutoff/k-mesh convergence workflow | Depends on backend/pseudopotential setup; no library record linking structure, recipe and results. |
-| `molecular_lab/materials/catalog.py` | Versioned local candidate catalog and exact-unit property filtering | Catalog is import-driven/project-local; no bundled dataset, file manifest or global local-search index. |
+| `molecular_lab/materials/catalog.py` | Versioned local candidate catalog and exact-unit property filtering | Project-local overlay works; bundled global index/search remains MATLIB-04/05. |
 | `examples/ui-demo/.molecular-lab/project.json` | Demo project metadata | No bundled material-library manifest. |
+
+## Added bundled structures
+
+- `fe_alpha_bcc.json` — COD 9008536
+- `al_fcc.json` — COD 9008460
+- `cu_fcc.json` — COD 9008468
+- `mg_hcp.json` — COD 9008506
+- `zn_hcp.json` — COD 9008522
+- `au_fcc.json` — COD 9008463
+- `ag_fcc.json` — COD 9008459
+- `c_diamond_cubic.json` — COD 9008564
+- `si_diamond_primitive.json` — shared Si-I reference
+
+The eight COD structures are normalized conventional cells, public domain/CC0, and retain Wyckoff attribution; their source CIFs do not state measurement temperature.
 
 ## Audit conclusions
 
