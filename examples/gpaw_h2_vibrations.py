@@ -16,6 +16,7 @@ def main() -> int:
     work = Path("calculations/gpaw-h2-vibrations").resolve()
     work.mkdir(parents=True, exist_ok=True)
     atoms = Atoms("H2", positions=[[5.0, 5.0, 5.0], [5.0, 5.0, 5.77764271]])
+    atoms.set_cell((10.0, 10.0, 10.0))
     atoms.set_pbc(False)
     atoms.calc = GPAW(
         mode="lcao", basis="dzp", xc="PBE", symmetry="off",
