@@ -13,6 +13,7 @@ from molecular_lab.materials.electronic_structure import (
     ProjectedDOSComponent, ProjectedDOSRecord, ProjectedDensityOfStatesData,
 )
 from molecular_lab.materials.kpoint_mesh import BandStructureMesh
+from molecular_lab.materials.effective_mass import EffectiveMassResult, calculate_effective_mass
 from molecular_lab.materials.electrical_classification import (
     ElectricalBehavior, ElectricalBehaviorAssessment, ElectricalClassificationCriteria,
     ElectricalMetric, assess_electrical_behavior,
@@ -27,7 +28,7 @@ from molecular_lab.materials.response import (
 )
 
 __all__ = [
-    "BandChannelData", "BandGapAssessment", "BandGapStatus", "BandStructureData", "BandStructureMesh",
+    "BandChannelData", "BandGapAssessment", "BandGapStatus", "BandStructureData", "BandStructureMesh", "EffectiveMassResult", "calculate_effective_mass",
     "DensityOfStatesChannel", "DensityOfStatesData", "KPoint", "assess_band_gap",
     "ProjectedDOSComponent", "ProjectedDOSRecord", "ProjectedDensityOfStatesData",
     "ComplexValue", "ConvergenceInfo", "ConvergenceStatus", "ElectricalBehavior",
