@@ -88,6 +88,12 @@ class MaterialDiscoveryPanel(QWidget):
         self.formula_filter.setPlaceholderText("e.g. SiO2 or substring")
         self.elements_filter = QLineEdit()
         self.elements_filter.setPlaceholderText("comma-separated, e.g. Si,O")
+        self.material_class_filter = QLineEdit()
+        self.material_class_filter.setPlaceholderText("e.g. semiconductor, oxide, metal")
+        self.phase_filter = QLineEdit()
+        self.phase_filter.setPlaceholderText("e.g. rutile, alpha iron, halite")
+        self.tags_filter = QLineEdit()
+        self.tags_filter.setPlaceholderText("comma-separated tags, e.g. oxide,mineral")
         self.property_name = QLineEdit()
         self.property_name.setPlaceholderText("Optional property key")
         self.property_unit = QLineEdit()
@@ -96,6 +102,9 @@ class MaterialDiscoveryPanel(QWidget):
         self.property_max = QLineEdit()
         form.addRow("Formula", self.formula_filter)
         form.addRow("Required elements", self.elements_filter)
+        form.addRow("Material class", self.material_class_filter)
+        form.addRow("Phase / polymorph", self.phase_filter)
+        form.addRow("Required tags", self.tags_filter)
         form.addRow("Property constraint", self.property_name)
         form.addRow("Property unit", self.property_unit)
         bounds = QHBoxLayout()
@@ -114,8 +123,8 @@ class MaterialDiscoveryPanel(QWidget):
         self.catalog_status = QLabel(self._catalog_summary)
         self.catalog_status.setWordWrap(True)
         layout.addWidget(self.catalog_status)
-        self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(("Formula", "Elements", "Evidence", "Candidate ID"))
+        self.table = QTableWidget(0, 6)
+        self.table.setHorizontalHeaderLabels(("Formula", "Phase", "Class", "Elements", "Evidence", "Candidate ID"))
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.horizontalHeader().setStretchLastSection(True)
@@ -285,9 +294,11 @@ class MaterialDiscoveryPanel(QWidget):
                 minimum = float(self.property_min.text()) if self.property_min.text().strip() else None
                 maximum = float(self.property_max.text()) if self.property_max.text().strip() else None
                 constraints = (PropertyConstraint(name, unit, minimum, maximum),)
+            tags = tuple(item.strip() for item in self.tags_filter.text().split(",") if item.strip())
             candidates = self._catalog.filter(
                 formula=self.formula_filter.text(), required_elements=elements,
-                constraints=constraints,
+                constraints=constraints, material_class=self.material_class_filter.text(),
+                phase=self.phase_filter.text(), tags=tags,
             )
         except (ValueError, TypeError) as exc:
             self.catalog_status.setText(f"Filter invalid: {exc}")
@@ -304,12 +315,12 @@ class MaterialDiscoveryPanel(QWidget):
             row = self.table.rowCount()
             self.table.insertRow(row)
             values = (
-                candidate.formula, ", ".join(candidate.elements),
-                candidate.evidence.value, candidate.material_id,
+                candidate.formula, candidate.phase, candidate.material_class,
+                ", ".join(candidate.elements), candidate.evidence.value, candidate.material_id,
             )
             for column, value in enumerate(values):
                 item = QTableWidgetItem(str(value))
-                if column == 3:
+                if column == 5:
                     item.setData(256, candidate.material_id)
                 self.table.setItem(row, column, item)
         self.details.clear()
@@ -325,6 +336,13 @@ class MaterialDiscoveryPanel(QWidget):
             f"Formula: {candidate.formula}",
             f"Elements: {', '.join(candidate.elements)}",
             f"Evidence: {candidate.evidence.value}",
+            f"Material class: {candidate.material_class or 'not recorded'}",
+            f"Phase: {candidate.phase or 'not recorded'}",
+            f"Structure type: {candidate.structure_type or 'not recorded'}",
+            f"Space group: {candidate.space_group or 'not recorded'}",
+            f"Conditions: {candidate.conditions or 'not specified'}",
+            f"Tags: {', '.join(candidate.tags) or 'none'}",
+            f"License: {candidate.license or 'not recorded'}",
             f"Source: {candidate.source or 'not recorded'}",
             f"Structure file: {candidate.structure_file or 'not linked'}",
             f"Notes: {candidate.notes or 'none'}",
