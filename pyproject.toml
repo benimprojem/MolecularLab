@@ -15,4 +15,4 @@ include = ["molecular_lab*"]
 exclude = ["tests*"]
 
 [tool.setuptools.package-data]
-molecular_lab = ["chemistry/data/*.json", "materials/data/structures/*.json"]
+molecular_lab = ["chemistry/data/*.json", "materials/data/structures/*.json", "materials/data/recipes/*.json", "materials/data/pseudopotentials/*.json", "materials/data/pseudopotentials/*.UPF", "materials/data/pseudopotentials/*.txt"]
