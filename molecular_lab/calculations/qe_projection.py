@@ -474,111 +474,6 @@ def parse_qe_projwfc_band_output(
     unit convention for QE's printed k-vector. Collinear spin-up/down output
     is parsed into independent channels; spinor/SOC output is not supported.
     """
-    spin_up_match = re.search(r"SPIN\s+UP", output, re.IGNORECASE)
-    spin_down_match = re.search(r"SPIN\s+DOWN", output, re.IGNORECASE)
-    if spin_up_match and spin_down_match:
-        number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][-+]?\d+)?"
-        kpoint_re = re.compile(
-            rf"^\s*k\s*=\s*({number})\s*({number})\s*({number})"
-            rf"(?:\s*\(\s*\d+\s+PWs\s*\)\s*bands\s*\(ev\):)?\s*$",
-            re.IGNORECASE | re.MULTILINE,
-        )
-        numeric_row_re = re.compile(
-            rf"^\s*{number}(?:\s+{number})*\s*$",
-            re.IGNORECASE,
-        )
-        table_end = re.search(
-            r"Atomic states used for projection", output[spin_down_match.end():],
-            re.IGNORECASE,
-        )
-        down_end = (
-            spin_down_match.end() + table_end.start()
-            if table_end else len(output)
-        )
-        spin_sections = (
-            ("spin_up", output[spin_up_match.end():spin_down_match.start()]),
-            ("spin_down", output[spin_down_match.end():down_end]),
-        )
-        parsed = []
-        for spin_name, section in spin_sections:
-            matches = list(kpoint_re.finditer(section))
-            if not matches:
-                raise QEProjectionParseError(
-                    f"No band-table k-point records were found in projwfc.x {spin_name} section."
-                )
-            raw_points = []
-            band_rows = []
-            for index, match in enumerate(matches):
-                raw_points.append(tuple(float(value.replace("D", "E").replace("d", "e"))
-                                      for value in match.groups()))
-                block_end = matches[index + 1].start() if index + 1 < len(matches) else len(section)
-                block = section[match.end():block_end]
-                values = []
-                for line in block.splitlines():
-                    if numeric_row_re.fullmatch(line):
-                        values.extend(float(value.replace("D", "E").replace("d", "e"))
-                                     for value in re.findall(number, line, re.IGNORECASE))
-                if not values:
-                    raise QEProjectionParseError(
-                        f"No eigenvalue row was found for {spin_name} k-point {index}."
-                    )
-                band_rows.append(values)
-            band_count = len(band_rows[0])
-            if any(len(row) != band_count for row in band_rows):
-                raise QEProjectionParseError(
-                    f"QE projwfc.x {spin_name} band table has inconsistent band counts."
-                )
-            parsed.append((spin_name, tuple(raw_points), tuple(
-                tuple(row[band] for row in band_rows)
-                for band in range(band_count)
-            )))
-
-        up_name, up_points, up_energies = parsed[0]
-        down_name, down_points, down_energies = parsed[1]
-        if len(up_points) != len(down_points) or any(
-            max(abs(a - b) for a, b in zip(up, down)) > 5.1e-5
-            for up, down in zip(up_points, down_points)
-        ):
-            raise QEProjectionParseError(
-                "Spin-up and spin-down projwfc.x band tables have different k-point paths."
-            )
-        if band_path is not None:
-            path_coordinates = []
-            for index, start_point in enumerate(band_path.points[:-1]):
-                end_point = band_path.points[index + 1]
-                subdivisions = start_point.points_to_next
-                for step in range(subdivisions):
-                    fraction = step / subdivisions
-                    path_coordinates.append(tuple(
-                        start_point.coordinates[axis]
-                        + fraction * (end_point.coordinates[axis] - start_point.coordinates[axis])
-                        for axis in range(3)
-                    ))
-            path_coordinates.append(band_path.points[-1].coordinates)
-            if len(path_coordinates) != len(up_points):
-                raise QEProjectionParseError(
-                    f"BandPath defines {len(path_coordinates)} k-points but spin projwfc.x reports {len(up_points)}."
-                )
-            kpoints = tuple(KPoint(point, 1.0, "fractional") for point in path_coordinates)
-        else:
-            kpoints = tuple(KPoint(point, 1.0, "qe_output") for point in up_points)
-        return BandStructureData(
-            kpoints=kpoints,
-            channels=(
-                BandChannelData("spin_up", up_energies),
-                BandChannelData("spin_down", down_energies),
-            ),
-            fermi_level_ev=fermi_level_ev,
-            method="Quantum ESPRESSO projwfc.x collinear spin band table",
-            backend="quantum_espresso",
-            backend_version=backend_version,
-            exchange_correlation=exchange_correlation,
-            notes=(
-                "Spin-resolved original eigenvalues were parsed from the separate projwfc.x band tables.",
-                "K-point coordinates are reconstructed from the supplied BandPath when available.",
-            ),
-        )
-
     number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][-+]?\d+)?"
     kpoint_re = re.compile(
         rf"^\s*k\s*=\s*({number})\s*({number})\s*({number})"
@@ -625,6 +520,7 @@ def parse_qe_projwfc_band_output(
             )
         band_rows.append(energies)
 
+    down_spin_rows: list[dict[int, float]] | None = None
     if band_path is not None:
         path_coordinates: list[tuple[float, float, float]] = []
         for index, start in enumerate(band_path.points[:-1]):
@@ -638,9 +534,22 @@ def parse_qe_projwfc_band_output(
                     for axis in range(3)
                 ))
         path_coordinates.append(band_path.points[-1].coordinates)
-        if len(path_coordinates) != len(raw_kpoints):
+        expected_count = len(path_coordinates)
+        if len(raw_kpoints) == 2 * expected_count:
+            up_points, down_points = raw_kpoints[:expected_count], raw_kpoints[expected_count:]
+            if any(
+                max(abs(a - b) for a, b in zip(up, down)) > 5.1e-5
+                for up, down in zip(up_points, down_points)
+            ):
+                raise QEProjectionParseError(
+                    "Spin-up and spin-down projwfc.x k-point sequences differ."
+                )
+            down_spin_rows = band_rows[expected_count:]
+            raw_kpoints = up_points
+            band_rows = band_rows[:expected_count]
+        elif len(raw_kpoints) != expected_count:
             raise QEProjectionParseError(
-                f"BandPath defines {len(path_coordinates)} k-points but projwfc.x reports {len(raw_kpoints)}."
+                f"BandPath defines {expected_count} k-points but projwfc.x reports {len(raw_kpoints)}."
             )
         kpoints = tuple(KPoint(point, 1.0, "fractional") for point in path_coordinates)
     else:
@@ -655,9 +564,23 @@ def parse_qe_projwfc_band_output(
         tuple(row[band] for row in band_rows)
         for band in range(1, band_count + 1)
     )
+    channels = (BandChannelData("total", energies_by_band),)
+    if down_spin_rows is not None:
+        if any(len(row) != band_count for row in down_spin_rows):
+            raise QEProjectionParseError(
+                "projwfc.x spin-down output has inconsistent band counts."
+            )
+        down_energies = tuple(
+            tuple(row[band] for row in down_spin_rows)
+            for band in range(1, band_count + 1)
+        )
+        channels = (
+            BandChannelData("spin_up", energies_by_band),
+            BandChannelData("spin_down", down_energies),
+        )
     return BandStructureData(
         kpoints=kpoints,
-        channels=(BandChannelData("total", energies_by_band),),
+        channels=channels,
         fermi_level_ev=fermi_level_ev,
         method="Quantum ESPRESSO projwfc.x original eigenstate energies",
         backend="quantum_espresso",
