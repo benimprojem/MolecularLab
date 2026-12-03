@@ -103,6 +103,7 @@ jobs:
             "https://sources.debian.org/data/main/q/quantum-espresso-data-sssp/1.3.0-3/H.pbe-rrkjus_psl.1.0.0.UPF" \
             -o calculations/qe-h2-molecular/pseudo/H.pbe-rrkjus_psl.1.0.0.UPF
           test "$(stat -c %s calculations/qe-h2-molecular/pseudo/H.pbe-rrkjus_psl.1.0.0.UPF)" = "227296"
+          echo "27f8a7e87851d59a2698237d6ab4578d62950640f4f175781b015a0ce731f962  calculations/qe-h2-molecular/pseudo/H.pbe-rrkjus_psl.1.0.0.UPF" | sha256sum -c -
           grep -q "Element:  H" calculations/qe-h2-molecular/pseudo/H.pbe-rrkjus_psl.1.0.0.UPF
           grep -q "Functional: PBE" calculations/qe-h2-molecular/pseudo/H.pbe-rrkjus_psl.1.0.0.UPF
           python examples/qe_h2_molecular_relax.py \
