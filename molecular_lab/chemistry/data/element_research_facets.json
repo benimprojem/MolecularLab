@@ -127,6 +127,46 @@
       "source_type": "molecular_species_reference",
       "accessed": "2026-12-03",
       "note": "Records hydrogen bromide (HBr) and its molecular structure; supports molecular participation of bromine and hydrogen."
+    },
+    "nist-boron-trifluoride-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Boron trifluoride (BF3)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7637072&Mask=C",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records boron trifluoride (BF3) and its molecular structure; supports molecular participation of boron and fluorine."
+    },
+    "nist-diborane-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Diborane (B2H6)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C19287457&Mask=C",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records diborane (B2H6) and its molecular structure; supports molecular participation of boron and hydrogen."
+    },
+    "nist-hydrogen-sulfide-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Hydrogen sulfide (H2S)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7783064&Mask=C08",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records hydrogen sulfide (H2S) and its molecular structure; supports molecular participation of hydrogen and sulfur."
+    },
+    "nist-carbon-disulfide-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Carbon disulfide (CS2)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C75150&Mask=C",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records carbon disulfide (CS2) and its molecular structure; supports molecular participation of carbon and sulfur."
+    },
+    "nist-hydrogen-iodide-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Hydrogen iodide (HI)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C10034852",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records hydrogen iodide (HI) and its molecular structure; supports molecular participation of hydrogen and iodine."
     }
   },
   "elements": {
@@ -216,6 +256,33 @@
               "confidence": "high",
               "applies_to": "molecular_bonding",
               "evidence_type": "molecular_species_record"
+            },
+            {
+              "evidence_id": "b2h6-nist-hydrogen-evidence",
+              "statement": "NIST records diborane (B2H6), including its molecular structure.",
+              "source_id": "nist-diborane-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for B2H6.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "h2s-nist-hydrogen-evidence",
+              "statement": "NIST records hydrogen sulfide (H2S), including its molecular structure.",
+              "source_id": "nist-hydrogen-sulfide-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for H2S.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "hi-nist-hydrogen-evidence",
+              "statement": "NIST records hydrogen iodide (HI), including its molecular structure.",
+              "source_id": "nist-hydrogen-iodide-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for HI.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
             }
           ]
         },
@@ -316,8 +383,27 @@
       "atomic_number": 5,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "bf3-nist-boron-evidence",
+              "statement": "NIST records boron trifluoride (BF3), including its molecular structure.",
+              "source_id": "nist-boron-trifluoride-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for BF3.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "b2h6-nist-boron-evidence",
+              "statement": "NIST records diborane (B2H6), including its molecular structure.",
+              "source_id": "nist-diborane-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for B2H6.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
@@ -358,6 +444,15 @@
               "source_id": "nist-methane-record",
               "evidence_type": "molecular_species_record",
               "conditions": "NIST Chemistry WebBook molecular species record for CH4.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "cs2-nist-carbon-evidence",
+              "statement": "NIST records carbon disulfide (CS2), including its molecular structure.",
+              "source_id": "nist-carbon-disulfide-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for CS2.",
               "confidence": "high",
               "applies_to": "molecular_bonding"
             }
@@ -490,6 +585,15 @@
               "source_id": "nist-hydrogen-fluoride-record",
               "evidence_type": "molecular_species_record",
               "conditions": "NIST Chemistry WebBook molecular species record for HF.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "bf3-nist-fluorine-evidence",
+              "statement": "NIST records boron trifluoride (BF3), including its molecular structure.",
+              "source_id": "nist-boron-trifluoride-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for BF3.",
               "confidence": "high",
               "applies_to": "molecular_bonding"
             }
@@ -707,6 +811,24 @@
               "confidence": "high",
               "applies_to": "molecular_bonding",
               "evidence_type": "molecular_species_record"
+            },
+            {
+              "evidence_id": "h2s-nist-sulfur-evidence",
+              "statement": "NIST records hydrogen sulfide (H2S), including its molecular structure.",
+              "source_id": "nist-hydrogen-sulfide-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for H2S.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            },
+            {
+              "evidence_id": "cs2-nist-sulfur-evidence",
+              "statement": "NIST records carbon disulfide (CS2), including its molecular structure.",
+              "source_id": "nist-carbon-disulfide-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for CS2.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
             }
           ]
         },
@@ -1652,8 +1774,18 @@
       "atomic_number": 53,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "hi-nist-iodine-evidence",
+              "statement": "NIST records hydrogen iodide (HI), including its molecular structure.",
+              "source_id": "nist-hydrogen-iodide-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "NIST Chemistry WebBook molecular species record for HI.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
