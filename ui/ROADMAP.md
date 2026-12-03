@@ -107,26 +107,26 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 - [x] Validate structure and QE calculation preparation offline in CI; GPAW PAW setup remains environment-provided and is not yet bundled
 
 **MATLIB-03 — Initial compound/mineral library:**
-- [ ] Add a staged, source-backed set of common minerals/semiconductors/oxides and structures
-- [ ] Include phase/polymorph, conditions, properties, units, evidence and license
+- [x] Add an initial source-backed set: halite (NaCl), periclase (MgO), sphalerite (ZnS), GaAs zinc blende and rutile (TiO2)
+- [x] Include formula, elements, class, phase/polymorph, structure type, space group, conditions, tags, unit-bearing properties, evidence/source and license
 
 **MATLIB-04 — Offline package/index:**
-- [ ] One manifest with every file, source, license, checksum and validation status
-- [ ] Local lookup API and project-local user overlay
-- [ ] No network dependency for bundled baseline
+- [x] One 21-record manifest with file SHA-256, size, source, license and validation status
+- [x] Local lookup/validation APIs and project-local user overlay
+- [x] No network dependency for the bundled baseline
 
 **MATLIB-05 — Discovery integration:**
-- [ ] Load bundled library by default
-- [ ] Filter by formula/elements/property/phase/evidence/structure availability
-- [ ] Display missing data and redistribution limitations explicitly
+- [x] Load bundled 14-record library by default
+- [x] Filter by formula/elements/material class/phase/tags/property/evidence/structure availability
+- [x] Display missing data, sources and redistribution/license limitations explicitly
 
 **MATLIB-06 — Calculation-ready references:**
-- [ ] Add validated recipes and pseudopotential/PAW metadata for selected materials
-- [ ] Keep tested recipes separate from suggestions; no silent downloads/substitution
+- [x] Add verified QE 7.6 and GPAW 26.11.0 silicon smoke recipes with pseudopotential/PAW provenance
+- [x] Keep verified recipes separate from suggestions; QE UPF is bundled, GPAW PAW setups are an explicit external runtime dependency
 
 **MATLIB-07 — Completeness/maintenance:**
-- [ ] CI verifies file presence/checksum/schema/source/license/structure validity and internal references
-- [ ] Offline-loading and silicon-example tests
+- [x] CI verifies manifest schema, file presence, SHA-256, size, source/license metadata and structure validity
+- [x] Offline-loading, catalog overlay and silicon QE/GPAW recipe tests
 - [ ] Versioned dataset review/update workflow
 
 **MATLIB-08 — Optional external adapters:**
@@ -149,7 +149,7 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 2. Then close all remaining tasks in `docs/PROJECT_STATUS.md` §6 “Next milestones after fat-band execution”, with real-solver and scientific-validation limitations clearly distinguished.
 3. Only then begin the Discovery modes workstream, including large-system workflows.
 
-Latest verification: Python + RDKit 493 passed/5 skipped; without RDKit 488 passed/10 skipped (run 47014202591); real QE 7.6 silicon fat-band using bundled UPF passed (run 47012392281). Qt/OpenGL structured catalog/overlay verification is running (run 47014202513); previous bundled-catalog UI run passed 13 tests (run 47013441059).
+Latest verification: Python + RDKit 494 passed/5 skipped; without RDKit 489 passed/10 skipped (run 47014551518); real QE 7.6 silicon fat-band using bundled UPF passed (run 47012392281), and real GPAW 26.11.0 silicon SCF passed (run 47012445359). Qt/OpenGL evidence/structure filter run is in progress (run 47014552013).
 
 
 ## MATLIB-01 independent research facets (2026-12-03; core and Qt CI verified)
