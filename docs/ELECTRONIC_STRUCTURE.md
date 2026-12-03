@@ -17,6 +17,17 @@ The assess_band_gap helper uses occupation information when present. Partial occ
 
 The direct gap is the minimum occupied-to-unoccupied separation at the same sampled k-point; the indirect gap is global CBM minus global VBM. These are estimates over the supplied k-point set, not guarantees that the true extrema were sampled. A production adapter must record k-point convergence and whether supplied points form a path, integration mesh, or combined dataset. Spin-channel edge extrema are combined for the global indirect gap; the reported direct gap is evaluated within each spin channel at a common sampled k-point. This convention should be revisited for non-collinear or spin-mixing calculations.
 
+## Full 3-D reciprocal meshes, interpolation and effective mass
+
+A high-symmetry path and a full Brillouin-zone mesh are different sampling objects. Do not pass a path-only BandStructureData object to a 3-D analysis and infer missing points.
+
+- BandStructureMesh stores a complete regular 3-D grid with shape (n1,n2,n3), a fractional shift, spin-resolved band energies, per-point weights and Cartesian reciprocal basis vectors in Å⁻¹.
+- Mesh coordinates are fractional reciprocal coordinates: ((i+s1)/n1, (j+s2)/n2, (k+s3)/n3), wrapped modulo one.
+- Flattening is ((i*n2)+j)*n3+k; the third index varies fastest. Weights are preserved exactly and are not silently normalized.
+- interpolate_band_energy performs periodic trilinear interpolation from the eight surrounding grid vertices. It is a simple piecewise-linear estimate, not a plane-wave or Wannier interpolation.
+- calculate_effective_mass uses periodic central finite differences at a sampled local minimum (electron mass) or maximum (hole mass). It transforms the fractional-coordinate Hessian through the explicit reciprocal basis and returns the Cartesian mass tensor and principal masses in units of m_e.
+
+Effective masses are local finite-difference estimates. They are sensitive to mesh spacing, band crossings, degeneracy and the selected extremum. A converged result requires mesh refinement and a stable extremum/band identity. The synthetic analytic tests validate the formulas and coordinate transform; they do not establish convergence for a real material. Fermi-surface extraction is deliberately deferred until periodic interpolation and real uniform-mesh references have been checked.
 ## Density of states
 
 - **DensityOfStatesChannel** stores non-negative total DOS values in states/eV for one spin channel.
@@ -37,9 +48,9 @@ The normalization must state whether DOS is per cell, atom, formula unit, or ano
 
 ## Current status
 
-Implemented: standard-library records, validation, and tests for k-points, spin-resolved bands, occupation arrays, direct/indirect gap screening, total DOS, and atom/orbital-resolved PDOS.
+Implemented: standard-library records and tests for k-points, spin-resolved bands, occupation arrays, direct/indirect gap screening, total DOS, atom/orbital-resolved PDOS, full regular 3-D reciprocal meshes, periodic trilinear band interpolation, and local effective-mass tensors.
 
-Partially implemented: QE BANDS, total DOS and collinear scalar-relativistic atom/orbital PDOS execution and output parsing. Not implemented: GPAW BANDS/DOS, spin-polarized BANDS, fully relativistic j-resolved and k-resolved PDOS, band interpolation, effective masses, Fermi-surface analysis, optical transitions, or actual experimental validation.
+Partially implemented: QE BANDS, total DOS, collinear scalar-relativistic atom/orbital PDOS and k-resolved collinear atomic projections; GPAW BANDS, total DOS, atom/orbital PDOS and collinear spin-polarized BANDS. A real GPAW full-zone silicon mesh/interpolation smoke workflow is being validated separately. Not implemented: fully relativistic j-resolved and non-collinear spinor projections, real-mesh convergence of effective masses/interpolation, Fermi-surface extraction, optical transitions, or experimental validation.
 
 
 ## Quantum ESPRESSO output ingestion
