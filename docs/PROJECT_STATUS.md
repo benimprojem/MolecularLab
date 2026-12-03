@@ -1,6 +1,6 @@
 # CURRENT HAND-OFF — 2026-12-03 (authoritative update)
 
-Latest sourced-data test commit: `ef91f86ffdb71e3e20efc0a512c10044918a281b` — **478 passed, 4 skipped** with RDKit and **473 passed, 9 skipped** without RDKit ([run 47009386243](https://github.com/benimprojem/MolecularLab/actions/runs/47009386243)). The matching Qt/OpenGL smoke run also passed **7 tests** ([run 47009386209](https://github.com/benimprojem/MolecularLab/actions/runs/47009386209)).
+Latest UI/facet test commit: `ab42bba2727307ff7169a9d1651cbaf718676e39` — Python suite **478 passed, 5 skipped** with RDKit and **473 passed, 10 skipped** without RDKit ([run 47011207878](https://github.com/benimprojem/MolecularLab/actions/runs/47011207878)); Qt/OpenGL suite **9 passed** including the new 118-element research browser tests ([run 47011207975](https://github.com/benimprojem/MolecularLab/actions/runs/47011207975)).
 
 Previous full baseline:
 - Python + RDKit: **470 passed, 4 skipped** — [run 47007501579](https://github.com/benimprojem/MolecularLab/actions/runs/47007501579).
@@ -11,7 +11,7 @@ Previous full baseline:
 
 The 118-element identity table remains complete. Four overlapping research starter sets are convenience scopes only. Independent facets are implemented for all 118 elements: molecular bonding, elemental phase, compound-crystal roles, coordination/complex chemistry, and special conditions. Unknown is not a negative; non-unknown statuses require evidence, a valid source URL, confidence, and globally unique evidence IDs. Current seeded claims: Si-I elemental phase (IUCr); H2, N2, CO2, H2O, CH4, NH3, HCl and HF molecular-species records (NIST), supporting molecular-bonding facets for H, N, C, O, Cl and F. All other unreviewed facet combinations remain unknown. No facet makes an element unselectable.
 
-MATLIB-02A shared silicon structure/loader and example reuse are implemented and verified by real QE/GPAW workflows. QE pseudopotential availability remains separate from the bundled structure; the silicon example is not yet fully self-contained offline.
+MATLIB-02A shared silicon structure/loader and example reuse are implemented and verified by real QE/GPAW workflows. MATLIB-02B now records the exact QE Si PBE UPF source, GPL license, byte size, SHA-256 and cutoff metadata in `molecular_lab/materials/data/pseudopotentials/si_pbe_sssp_1.3.0.json`; CI verifies the download identity. The 1.3 MB UPF is still not bundled, so the QE example is not yet fully self-contained offline.
 
 **Agreed sequence:** finish MATLIB-01 through MATLIB-08 and the offline-library completion gate; then close every remaining item under §6 “Next milestones after fat-band execution”; only then begin “Discovery modes” (including large-system workflows).
 ---
@@ -24,7 +24,7 @@ Implemented a versioned facet dataset at `molecular_lab/chemistry/data/element_r
 
 Seeded positive evidence currently includes Si-I diamond-cubic elemental phase (IUCr) and NIST molecular-species records H2, N2, CO2, H2O, CH4, NH3, HCl and HF, supporting molecular-bonding facets for H, N, C, O, Cl and F. All other element/facet combinations intentionally remain unknown until reviewed against sources; starter-set membership is not scientific evidence.
 
-Added `molecular_lab/chemistry/research_facets.py` and exported APIs: `research_facet_names()`, `get_element_research_facets(symbol)`, `get_elements_by_research_facet(facet, statuses=...)`, and `get_research_facet_definitions()`. Added `tests/test_chemistry_research_facets.py` for coverage, evidence, independence, unknown semantics and defensive copies. Commits: dataset `ca707144d67c53a70ad15d044eec9fd01d5ea318`, API `7955dc2e27b239cb590d96777bf6f4c2b7434814`, tests `83ba65ff1ae96362f218f2d00fd64bd5be6ac2e9`, exports `81d31ce1a6e4c38d926e3f5fedf61d17ac9a68bb`. The expanded data/API/tests passed CI: 478 passed, 4 skipped with RDKit and 473 passed, 9 skipped without RDKit (run 47009386243); Qt/OpenGL smoke passed 7 tests (run 47009386209). MATLIB-01 remains open for broader evidence review and facet-aware UI/search integration.
+Added `molecular_lab/chemistry/research_facets.py` and exported APIs: `research_facet_names()`, `get_element_research_facets(symbol)`, `get_elements_by_research_facet(facet, statuses=...)`, and `get_research_facet_definitions()`. Added `tests/test_chemistry_research_facets.py` for coverage, evidence, independence, unknown semantics and defensive copies. Commits: dataset `ca707144d67c53a70ad15d044eec9fd01d5ea318`, API `7955dc2e27b239cb590d96777bf6f4c2b7434814`, tests `83ba65ff1ae96362f218f2d00fd64bd5be6ac2e9`, exports `81d31ce1a6e4c38d926e3f5fedf61d17ac9a68bb`. The expanded data/API/tests passed CI: 478 passed, 4 skipped with RDKit and 473 passed, 9 skipped without RDKit (run 47009386243); Qt/OpenGL smoke passed 7 tests (run 47009386209). MATLIB-01 remains open for broader evidence review; a periodic-element research browser and facet/status filters are now integrated into the Material Discovery panel. The selector always contains all 118 elements, including unreviewed ones.
 
 ## MATLIB-02A — Shared silicon structure implementation (verified)
 
