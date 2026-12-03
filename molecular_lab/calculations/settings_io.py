@@ -18,7 +18,7 @@ def dft_settings_to_dict(settings:DFTCalculationSettings)->dict[str,Any]:
         "kpoint_mesh":{"grid":list(settings.kpoint_mesh.grid),"scheme":settings.kpoint_mesh.scheme.value,"shift":list(settings.kpoint_mesh.shift)},
         "pseudopotentials":{element:{"element":p.element,"file_name":p.file_name,"family":p.family,"source":p.source,
             "valence_electrons":p.valence_electrons,"checksum":p.checksum,"license":p.license} for element,p in settings.pseudopotentials.items()},
-        "spin_polarized":settings.spin_polarized,"spin_orbit_coupling":settings.spin_orbit_coupling,
+        "spin_polarized":settings.spin_polarized,"total_magnetization":settings.total_magnetization,"spin_orbit_coupling":settings.spin_orbit_coupling,
         "smearing":None if settings.smearing is None else {"scheme":settings.smearing.scheme.value,"width":cutoff(settings.smearing.width)},
         "convergence":{"energy_tolerance_ev":settings.convergence.energy_tolerance_ev,
             "force_tolerance_ev_per_angstrom":settings.convergence.force_tolerance_ev_per_angstrom,
@@ -55,7 +55,7 @@ def dft_settings_from_dict(data:dict[str,Any])->DFTCalculationSettings:
         dos=None if dos_data is None else DOSSettings(**dos_data)
         return DFTCalculationSettings(task=DFTTask(data["task"]),exchange_correlation=data["exchange_correlation"],
             energy_cutoff=cutoff(data["energy_cutoff"]),charge_density_cutoff=cutoff(data.get("charge_density_cutoff")),
-            kpoint_mesh=mesh,pseudopotentials=pseudo,spin_polarized=data.get("spin_polarized",False),
+            kpoint_mesh=mesh,pseudopotentials=pseudo,spin_polarized=data.get("spin_polarized",False),total_magnetization=data.get("total_magnetization"),
             spin_orbit_coupling=data.get("spin_orbit_coupling",False),smearing=smearing,convergence=conv,
             requested_outputs=tuple(DFTOutput(item) for item in data["requested_outputs"]),
             temperature_kelvin=data.get("temperature_kelvin"),pressure_gpa=data.get("pressure_gpa"),
