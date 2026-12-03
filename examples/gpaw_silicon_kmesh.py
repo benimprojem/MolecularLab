@@ -6,10 +6,10 @@ import math
 from pathlib import Path
 
 import numpy as np
-from ase.units import Bohr
+import gpaw
 from gpaw import GPAW, PW
 
-from molecular_lab.materials.effective_mass import calculate_effective_mass
+from molecular_lab.materials.electronic_structure import BandChannelData
 from molecular_lab.materials.kpoint_mesh import BandStructureMesh, interpolate_band_energy
 from molecular_lab.materials.silicon import build_silicon
 from molecular_lab.calculations.ase_bridge import to_ase_atoms
@@ -77,9 +77,7 @@ def main() -> int:
     mesh = BandStructureMesh(
         grid_shape=grid,
         channels=tuple(
-            __import__("molecular_lab.materials.electronic_structure", fromlist=["BandChannelData"]).BandChannelData(
-                item["spin_channel"], item["energies_ev"]
-            )
+            BandChannelData(item["spin_channel"], item["energies_ev"])
             for item in channels
         ),
         reciprocal_lattice_vectors_inv_angstrom=tuple(
@@ -90,7 +88,7 @@ def main() -> int:
         notes=("GPAW symmetry-off full Brillouin-zone mesh.",),
         method="PBE plane-wave",
         backend="GPAW",
-        backend_version=calculator.get_version(),
+        backend_version=gpaw.__version__,
     )
 
     interpolation_samples = []
@@ -106,7 +104,7 @@ def main() -> int:
         "format": "molecular-lab-band-mesh-reference/v1",
         "workflow": "silicon_gpaw_full_bz_mesh_smoke_test",
         "backend": "GPAW",
-        "backend_version": calculator.get_version(),
+        "backend_version": gpaw.__version__,
         "method": "PBE plane-wave",
         "converged": bool(calculator.scf.converged),
         "total_energy_ev": float(total_energy),
