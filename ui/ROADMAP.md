@@ -93,13 +93,13 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 - [x] Define scope, stable IDs, schemas, units, evidence, licensing and manifest/checksum rules in `docs/MATERIALS_LIBRARY_PLAN.md`
 - [x] Preserve current examples and folders; synthetic demo structure remains a UI fixture
 
-**MATLIB-01 — Natural element reference:**
-- [ ] Extend existing 118 identity records with evidence-based natural-occurrence status (confirmed/trace/possible-unconfirmed/not documented; commonly cited Z=1–94 baseline, no simplistic cutoff)
-- [ ] Include core periodic metadata with source references
-- [ ] Validate coverage, uniqueness and provenance
+**MATLIB-01 — Chemically relevant element reference:**
+- [ ] Preserve all 118 element identities and add evidence-backed chemical discovery relevance (bonding/structure capability, practical default vs special-case/reference-only)
+- [ ] Keep natural occurrence as optional provenance, not a required candidate-search filter
+- [ ] Validate coverage, uniqueness, source evidence and default/advanced search behavior
 
 **MATLIB-02 — Elemental structures and complete silicon example:**
-- [ ] Bundle reliable, license-compatible structures for commonly used natural elemental solids
+- [ ] Bundle reliable, license-compatible structures for commonly used chemically relevant elemental solids
 - [ ] Make silicon a self-contained offline example: structure, citation/license, calculation recipe and artifact expectations
 - [ ] Validate structure and calculation preparation offline
 
