@@ -111,6 +111,16 @@ def test_project_catalog_is_an_overlay_and_does_not_replace_bundled_records(tmp_
     assert panel.table.rowCount() == 15
     assert "project overlay: 1" in panel.catalog_status.text()
 
+    panel.evidence_filter.setCurrentIndex(panel.evidence_filter.findData("generated"))
+    panel.apply_filters()
+    assert panel.table.rowCount() == 1
+    assert panel.table.item(0, 5).text() == "project-propane"
+
+    panel.evidence_filter.setCurrentIndex(panel.evidence_filter.findData(None))
+    panel.structure_filter.setCurrentIndex(panel.structure_filter.findData(False))
+    panel.apply_filters()
+    assert panel.table.rowCount() == 1
+
     panel.set_project_root(None)
     assert len(panel._catalog.candidates) == 14
     panel.close()
@@ -138,4 +148,24 @@ def test_material_discovery_filters_structured_class_phase_and_tags():
     assert {panel.table.item(row, 5).text() for row in range(panel.table.rowCount())} == {
         "mgo-periclase", "tio2-rutile"
     }
+    panel.close()
+
+
+
+def test_material_discovery_filters_evidence_and_structure_availability():
+    app = QApplication.instance() or QApplication([])
+    panel = MaterialDiscoveryPanel()
+
+    panel.evidence_filter.setCurrentIndex(panel.evidence_filter.findData("literature"))
+    panel.apply_filters()
+    assert panel.table.rowCount() == 14
+
+    panel.evidence_filter.setCurrentIndex(panel.evidence_filter.findData(None))
+    panel.structure_filter.setCurrentIndex(panel.structure_filter.findData(True))
+    panel.apply_filters()
+    assert panel.table.rowCount() == 14
+
+    panel.structure_filter.setCurrentIndex(panel.structure_filter.findData(False))
+    panel.apply_filters()
+    assert panel.table.rowCount() == 0
     panel.close()
