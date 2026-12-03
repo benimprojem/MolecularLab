@@ -67,7 +67,7 @@ from molecular_lab.calculations.qe_output import (
     parse_qe_projected_dos, read_qe_projected_dos,
 )
 from molecular_lab.calculations.molecular_dft import (
-    MolecularDFTInputError, MolecularDFTResult, MolecularDFTSettings,
+    MolecularDFTInputError, MolecularDFTResult, MolecularDFTSettings, MolecularOrbitalChannel,
     execute_gpaw_molecular_calculation, molecular_spin_setup,
 )
 from molecular_lab.calculations.execution import (
@@ -121,7 +121,7 @@ __all__ = [
     "parse_qe_projected_dos", "read_qe_projected_dos",
     "GPAWInputError", "GPAWUnavailableError", "PreparedGPAWInput",
     "build_optimization_target", "create_gpaw_calculator", "prepare_gpaw_input",
-    "MolecularDFTInputError", "MolecularDFTResult", "MolecularDFTSettings",
+    "MolecularDFTInputError", "MolecularDFTResult", "MolecularDFTSettings", "MolecularOrbitalChannel",
     "execute_gpaw_molecular_calculation", "molecular_spin_setup",
     "DFTExecutionResult", "DFTExecutionStatus",
     "execute_dft_calculation", "execute_gpaw", "execute_gpaw_scf",
