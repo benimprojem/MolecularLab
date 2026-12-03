@@ -152,3 +152,8 @@ projection weights and does not require a GUI or plotting library.
 - This helper prepares an input deck only. It does not launch `pw.x`, parse output, or claim a converged molecular result. The real GPAW neutral-singlet H2 smoke workflow is separate evidence and does not validate this QE adapter.
 
 The initial implementation is covered by isolated-molecule deck tests for neutral singlet, charged doublet, triplet, relaxation, parity, missing pseudopotentials and unsafe paths. Real QE execution with molecular pseudopotentials remains pending.
+
+
+## Molecular orbital eigenvalue baseline
+
+The GPAW finite-molecule result now includes one `MolecularOrbitalChannel` per spin channel, with Kohn–Sham eigenvalues and occupations in eV and the appropriate maximum occupation (2 for restricted, 1 per collinear spin channel). This is a molecular orbital energy-level dataset only: real-space orbital wavefunctions, orbital isosurfaces, atom/orbital projections, vibrational normal modes and optical transition strengths are not included in this slice. The H2 real-reference workflow serializes these channels in its JSON artifact; CI validation is pending.
