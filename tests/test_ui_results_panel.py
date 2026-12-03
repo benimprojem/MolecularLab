@@ -128,3 +128,22 @@ def test_results_panel_compares_persisted_jobs_and_only_deltas_matching_setup(tm
     assert "Si SCF 1" in report and "Si SCF 2" in report
     assert "Energy range within matching recorded setup: 0.1 eV" in report
     assert panel.tabs.currentIndex()==2
+
+
+
+def test_results_plot_supports_zoom_pan_and_reset(app):
+    panel = ResultsPanel()
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect x="10" y="10" width="380" height="180" fill="none" stroke="black"/></svg>'
+    assert panel.plot.load(svg)
+    initial_scale = panel.plot.transform().m11()
+    panel.plot.zoom_in()
+    assert panel.plot.transform().m11() > initial_scale
+    panel.plot.zoom_out()
+    assert panel.plot.transform().m11() == pytest.approx(initial_scale)
+    panel.plot.reset_view()
+    assert panel.plot.dragMode().name == "ScrollHandDrag"
+    assert panel.zoom_in_button.text() == "Zoom In"
+    assert panel.zoom_out_button.text() == "Zoom Out"
+    assert panel.reset_plot_button.text() == "Reset View"
+    panel.plot.load(b"")
+    assert panel.plot.scene().items() == []
