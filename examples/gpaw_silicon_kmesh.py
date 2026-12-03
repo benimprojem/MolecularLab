@@ -23,8 +23,7 @@ def main() -> int:
     calculator = GPAW(
         mode=PW(350),
         xc="PBE",
-        kpts=grid,
-        gamma=True,
+        kpts={"size": grid, "gamma": True},
         symmetry="off",
         nbands=8,
         txt=str(work / "gpaw-kmesh.log"),
