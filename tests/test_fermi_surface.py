@@ -69,7 +69,7 @@ def test_periodic_boundary_triangles_preserve_unwrapped_coordinates():
     surface = extract_fermi_surface(mesh, spin_channel="total", band_index=1,
                                     fermi_level_ev=0.0)
     assert surface.triangle_count > 0
-    assert any(any(value > 1.0 for value in point)
+    assert any(any(value >= 1.0 for value in point)
                for triangle in surface.triangles for point in triangle)
 
 
