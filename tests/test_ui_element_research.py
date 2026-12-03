@@ -47,3 +47,16 @@ def test_unknown_facet_filter_is_available_without_claiming_negative_chemistry()
     assert panel.element_results.rowCount() == 118
     assert panel.element_selector.count() == 118
     panel.close()
+
+
+
+def test_element_facet_details_expose_clickable_source_citations():
+    app = QApplication.instance() or QApplication([])
+    panel = MaterialDiscoveryPanel()
+    si_index = panel.element_selector.findData("Si")
+    panel.element_selector.setCurrentIndex(si_index)
+    rendered = panel.element_facet_details.toHtml()
+    assert "NIST Chemistry WebBook" in rendered
+    assert "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7803625" in rendered
+    assert "https://it.iucr.org/Ia/bz5005/" in rendered
+    panel.close()
