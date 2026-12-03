@@ -1,5 +1,12 @@
 # Molecular Lab — Project Status & Development Roadmap
 
+## MATLIB-02A — Shared silicon structure implementation (2026-12-03; CI pending)
+
+Added a reusable two-site primitive diamond-Si structure at `molecular_lab/materials/data/structures/si_diamond_primitive.json` (space group Fd-3m, reference lattice parameter 5.431 Å; IUCr/NIST reference linked in the record). Added `molecular_lab/materials/silicon.py` to load the shared file and optionally scale the lattice parameter. The QE fat-band, GPAW SCF and convergence examples now call the shared builder instead of maintaining separate geometry copies. Regression tests cover cell/site data, scaling and invalid input in `tests/test_materials_silicon_reference.py`.
+
+Commit: `4188446a74543b3d767cb21fc51f152814254597`. Actions are running; do not mark this slice complete until Python CI and real-solver workflows finish and the results are inspected. The pseudopotential remains separately supplied/managed; this structure file does not make QE fully offline by itself.
+
+
 ## Current materials-library clarification (2026-12-03)
 
 The default molecule/crystal discovery scope is **chemical bonding and practical structure relevance**, not natural occurrence. Preserve the complete 118-element periodic reference. Elements without practical bonding/structure relevance, or whose lifetimes make candidate exploration infeasible, may be classified as `reference_only` for default searches but remain accessible by explicit advanced selection. Lab-created/radioactive elements with experimentally established chemistry must not be excluded solely because they are not naturally occurring. Natural occurrence is optional provenance metadata, not a discovery eligibility gate.
