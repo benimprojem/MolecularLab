@@ -6,9 +6,9 @@
 
 ## Current verified checkpoint (2026-12-03)
 
-- Python + RDKit: **478 passed, 5 skipped** — [CI run 47011207878](https://github.com/benimprojem/MolecularLab/actions/runs/47011207878)
-- Python without RDKit: **473 passed, 10 skipped** (same matrix run)
-- Qt/OpenGL desktop smoke: **9 passed** — [CI run 47011207975](https://github.com/benimprojem/MolecularLab/actions/runs/47011207975)
+- Python + RDKit: **482 passed, 5 skipped** — [CI run 47011656925](https://github.com/benimprojem/MolecularLab/actions/runs/47011656925)
+- Python without RDKit: **477 passed, 10 skipped** (same matrix run)
+- Qt/OpenGL desktop smoke: **10 passed** — [CI run 47011656670](https://github.com/benimprojem/MolecularLab/actions/runs/47011656670)
 - New material-catalog regression coverage is included in commit `1574e95237da1a06d835797681bf6ddd104026fe`.
 
 ## UI-01 — Project workspace shell: DONE
@@ -149,11 +149,11 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 2. Then close all remaining tasks in `docs/PROJECT_STATUS.md` §6 “Next milestones after fat-band execution”, with real-solver and scientific-validation limitations clearly distinguished.
 3. Only then begin the Discovery modes workstream, including large-system workflows.
 
-Latest verification: Python + RDKit 470 passed/4 skipped; without RDKit 465 passed/9 skipped; Qt/OpenGL 7 passed; real QE silicon fat-band and GPAW silicon SCF workflows passed. See Actions runs 47007501579, 47007501582, 47007501783 and 47007502295.
+Latest verification: Python + RDKit 482 passed/5 skipped; without RDKit 477 passed/10 skipped; Qt/OpenGL 10 passed; real QE silicon fat-band and GPAW silicon SCF workflows passed. See Actions runs 47011656925, 47011656670, 47007501783 and 47007502295.
 
 
 ## MATLIB-01 independent research facets (2026-12-03; core and Qt CI verified)
 
-Implemented five independent evidence-backed facets for all 118 elements, the query API, and a Qt periodic-element browser. The browser filters by facet/status but keeps the explicit element selector populated with all 118 elements; unknown is clearly described as unreviewed rather than negative. Seeded evidence includes Si-I elemental phase and NIST H2, N2, CO2, H2O, CH4, NH3, HCl and HF molecular records. Core CI: 478 passed/5 skipped with RDKit and 473 passed/10 skipped without RDKit (run 47011207878); Qt/OpenGL: 9 passed (run 47011207975). Remaining MATLIB-01 work is source-backed evidence expansion and finer evidence typing.
+Implemented five independent evidence-backed facets for all 118 elements, the query API, and a Qt periodic-element browser. The browser filters by facet/status but keeps the explicit element selector populated with all 118 elements; unknown is clearly described as unreviewed rather than negative. Seeded evidence includes Si-I elemental phase and NIST H2, N2, CO2, H2O, CH4, NH3, HCl, HF, SO2, PH3, SiH4 and HBr molecular records. `get_research_source()` exposes source metadata; the UI renders clickable citations. Core CI: 482 passed/5 skipped with RDKit and 477 passed/10 skipped without RDKit (run 47011656925); Qt/OpenGL: 10 passed (run 47011656670). Remaining MATLIB-01 work is source-backed evidence expansion and stricter typed evidence validation.
 
 Agreed order remains: finish MATLIB-00..08 → close every remaining §6 “Next milestones after fat-band execution” item → Discovery modes (including large-system workflows).
