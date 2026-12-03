@@ -84,6 +84,33 @@ def main() -> int:
             for channel in dos.channels
         ],
         "notes": list(dos.notes),
+        "projected_dos": {
+            "format": "molecular-lab-projected-dos-reference/v1",
+            "method": pdos.method,
+            "backend_version": pdos.backend_version,
+            "fermi_level_ev": pdos.fermi_level_ev,
+            "energies_ev": list(pdos.energies_ev),
+            "records": [
+                {
+                    "atom_index": record.atom_index,
+                    "element": record.element,
+                    "shell_ordinal": record.wavefunction_index,
+                    "angular_momentum": record.angular_momentum,
+                    "spin_channel": record.spin_channel,
+                    "local_dos_states_per_ev": list(record.local_dos_states_per_ev),
+                    "components": [
+                        {
+                            "component_index": component.component_index,
+                            "component_label": component.component_label,
+                            "density_states_per_ev": list(component.density_states_per_ev),
+                        }
+                        for component in record.components
+                    ],
+                }
+                for record in pdos.records
+            ],
+            "notes": list(pdos.notes),
+        },
         "log_file": str(log),
     }
     manifest = work / "dos_reference.json"
@@ -93,6 +120,7 @@ def main() -> int:
     )
     print(f"GPAW total DOS points: {len(dos.energies_ev)}")
     print(f"Fermi level: {dos.fermi_level_ev} eV")
+    print(f"GPAW atom/orbital PDOS records: {len(pdos.records)}")
     print(f"DOS reference: {manifest}")
     return 0
 
