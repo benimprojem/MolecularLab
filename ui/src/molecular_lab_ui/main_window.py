@@ -25,6 +25,7 @@ class MainWindow(QMainWindow):
         self._loaded_structures: tuple[Path, ...] = ()
         self._thread_pool=QThreadPool(self)
         self._active_job_ids=set()
+        self._active_workers={}
         self.setWindowTitle("Molecular Lab")
         self.resize(1200, 800)
         self._build_project_explorer()
@@ -272,6 +273,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self,"Cannot run job",str(exc));return
         worker=DFTJobWorker(job_id,self._project.root,self._job_store)
         worker.signals.finished.connect(self._on_job_finished)
+        self._active_workers[job_id] = worker
         self._active_job_ids.add(job_id);self._job_panel.run_button.setEnabled(False)
         self._thread_pool.start(worker)
         self.statusBar().showMessage(f"Started {job.name} in background.")
@@ -282,21 +284,31 @@ class MainWindow(QMainWindow):
             return
         try:
             job=self._job_store.get(job_id)
-            if job.status is not JobStatus.QUEUED:
-                QMessageBox.information(
-                    self,"Cancellation unavailable",
-                    "Only queued jobs can currently be cancelled safely. Running solver processes are not force-stopped.",
+            if job.status is JobStatus.QUEUED:
+                self._job_store.transition(
+                    job_id,JobStatus.CANCELLED,stage="Cancelled before execution",
+                    error_message="Cancelled by user while queued; no solver was started.",
                 )
+                self.refresh_jobs()
+                self.statusBar().showMessage(f"Queued job {job_id} cancelled; no solver process was started.")
                 return
-            self._job_store.transition(
-                job_id,JobStatus.CANCELLED,stage="Cancelled before execution",
-                error_message="Cancelled by user while queued; no solver was started.",
-            )
+            if job.status is JobStatus.RUNNING:
+                if job.backend.strip().lower() not in ("qe", "quantum_espresso", "quantum-espresso"):
+                    QMessageBox.information(
+                        self,"Safe stop unavailable",
+                        "This running backend does not yet expose a safe interruption point. The job will continue; it will not be force-killed.",
+                    )
+                    return
+                worker = self._active_workers.get(job_id)
+                if worker is None:
+                    QMessageBox.warning(self,"Cannot stop job","The active worker handle is unavailable; no process was signalled.")
+                    return
+                worker.cancel()
+                self.statusBar().showMessage(f"Stop requested for QE job {job_id}; waiting for process-tree shutdown.")
+                return
+            QMessageBox.information(self,"Cancellation unavailable","Only queued or currently running QE jobs can be cancelled.")
         except (KeyError,ValueError) as exc:
             QMessageBox.warning(self,"Cannot cancel job",str(exc))
-            return
-        self.refresh_jobs()
-        self.statusBar().showMessage(f"Queued job {job_id} cancelled; no solver process was started.")
 
     def _compare_selected_jobs(self,job_ids):
         if self._job_store is None or self._project is None:
@@ -324,7 +336,7 @@ class MainWindow(QMainWindow):
         self._results_dock.raise_()
 
     def _on_job_finished(self,job_id,succeeded,message):
-        self._active_job_ids.discard(job_id);self._job_panel.run_button.setEnabled(True);self.refresh_jobs()
+        self._active_job_ids.discard(job_id);self._active_workers.pop(job_id, None);self._job_panel.run_button.setEnabled(True);self.refresh_jobs()
         self.statusBar().showMessage(f"Job {job_id}: {'succeeded' if succeeded else 'failed'} — {message}")
 
     def refresh_jobs(self):
