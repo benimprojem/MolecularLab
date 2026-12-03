@@ -1,0 +1,56 @@
+{
+  "format": "molecular-lab-crystal/v1",
+  "structure_id": "zinc-hcp",
+  "lattice_vectors_angstrom": [
+    [
+      2.6648,
+      0,
+      0
+    ],
+    [
+      -1.3324,
+      2.307784496004772,
+      0
+    ],
+    [
+      0,
+      0,
+      4.9467
+    ]
+  ],
+  "periodic_boundary_conditions": [
+    true,
+    true,
+    true
+  ],
+  "sites": [
+    {
+      "site_id": "Zn1",
+      "element": "Zn",
+      "fractional_coordinates": [
+        0.3333333333333333,
+        0.6666666666666666,
+        0.25
+      ],
+      "occupancy": 1
+    },
+    {
+      "site_id": "Zn2",
+      "element": "Zn",
+      "fractional_coordinates": [
+        0.6666666666666666,
+        0.3333333333333333,
+        0.75
+      ],
+      "occupancy": 1
+    }
+  ],
+  "space_group": "P63/mmc (No. 194)",
+  "source": "Crystallography Open Database (COD) 9008522; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008522.cif.",
+  "notes": [
+    "zinc; hexagonal close-packed. Lattice constants are transcribed from the cited COD record; temperature is not specified in COD record.",
+    "Normalized to a complete conventional P1-expanded cell for atomistic calculations; fractional coordinates are in the conventional unit cell.",
+    "COD data are public domain (CC0); preserve the COD record ID and original Wyckoff attribution. See https://www.crystallography.net/cod/ and https://creativecommons.org/publicdomain/zero/1.0/.",
+    "Reference structure, not a relaxed result. Recheck phase stability and temperature/pressure conditions before production calculations."
+  ]
+}
