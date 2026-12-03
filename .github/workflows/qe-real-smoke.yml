@@ -56,9 +56,17 @@ jobs:
           missing = [item for item in required if item not in raw]
           if missing:
               raise SystemExit(f"Downloaded file is not the expected Si PBE USPP UPF: {missing}")
-          print("UPF bytes:", p.stat().st_size)
-          print("UPF SHA256:", hashlib.sha256(p.read_bytes()).hexdigest())
-          print("UPF header validation: PASS")
+          expected_size = 1299382
+          expected_sha256 = "ae3aefd0811f9499dbc4a72f1f9ae02ef4fc7f3568bf6f559b68668719c69e2b"
+          actual_size = p.stat().st_size
+          actual_sha256 = hashlib.sha256(p.read_bytes()).hexdigest()
+          if actual_size != expected_size or actual_sha256 != expected_sha256:
+              raise SystemExit(
+                  f"UPF identity mismatch: size={actual_size}, sha256={actual_sha256}"
+              )
+          print("UPF bytes:", actual_size)
+          print("UPF SHA256:", actual_sha256)
+          print("UPF header and pinned identity validation: PASS")
           PY
 
       - name: Run real QE SCF, bands, projections and fat-band pipeline
