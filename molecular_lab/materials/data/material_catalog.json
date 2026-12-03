@@ -40,7 +40,19 @@
       },
       "evidence": "literature",
       "source": "Diamond-cubic Si-I primitive cell. Room-temperature cubic lattice parameter rounded to 5.431 Å; crystallographic reference: IUCr, Bragg crystal monochromators, Table 1, citing NIST 2018; https://it.iucr.org/Ia/bz5005/",
-      "notes": "class=elemental solid; phase=diamond-cubic Si-I; space_group=Fd-3m (No. 227); license=project-authored structure data under repository license; cited IUCr source; conditions=Room-temperature lattice reference rounded to 5.431 Å; primitive cell. Project-authored structure file; IUCr/NIST crystallographic reference cited. QE PBE USPP is a separate GPL-2.0-or-later asset."
+      "notes": "class=elemental solid; phase=diamond-cubic Si-I; space_group=Fd-3m (No. 227); license=project-authored structure data under repository license; cited IUCr source; conditions=Room-temperature lattice reference rounded to 5.431 Å; primitive cell. Project-authored structure file; IUCr/NIST crystallographic reference cited. QE PBE USPP is a separate GPL-2.0-or-later asset.",
+      "material_class": "elemental solid",
+      "phase": "diamond-cubic Si-I",
+      "structure_type": "diamond_cubic",
+      "space_group": "Fd-3m (No. 227)",
+      "tags": [
+        "elemental",
+        "semiconductor",
+        "diamond-cubic",
+        "silicon"
+      ],
+      "license": "project-authored structure data under repository license",
+      "conditions": "Room-temperature lattice reference rounded to 5.431 Å"
     },
     {
       "material_id": "fe-alpha-bcc",
@@ -81,7 +93,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008536; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008536.cif.",
-      "notes": "class=elemental metal; phase=alpha iron / ferrite; space_group=Im-3m (No. 229); license=CC0-1.0 COD data; conditions=BCC alpha phase. Historical COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=elemental metal; phase=alpha iron / ferrite; space_group=Im-3m (No. 229); license=CC0-1.0 COD data; conditions=BCC alpha phase. Historical COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "elemental metal",
+      "phase": "alpha iron / ferrite",
+      "structure_type": "body_centered_cubic",
+      "space_group": "Im-3m (No. 229)",
+      "tags": [
+        "elemental",
+        "metal",
+        "bcc",
+        "iron"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "BCC alpha phase. Historical COD record does not state measurement temperature"
     },
     {
       "material_id": "al-fcc",
@@ -122,7 +146,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008460; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008460.cif.",
-      "notes": "class=elemental metal; phase=aluminium; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=elemental metal; phase=aluminium; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "elemental metal",
+      "phase": "aluminium",
+      "structure_type": "face_centered_cubic",
+      "space_group": "Fm-3m (No. 225)",
+      "tags": [
+        "elemental",
+        "metal",
+        "fcc",
+        "aluminium"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "FCC phase. Historical COD record does not state measurement temperature"
     },
     {
       "material_id": "cu-fcc",
@@ -163,7 +199,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008468; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008468.cif.",
-      "notes": "class=elemental metal; phase=copper; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=elemental metal; phase=copper; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "elemental metal",
+      "phase": "copper",
+      "structure_type": "face_centered_cubic",
+      "space_group": "Fm-3m (No. 225)",
+      "tags": [
+        "elemental",
+        "metal",
+        "fcc",
+        "copper"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "FCC phase. Historical COD record does not state measurement temperature"
     },
     {
       "material_id": "mg-hcp",
@@ -204,7 +252,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008506; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008506.cif.",
-      "notes": "class=elemental metal; phase=magnesium; space_group=P63/mmc (No. 194); license=CC0-1.0 COD data; conditions=HCP phase. Historical COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=elemental metal; phase=magnesium; space_group=P63/mmc (No. 194); license=CC0-1.0 COD data; conditions=HCP phase. Historical COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "elemental metal",
+      "phase": "magnesium",
+      "structure_type": "hexagonal_close_packed",
+      "space_group": "P63/mmc (No. 194)",
+      "tags": [
+        "elemental",
+        "metal",
+        "hcp",
+        "magnesium"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "HCP phase. Historical COD record does not state measurement temperature"
     },
     {
       "material_id": "zn-hcp",
@@ -245,7 +305,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008522; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008522.cif.",
-      "notes": "class=elemental metal; phase=zinc; space_group=P63/mmc (No. 194); license=CC0-1.0 COD data; conditions=HCP phase. Historical COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=elemental metal; phase=zinc; space_group=P63/mmc (No. 194); license=CC0-1.0 COD data; conditions=HCP phase. Historical COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "elemental metal",
+      "phase": "zinc",
+      "structure_type": "hexagonal_close_packed",
+      "space_group": "P63/mmc (No. 194)",
+      "tags": [
+        "elemental",
+        "metal",
+        "hcp",
+        "zinc"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "HCP phase. Historical COD record does not state measurement temperature"
     },
     {
       "material_id": "au-fcc",
@@ -286,7 +358,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008463; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008463.cif.",
-      "notes": "class=elemental metal; phase=gold; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=elemental metal; phase=gold; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "elemental metal",
+      "phase": "gold",
+      "structure_type": "face_centered_cubic",
+      "space_group": "Fm-3m (No. 225)",
+      "tags": [
+        "elemental",
+        "metal",
+        "fcc",
+        "gold"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "FCC phase. Historical COD record does not state measurement temperature"
     },
     {
       "material_id": "ag-fcc",
@@ -327,7 +411,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008459; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008459.cif.",
-      "notes": "class=elemental metal; phase=silver; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=elemental metal; phase=silver; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=FCC phase. Historical COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "elemental metal",
+      "phase": "silver",
+      "structure_type": "face_centered_cubic",
+      "space_group": "Fm-3m (No. 225)",
+      "tags": [
+        "elemental",
+        "metal",
+        "fcc",
+        "silver"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "FCC phase. Historical COD record does not state measurement temperature"
     },
     {
       "material_id": "c-diamond",
@@ -368,7 +464,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008564; original structure record: Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963). COD record: https://www.crystallography.net/cod/9008564.cif.",
-      "notes": "class=elemental solid; phase=diamond allotrope; space_group=Fd-3m (No. 227); license=CC0-1.0 COD data; conditions=Diamond-cubic carbon allotrope. Historical COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=elemental solid; phase=diamond allotrope; space_group=Fd-3m (No. 227); license=CC0-1.0 COD data; conditions=Diamond-cubic carbon allotrope. Historical COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "elemental solid",
+      "phase": "diamond allotrope",
+      "structure_type": "diamond_cubic",
+      "space_group": "Fd-3m (No. 227)",
+      "tags": [
+        "elemental",
+        "nonmetal",
+        "diamond-cubic",
+        "carbon"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "Diamond-cubic carbon allotrope. Historical COD record does not state measurement temperature"
     },
     {
       "material_id": "nacl-halite",
@@ -410,7 +518,20 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008678; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008678.cif.",
-      "notes": "class=ionic mineral / halide; phase=halite; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=Rock-salt structure. COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=ionic mineral / halide; phase=halite; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=Rock-salt structure. COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "ionic mineral / halide",
+      "phase": "halite",
+      "structure_type": "rock_salt",
+      "space_group": "Fm-3m (No. 225)",
+      "tags": [
+        "compound",
+        "ionic",
+        "halide",
+        "mineral",
+        "rock-salt"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "Rock-salt structure. COD record does not state measurement temperature"
     },
     {
       "material_id": "mgo-periclase",
@@ -452,7 +573,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008671; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008671.cif.",
-      "notes": "class=oxide mineral; phase=periclase; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=Rock-salt structure. COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=oxide mineral; phase=periclase; space_group=Fm-3m (No. 225); license=CC0-1.0 COD data; conditions=Rock-salt structure. COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "oxide mineral",
+      "phase": "periclase",
+      "structure_type": "rock_salt",
+      "space_group": "Fm-3m (No. 225)",
+      "tags": [
+        "compound",
+        "oxide",
+        "mineral",
+        "rock-salt"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "Rock-salt structure. COD record does not state measurement temperature"
     },
     {
       "material_id": "zns-sphalerite",
@@ -494,7 +627,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9000107; Skinner, B. J., Unit-cell edges of natural and synthetic sphalerites, American Mineralogist 46 (1961), 1399–1411. COD record: https://www.crystallography.net/cod/9000107.cif.",
-      "notes": "class=sulfide mineral; phase=sphalerite; space_group=F-43m (No. 216); license=CC0-1.0 COD data; conditions=Zinc-blende structure; COD record identifies a synthetic sample; CC0 structure data."
+      "notes": "class=sulfide mineral; phase=sphalerite; space_group=F-43m (No. 216); license=CC0-1.0 COD data; conditions=Zinc-blende structure; COD record identifies a synthetic sample; CC0 structure data.",
+      "material_class": "sulfide mineral",
+      "phase": "sphalerite",
+      "structure_type": "zinc_blende",
+      "space_group": "F-43m (No. 216)",
+      "tags": [
+        "compound",
+        "sulfide",
+        "mineral",
+        "zinc-blende"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "Zinc-blende structure"
     },
     {
       "material_id": "gaas-zincblende",
@@ -536,7 +681,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9008845; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 85–237. COD record: https://www.crystallography.net/cod/9008845.cif.",
-      "notes": "class=semiconductor; phase=gallium arsenide; space_group=F-43m (No. 216); license=CC0-1.0 COD data; conditions=Zinc-blende semiconductor reference structure. COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=semiconductor; phase=gallium arsenide; space_group=F-43m (No. 216); license=CC0-1.0 COD data; conditions=Zinc-blende semiconductor reference structure. COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "semiconductor",
+      "phase": "gallium arsenide",
+      "structure_type": "zinc_blende",
+      "space_group": "F-43m (No. 216)",
+      "tags": [
+        "compound",
+        "semiconductor",
+        "zinc-blende",
+        "III-V"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "Zinc-blende semiconductor reference structure. COD record does not state measurement temperature"
     },
     {
       "material_id": "tio2-rutile",
@@ -578,7 +735,19 @@
       },
       "evidence": "literature",
       "source": "Crystallography Open Database (COD) 9009083; Wyckoff, R. W. G., Crystal Structures, 2nd ed., vol. 1, Interscience Publishers (1963), pp. 239–444. COD record: https://www.crystallography.net/cod/9009083.cif.",
-      "notes": "class=oxide mineral; phase=rutile; space_group=P42/mnm (No. 136); license=CC0-1.0 COD data; conditions=Rutile tetragonal structure. COD record does not state measurement temperature; CC0 structure data."
+      "notes": "class=oxide mineral; phase=rutile; space_group=P42/mnm (No. 136); license=CC0-1.0 COD data; conditions=Rutile tetragonal structure. COD record does not state measurement temperature; CC0 structure data.",
+      "material_class": "oxide mineral",
+      "phase": "rutile",
+      "structure_type": "rutile",
+      "space_group": "P42/mnm (No. 136)",
+      "tags": [
+        "compound",
+        "oxide",
+        "mineral",
+        "rutile"
+      ],
+      "license": "CC0-1.0",
+      "conditions": "Rutile tetragonal structure. COD record does not state measurement temperature"
     }
   ]
 }
