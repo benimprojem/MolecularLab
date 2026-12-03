@@ -94,14 +94,37 @@ def main() -> int:
         backend_version=gpaw.__version__,
     )
 
+    channel_name = channels[0]["spin_channel"]
     interpolation_samples = []
     for point in ((0.0, 0.0, 0.0), (0.125, 0.125, 0.125), (0.5, 0.5, 0.5)):
         interpolation_samples.append({
             "fractional_kpoint": list(point),
             "band_1_energy_ev": interpolate_band_energy(
-                mesh, point, spin_channel=channels[0]["spin_channel"], band_index=1
+                mesh, point, spin_channel=channel_name, band_index=1
             ),
         })
+
+    # A mesh vertex must reproduce the solver's raw eigenvalue exactly.
+    node = (0.25, 0.25, 0.25)
+    node_index = indexed[(1, 1, 1)]
+    raw_node_energy = float(calculator.get_eigenvalues(kpt=node_index, spin=0)[0])
+    interpolated_node_energy = interpolate_band_energy(
+        mesh, node, spin_channel=channel_name, band_index=1
+    )
+    if not math.isclose(raw_node_energy, interpolated_node_energy, rel_tol=0.0, abs_tol=1e-10):
+        raise RuntimeError("Trilinear interpolation does not reproduce a GPAW mesh vertex")
+
+    # Periodically equivalent points must evaluate to the same interpolated value.
+    boundary_point = (0.0625, 0.125, 0.1875)
+    wrapped_point = (1.0625, -0.875, 2.1875)
+    boundary_energy = interpolate_band_energy(
+        mesh, boundary_point, spin_channel=channel_name, band_index=1
+    )
+    wrapped_energy = interpolate_band_energy(
+        mesh, wrapped_point, spin_channel=channel_name, band_index=1
+    )
+    if not math.isclose(boundary_energy, wrapped_energy, rel_tol=0.0, abs_tol=1e-10):
+        raise RuntimeError("Periodic interpolation failed for equivalent reciprocal coordinates")
 
     payload = {
         "format": "molecular-lab-band-mesh-reference/v1",
@@ -131,6 +154,18 @@ def main() -> int:
             for item in channels
         ],
         "interpolation_samples": interpolation_samples,
+        "grid_vertex_check": {
+            "fractional_kpoint": list(node),
+            "raw_gpaw_energy_ev": raw_node_energy,
+            "interpolated_energy_ev": interpolated_node_energy,
+            "absolute_error_ev": abs(raw_node_energy - interpolated_node_energy),
+        },
+        "periodic_boundary_check": {
+            "fractional_kpoint": list(boundary_point),
+            "equivalent_wrapped_kpoint": list(wrapped_point),
+            "energy_ev": boundary_energy,
+            "absolute_error_ev": abs(boundary_energy - wrapped_energy),
+        },
         "notes": [
             "Smoke-level full-zone sampling and trilinear interpolation reference.",
             "This is not a k-mesh convergence study or a validated Fermi surface.",
