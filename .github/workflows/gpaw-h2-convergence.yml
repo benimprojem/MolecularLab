@@ -1,0 +1,51 @@
+name: GPAW H2 basis and vacuum convergence
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gpaw-h2-convergence.yml"
+      - "examples/gpaw_h2_basis_vacuum_convergence.py"
+      - "molecular_lab/calculations/molecular_dft.py"
+      - "molecular_lab/structures/**"
+
+jobs:
+  h2-basis-vacuum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Install numerical build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gfortran libblas-dev liblapack-dev libxc-dev
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install GPAW and official PAW setup data
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy ase gpaw gpaw-data
+          python -m pip install --no-deps -e .
+          gpaw info
+
+      - name: Run H2 basis/vacuum sensitivity series
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: python examples/gpaw_h2_basis_vacuum_convergence.py
+
+      - name: Upload convergence logs and summary
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gpaw-h2-basis-vacuum-convergence
+          path: calculations/gpaw-h2-basis-vacuum/
+          if-no-files-found: warn
+          retention-days: 30
