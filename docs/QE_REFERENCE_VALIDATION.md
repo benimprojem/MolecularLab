@@ -105,8 +105,7 @@ will run successfully or that the pseudopotential is scientifically suitable.
 ## 7. Reproducible reference input supplied by the project
 
 A real-solver CI workflow is available at `.github/workflows/qe-real-smoke.yml`.
-It downloads the silicon UPF at run time (the large pseudopotential is not
-committed to the source repository) and validates the UPF header before QE is
+It downloads the silicon UPF at run time (the pseudopotential is committed as a separately licensed data asset) and validates the UPF header before QE is
 started.
 
 Pinned reference file:
@@ -124,9 +123,9 @@ Verified file identity: 1,299,382 bytes; SHA-256
 `ae3aefd0811f9499dbc4a72f1f9ae02ef4fc7f3568bf6f559b68668719c69e2b`.
 The same provenance is stored in
 `molecular_lab/materials/data/pseudopotentials/si_pbe_sssp_1.3.0.json` and
-checked by `tests/test_materials_pseudopotential_manifest.py`. The UPF is still
-not bundled, so this exact QE reference workflow still requires the file to be
-provisioned locally for offline use. The short 4x4x4 SCF mesh and Γ-X-L-Γ path are deliberately
+checked by `tests/test_materials_pseudopotential_manifest.py`. The UPF is bundled in the repository with its GPL-2.0-or-later license text and
+third-party notice. The real QE 7.6 workflow validates the local file and runs
+without downloading the scientific input. The short 4x4x4 SCF mesh and Γ-X-L-Γ path are deliberately
 smoke-test settings, not converged production parameters. The run must still
 be followed by cutoff and k-point convergence tests before scientific use.
 
