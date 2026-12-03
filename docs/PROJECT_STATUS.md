@@ -1,15 +1,18 @@
 # CURRENT HAND-OFF — 2026-12-03
 
-**Current phase:** §6 “Next milestones after fat-band execution” is closed at the agreed prototype/real-smoke scope. The comprehensive inventory and prioritized next roadmap are in [PROJECT_AUDIT_2026-12-03.md](PROJECT_AUDIT_2026-12-03.md).
+**Current phase:** §6 “Next milestones after fat-band execution” is closed at the agreed prototype/real-smoke scope. The comprehensive project inventory and prioritized roadmap are in [PROJECT_AUDIT_2026-12-03.md](PROJECT_AUDIT_2026-12-03.md).
 
-**Latest validation:**
-- Python + RDKit: **585 passed, 6 skipped**; without RDKit: **571 passed, 12 skipped** ([run 47185151848](https://github.com/benimprojem/MolecularLab/actions/runs/47185151848)).
-- Qt/OpenGL smoke: **10 passed** ([run 47185120534](https://github.com/benimprojem/MolecularLab/actions/runs/47185120534)).
-- Real QE 7.6 triplet O2: passed, SCF/BFGS converged, O–O 1.22161650 Å, total moment 2.00 μB, max force 0.00231965 eV/Å ([run 47182688079](https://github.com/benimprojem/MolecularLab/actions/runs/47182688079), artifact 15765018001).
-- The O PAW pseudopotential checksum is pinned in .github/workflows/qe-real-smoke.yml; its verification rerun is [47184981797](https://github.com/benimprojem/MolecularLab/actions/runs/47184981797).
-- QE/GPAW silicon, GPAW alpha-Fe, QE H2, GPAW H2 vibration and Na2 TDDFT real smoke references are recorded below and in docs/MOLECULAR_DFT.md.
+**P0 — CI/package hygiene: complete.** Actions runtimes were upgraded; core/UI wheel build and installed package-data checks pass. The current Python baseline is 586 passed/6 skipped with RDKit and 572 passed/12 skipped without RDKit. The latest completed test run is [47196664691](https://github.com/benimprojem/MolecularLab/actions/runs/47196664691).
 
-**P0 CI/package hygiene: complete.** GitHub Actions were upgraded to current Node 24-compatible major versions (checkout v5, setup-python v6, upload-artifact v6). The Python test workflow now builds and installs the core wheel, verifies bundled JSON package data from the installed wheel, and builds the optional UI wheel. Both matrix jobs passed on run [47189674185](https://github.com/benimprojem/MolecularLab/actions/runs/47189674185): with RDKit 585 passed/6 skipped; without RDKit 571 passed/12 skipped. Core wheel build/install, bundled-data verification and UI wheel build all passed in both jobs. The checksum-pinned QE rerun also passed: [47184981797](https://github.com/benimprojem/MolecularLab/actions/runs/47184981797).\n\n**Next action:** begin P1 end-to-end UI workflows and job execution reliability in the project audit order. Deferred scientific and production features must remain explicitly marked deferred; do not redo completed MATLIB, silicon electronic-structure, or molecular smoke workflows without a specific defect or convergence requirement.
+**P1 — user-facing workflow progress:**
+- Material Discovery now previews structures, inspects verified recipes and imports selected structures into the active project/Calculation Setup without auto-running them. Repeat import is idempotent. Qt/OpenGL smoke passed: [47196664800](https://github.com/benimprojem/MolecularLab/actions/runs/47196664800).
+- QE SCF/RELAX/VC_RELAX can be safely stopped as a process tree; cancelled state/logs are persisted. One concurrent DFT job is allowed as a conservative resource limit. GPAW mid-run interruption, checkpoint/restart and configurable CPU/memory budgets remain open.
+- Real neutral H2 references exist for GPAW and QE. Their relaxed bond lengths differ by 0.02729240 Å; the methods/basis/vacuum differ, so this is diagnostic only. Absolute energies are not comparable across PAW/USPP references.
+- New fixed-geometry H2 sensitivity series are running: GPAW LCAO DZP/TZDP × 5/8/11 Å vacuum [47197311601](https://github.com/benimprojem/MolecularLab/actions/runs/47197311601), and QE 60/221, 80/320, 100/400 Ry plus 8/10/12 Å vacuum [47197474975](https://github.com/benimprojem/MolecularLab/actions/runs/47197474975). Do not mark convergence complete until artifacts are inspected.
+
+**Next actions:** inspect both H2 convergence artifacts and evaluate adjacent energy changes; then perform the metallic full-zone/Fermi-surface real reference and 3-D UI validation. Keep spinor projections, overlap tracking, calibrated IR/optical response, defect energetics and large-system discovery explicitly deferred until independently validated.
+
+**Do not repeat:** completed MATLIB-00..08 baseline, silicon QE/GPAW smoke and convergence references, collinear QE fat bands, GPAW silicon DOS/BANDS/PDOS, H2/O2/Na2 smoke references, or the completed Material Discovery hand-off. Reopen only for a specific defect or new convergence requirement.
 
 ---
 
