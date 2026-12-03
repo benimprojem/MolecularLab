@@ -18,13 +18,13 @@ MATLIB-02A shared silicon structure/loader and example reuse are implemented and
 
 # Molecular Lab — Project Status & Development Roadmap
 
-## MATLIB-01 — Independent element research facets (2026-12-03; CI pending)
+## MATLIB-01 — Independent element research facets (2026-12-03; CI verified)
 
 Implemented a versioned facet dataset at `molecular_lab/chemistry/data/element_research_facets.json`, with five independent facets for every one of the 118 elements: molecular bonding, elemental phase, compound crystal roles, coordination/complex chemistry, and special conditions. Each facet uses `unknown`, `supported`, `condition_dependent`, or `not_supported`. Unknown is explicitly not a negative claim; non-unknown states require a cited evidence record. Facets are independent, non-exclusive, and never restrict explicit element selection.
 
-Only the bundled Si-I diamond-cubic elemental structure is seeded as a positive evidence record at this stage. Other element/facet combinations intentionally remain unknown until reviewed against sources; starter-set membership is not scientific evidence.
+Seeded positive evidence currently includes Si-I diamond-cubic elemental phase (IUCr) and NIST molecular-species records H2, N2, CO2, H2O, CH4, NH3, HCl and HF, supporting molecular-bonding facets for H, N, C, O, Cl and F. All other element/facet combinations intentionally remain unknown until reviewed against sources; starter-set membership is not scientific evidence.
 
-Added `molecular_lab/chemistry/research_facets.py` and exported APIs: `research_facet_names()`, `get_element_research_facets(symbol)`, `get_elements_by_research_facet(facet, statuses=...)`, and `get_research_facet_definitions()`. Added `tests/test_chemistry_research_facets.py` for coverage, evidence, independence, unknown semantics and defensive copies. Commits: dataset `ca707144d67c53a70ad15d044eec9fd01d5ea318`, API `7955dc2e27b239cb590d96777bf6f4c2b7434814`, tests `83ba65ff1ae96362f218f2d00fd64bd5be6ac2e9`, exports `81d31ce1a6e4c38d926e3f5fedf61d17ac9a68bb`. CI is pending; MATLIB-01 remains open.
+Added `molecular_lab/chemistry/research_facets.py` and exported APIs: `research_facet_names()`, `get_element_research_facets(symbol)`, `get_elements_by_research_facet(facet, statuses=...)`, and `get_research_facet_definitions()`. Added `tests/test_chemistry_research_facets.py` for coverage, evidence, independence, unknown semantics and defensive copies. Commits: dataset `ca707144d67c53a70ad15d044eec9fd01d5ea318`, API `7955dc2e27b239cb590d96777bf6f4c2b7434814`, tests `83ba65ff1ae96362f218f2d00fd64bd5be6ac2e9`, exports `81d31ce1a6e4c38d926e3f5fedf61d17ac9a68bb`. The expanded data/API/tests passed CI: 478 passed, 4 skipped with RDKit and 473 passed, 9 skipped without RDKit (run 47009386243); Qt/OpenGL smoke passed 7 tests (run 47009386209). MATLIB-01 remains open for broader evidence review and facet-aware UI/search integration.
 
 ## MATLIB-02A — Shared silicon structure implementation (verified)
 
