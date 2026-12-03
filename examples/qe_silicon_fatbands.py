@@ -138,7 +138,6 @@ def main() -> int:
         pseudopotentials={"Si": pseudo},
         requested_outputs=(DFTOutput.FAT_BAND_STRUCTURE,),
         band_path=band_path,
-        qe_band_overlap_tracking=True,
         notes="Silicon QE fat-band smoke test; convergence must be assessed separately.",
     )
 
