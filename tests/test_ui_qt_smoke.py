@@ -198,3 +198,29 @@ def test_cancel_queued_job_without_starting_solver(tmp_path):
     assert "no solver was started" in window._job_store.get(job.job_id).error_message
     assert not Path(job.working_directory).exists()
     window.close()
+
+
+
+def test_material_discovery_candidate_hands_off_structure_to_calculation_setup(tmp_path):
+    from molecular_lab_ui.project import initialize_project
+    project_root = tmp_path / "material-handoff"
+    project_root.mkdir()
+    initialize_project(project_root, "Material hand-off")
+    window = MainWindow()
+    window._activate_project(project_root)
+
+    panel = window._material_discovery
+    row = next(
+        index for index, candidate in enumerate(panel._visible)
+        if candidate.material_id == "si-diamond-i"
+    )
+    panel.table.setCurrentCell(row, 0)
+    assert panel.use_structure_button.isEnabled()
+    panel.use_structure_button.click()
+
+    assert len(window._project.structure_files) == 1
+    selected = Path(window._structure_panel.selector.currentData())
+    assert selected.is_file()
+    assert selected.parent == project_root / "structures"
+    assert window._calculation_setup._structure.structure_id == "silicon-diamond-primitive"
+    window.close()
