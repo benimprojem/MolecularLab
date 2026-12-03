@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import sqrt
+from math import isfinite, sqrt
 
 from molecular_lab.materials.kpoint_mesh import BandStructureMesh
 
@@ -106,10 +106,11 @@ def calculate_effective_mass(
         ("extremum_tolerance_ev", extremum_tolerance_ev),
         ("curvature_tolerance_ev_angstrom2", curvature_tolerance_ev_angstrom2),
     ):
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not isfinite(value) or value < 0):
             raise ValueError(f"{name} must be finite and non-negative")
-    if band_index < 1 or isinstance(band_index, bool):
-        raise ValueError("band_index is one-based and must be positive")
+    if isinstance(band_index, bool) or not isinstance(band_index, int) or band_index < 1:
+        raise ValueError("band_index is one-based and must be a positive integer")
     if len(mesh_index) != 3:
         raise ValueError("mesh_index must contain three zero-based indices")
     i, j, k = mesh_index
