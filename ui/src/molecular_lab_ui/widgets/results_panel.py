@@ -4,8 +4,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from PySide6.QtSvgWidgets import QSvgWidget
-from PySide6.QtWidgets import QLabel, QTabWidget, QTextEdit, QVBoxLayout, QWidget
+from PySide6.QtCore import QByteArray, Qt
+from PySide6.QtGui import QPainter
+from PySide6.QtSvg import QSvgRenderer
+from PySide6.QtSvgWidgets import QGraphicsSvgItem
+from PySide6.QtWidgets import (
+    QGraphicsScene, QGraphicsView, QHBoxLayout, QLabel, QPushButton,
+    QTabWidget, QTextEdit, QVBoxLayout, QWidget,
+)
 
 from molecular_lab.calculations.result_artifacts import read_electronic_structure_artifact
 from molecular_lab.calculations.dft_settings import BandPath, BandPathPoint
@@ -18,6 +24,60 @@ from molecular_lab.calculations.electronic_structure_svg import (
 from molecular_lab.materials.electronic_structure import (
     BandStructureData, DensityOfStatesData, ProjectedDensityOfStatesData,
 )
+
+
+class InteractiveSvgView(QGraphicsView):
+    """SVG plot viewer with mouse-wheel zoom and drag-to-pan interaction."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._renderer = None
+        self._item = None
+        self.setScene(QGraphicsScene(self))
+        self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
+        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
+        self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
+        self.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+    def load(self, data: bytes) -> bool:
+        self.scene().clear()
+        self._renderer = None
+        self._item = None
+        if not data:
+            self.resetTransform()
+            return False
+        renderer = QSvgRenderer(QByteArray(data), self)
+        if not renderer.isValid():
+            self.resetTransform()
+            return False
+        item = QGraphicsSvgItem()
+        item.setSharedRenderer(renderer)
+        self._renderer = renderer
+        self._item = item
+        self.scene().addItem(item)
+        self.scene().setSceneRect(item.boundingRect())
+        self.reset_view()
+        return True
+
+    def zoom_in(self):
+        self.scale(1.2, 1.2)
+
+    def zoom_out(self):
+        self.scale(1 / 1.2, 1 / 1.2)
+
+    def reset_view(self):
+        bounds = self.scene().sceneRect()
+        if not bounds.isEmpty():
+            self.fitInView(bounds, Qt.AspectRatioMode.KeepAspectRatio)
+        else:
+            self.resetTransform()
+
+    def wheelEvent(self, event):
+        if event.angleDelta().y() > 0:
+            self.zoom_in()
+        elif event.angleDelta().y() < 0:
+            self.zoom_out()
+        event.accept()
 
 
 class ResultsPanel(QWidget):
@@ -38,7 +98,19 @@ class ResultsPanel(QWidget):
         plot_layout = QVBoxLayout(plot_page)
         self.plot_status = QLabel("No band/DOS/PDOS artifact is attached to this job.")
         plot_layout.addWidget(self.plot_status)
-        self.plot = QSvgWidget()
+        controls = QHBoxLayout()
+        self.zoom_in_button = QPushButton("Zoom In")
+        self.zoom_out_button = QPushButton("Zoom Out")
+        self.reset_plot_button = QPushButton("Reset View")
+        self.zoom_in_button.clicked.connect(self.plot_zoom_in)
+        self.zoom_out_button.clicked.connect(self.plot_zoom_out)
+        self.reset_plot_button.clicked.connect(self.plot_reset_view)
+        controls.addWidget(self.zoom_in_button)
+        controls.addWidget(self.zoom_out_button)
+        controls.addWidget(self.reset_plot_button)
+        controls.addStretch(1)
+        plot_layout.addLayout(controls)
+        self.plot = InteractiveSvgView()
         plot_layout.addWidget(self.plot, stretch=1)
         self.tabs.addTab(plot_page, "Plot")
         self.comparison = QTextEdit()
@@ -46,6 +118,15 @@ class ResultsPanel(QWidget):
         self.comparison.setPlaceholderText("Select two or more jobs in the Jobs panel and choose Compare Selected Results.")
         self.tabs.addTab(self.comparison, "Comparison")
         layout.addWidget(self.tabs)
+
+    def plot_zoom_in(self):
+        self.plot.zoom_in()
+
+    def plot_zoom_out(self):
+        self.plot.zoom_out()
+
+    def plot_reset_view(self):
+        self.plot.reset_view()
 
     def clear_result(self, message: str = "No result selected.") -> None:
         self.heading.setText(message)
