@@ -11,8 +11,8 @@ Keep the scientific reference data needed by the project in the repository so ro
 
 ## Scope and data policy
 
-- Include every element documented as occurring naturally on Earth, including trace/radioactive occurrence where evidence supports it. The initial element reference is expected to cover Z=1–94; Tc, Pm, Np and Pu must be classified as trace/decay-produced rather than falsely excluded or treated as abundant. Record the occurrence class and source, not just a boolean.
-- Do not add Z=95–118 to the natural-occurrence catalog merely because they are recognized elements. Keep synthetic/short-lived elements in an optional full periodic-table reference later if useful.
+- Include every element with a documented natural occurrence, including trace/radioactive occurrence, and explicitly represent reported-but-unconfirmed possibilities. The commonly cited baseline is Z=1–94, but do not treat that boundary as a simplistic boolean: Tc, Pm, Np and Pu require trace/decay-produced classifications, while higher transuranics may have possible-but-unconfirmed trace reports.
+- Retain the existing 118 element identity records, but classify natural occurrence independently with evidence statuses such as `confirmed_natural`, `trace_natural`, `possible_unconfirmed`, and `no_natural_occurrence_documented`. Do not claim an element is naturally present merely because it is recognized; do not silently equate `not documented` with a proof of absolute absence.
 - Element records and material records are different data types. An element entry does not imply that a stable elemental crystal structure exists under ambient conditions.
 - Every structure is a standalone, versioned file in the repository with stable ID, composition, phase/polymorph, cell and atomic coordinates, units, source/reference, license, provenance, and validation status.
 - Every property carries value, unit, method/conditions where applicable, evidence level, source citation, and uncertainty or range when available. Unknown is null/absent, never fabricated.
@@ -29,9 +29,9 @@ Keep the scientific reference data needed by the project in the repository so ro
 - Keep existing examples/folders; do not remove or overwrite working examples.
 
 ### MATLIB-01 — Natural element reference
-- Add a bundled element table covering the declared natural-occurrence scope (target Z=1–94, with occurrence classes and notes).
+- Extend the existing 118 identity records with a source-backed natural-occurrence status/class and notes. The natural baseline targets Z=1–94, but trace/possible statuses must be explicit and reviewed; preserve uncertainty rather than forcing an unsupported cutoff.
 - Include core periodic metadata: atomic number, symbol, canonical name, atomic mass convention, category, phase at standard conditions where sourced, and stable citation/source metadata.
-- Explicitly mark uncertain/trace/radioactive natural occurrence and distinguish naturally occurring from naturally abundant.
+- Explicitly mark uncertain/trace/radioactive natural occurrence and distinguish confirmed occurrence, possible/unconfirmed reports, and natural abundance.
 - Validate atomic-number and symbol uniqueness, expected coverage, and provenance completeness.
 
 ### MATLIB-02 — Elemental structures and complete silicon example
