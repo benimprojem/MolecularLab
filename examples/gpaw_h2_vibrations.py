@@ -38,6 +38,7 @@ def main() -> int:
     spectrum = calculate_vibrational_spectrum(
         atoms.positions.copy(), atoms.get_masses(), forces,
         displacement_angstrom=0.01, dipole_evaluator=dipole,
+        project_external_modes=True,
     )
     positive = [mode.frequency_cm1 for mode in spectrum.modes if mode.frequency_cm1 > 500.0]
     if len(positive) != 1:
@@ -53,6 +54,7 @@ def main() -> int:
         "scf_converged": True,
         "reference_energy_ev": energy,
         "displacement_angstrom": spectrum.displacement_angstrom,
+        "external_modes_projected": True,
         "frequency_unit": spectrum.frequency_unit,
         "modes": [
             {
