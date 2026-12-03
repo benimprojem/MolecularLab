@@ -311,8 +311,8 @@
       "file": "molecular_lab/materials/data/recipes/si_qe_pbe_fatbands_smoke.json",
       "checksum": {
         "algorithm": "sha256",
-        "value": "dd378b7331c989dae9af8091d590fcd360214ea21e16c4fd1c667791567e0833",
-        "size_bytes": 3183
+        "value": "1f25b06c0390d1fd3436a40a6399036d839f4e04053cfa5c1f8f01046b7e0220",
+        "size_bytes": 3184
       },
       "license": "MIT",
       "source": "Project-authored verified QE 7.6 smoke recipe",
