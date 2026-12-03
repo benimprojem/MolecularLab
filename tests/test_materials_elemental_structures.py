@@ -26,7 +26,7 @@ def test_initial_cod_elemental_structures_parse_and_preserve_provenance():
         assert structure.space_group == space_group
         assert len(structure.sites) == site_count
         assert structure.composition_by_site == {symbol: float(site_count)}
-        assert f"COD {cod_id}" in structure.source
+        assert f"COD) {cod_id}" in structure.source
         assert f"/{cod_id}.cif" in structure.source
         assert any("CC0" in note for note in structure.notes)
         assert len({site.site_id for site in structure.sites}) == site_count
