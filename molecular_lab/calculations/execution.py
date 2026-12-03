@@ -750,6 +750,14 @@ def execute_qe_bands(
             "Spin-polarized BANDS with tot_magnetization is not supported; "
             "use an unconstrained spin calculation with explicit initial magnetization instead.",
         )
+    if settings.spin_polarized and not any(
+        value != 0.0 for value in settings.starting_magnetization.values()
+    ):
+        return DFTExecutionResult(
+            "quantum_espresso", DFTExecutionStatus.BACKEND_UNAVAILABLE,
+            "Spin-polarized BANDS requires at least one nonzero per-species "
+            "starting_magnetization fraction for QE's unconstrained LSDA initialization.",
+        )
     effective_settings = settings
     if settings.spin_polarized and settings.smearing is None:
         # Fixed-occupation LSDA requires tot_magnetization; bands.x rejects
