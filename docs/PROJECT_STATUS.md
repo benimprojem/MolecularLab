@@ -162,6 +162,9 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 
 ### Electronic-structure sequence
 
+**Dispatch correction (2026-12-03):** The public `execute_dft_calculation("gpaw", ...)` entry point still short-circuited BANDS to `BACKEND_UNAVAILABLE` even though the direct GPAW executor implemented fixed-density BANDS. Removed the stale branch and added a regression test for public dispatch. Python CI on commit `bae7b3a8cc69a3560b7087d656fcf7a5e1ce91f1`: **527 passed, 6 skipped** with RDKit and **513 passed, 12 skipped** without RDKit. The real GPAW workflow was re-triggered on this commit and is currently running; do not close the real-reference item until it succeeds.
+
+
 - [x] Complete QE fat-band execution integration with synthetic/mocked workflow tests.
 - [x] Verify parser and workflow against real QE 7.6 and the bundled silicon reference crystal (run 47016245206).
 - [x] Add plot-ready fat-band data export, grouping, filters and display-only normalization.
