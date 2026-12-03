@@ -1,14 +1,22 @@
-"""Local material-candidate discovery UI; displays recorded evidence without inference."""
+"""Local material-candidate discovery and periodic-element research UI."""
 from __future__ import annotations
 
 from pathlib import Path
 
 from PySide6.QtWidgets import (
-    QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
-    QPushButton, QTableWidget, QTableWidgetItem, QTextEdit, QVBoxLayout, QWidget,
+    QComboBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
+    QLineEdit, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem,
+    QTextEdit, QVBoxLayout, QWidget,
 )
 
+from molecular_lab.chemistry.elements import all_elements
+from molecular_lab.chemistry.research_facets import (
+    get_element_research_facets, get_research_facet_definitions,
+)
 from molecular_lab.materials.catalog import MaterialCatalog, PropertyConstraint
+
+
+_FACET_STATUSES = ("unknown", "supported", "condition_dependent", "not_supported")
 
 
 class MaterialDiscoveryPanel(QWidget):
@@ -17,7 +25,59 @@ class MaterialDiscoveryPanel(QWidget):
         self._catalog_path: Path | None = None
         self._catalog = MaterialCatalog(())
         self._visible = ()
+        self._elements = all_elements()
+        self._facet_definitions = get_research_facet_definitions()
+
         layout = QVBoxLayout(self)
+        self.element_research_toggle = QPushButton("Periodic element research ▸")
+        self.element_research_toggle.setCheckable(True)
+        self.element_research_toggle.toggled.connect(self._toggle_element_research)
+        layout.addWidget(self.element_research_toggle)
+        self.element_research_box = QGroupBox("118-element reference · evidence-backed independent facets")
+        research_layout = QVBoxLayout(self.element_research_box)
+        research_form = QFormLayout()
+        self.element_selector = QComboBox()
+        for element in self._elements:
+            self.element_selector.addItem(
+                f"{element.atomic_number:>3}  {element.symbol} — {element.name}",
+                element.symbol,
+            )
+        self.facet_selector = QComboBox()
+        self.facet_selector.addItem("All facets", "")
+        for name, definition in self._facet_definitions.items():
+            self.facet_selector.addItem(definition["title"], name)
+        self.facet_status_selector = QComboBox()
+        self.facet_status_selector.addItem("Any status", "")
+        for status in _FACET_STATUSES:
+            self.facet_status_selector.addItem(status.replace("_", " "), status)
+        research_form.addRow("Selected element", self.element_selector)
+        research_form.addRow("Facet filter", self.facet_selector)
+        research_form.addRow("Status", self.facet_status_selector)
+        research_layout.addLayout(research_form)
+        self.facet_filter_button = QPushButton("Apply element filter")
+        self.facet_filter_button.clicked.connect(self.apply_facet_filters)
+        research_layout.addWidget(self.facet_filter_button)
+        self.element_results = QTableWidget(0, 4)
+        self.element_results.setHorizontalHeaderLabels(
+            ("Atomic no.", "Symbol", "Element", "Facet status")
+        )
+        self.element_results.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.element_results.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.element_results.horizontalHeader().setStretchLastSection(True)
+        self.element_results.itemSelectionChanged.connect(self._select_element_from_table)
+        research_layout.addWidget(self.element_results)
+        self.element_facet_details = QTextEdit()
+        self.element_facet_details.setReadOnly(True)
+        self.element_facet_details.setMaximumHeight(170)
+        research_layout.addWidget(self.element_facet_details)
+        self.element_research_box.setVisible(False)
+        layout.addWidget(self.element_research_box)
+        self.element_selector.currentIndexChanged.connect(self._show_element_details)
+        self.facet_selector.currentIndexChanged.connect(self.apply_facet_filters)
+        self.facet_status_selector.currentIndexChanged.connect(self.apply_facet_filters)
+        self.apply_facet_filters()
+        self._show_element_details()
+
         form = QFormLayout()
         self.formula_filter = QLineEdit()
         self.formula_filter.setPlaceholderText("e.g. SiO2 or substring")
@@ -60,6 +120,86 @@ class MaterialDiscoveryPanel(QWidget):
         self.details.setReadOnly(True)
         self.details.setPlaceholderText("Candidate provenance and recorded properties appear here.")
         layout.addWidget(self.details, stretch=1)
+
+    def _toggle_element_research(self, expanded: bool):
+        self.element_research_box.setVisible(expanded)
+        self.element_research_toggle.setText(
+            "Periodic element research ▾" if expanded else "Periodic element research ▸"
+        )
+
+    def apply_facet_filters(self, *_):
+        """Filter the research table; the explicit 118-element selector is never filtered."""
+        selected_facet = self.facet_selector.currentData()
+        selected_status = self.facet_status_selector.currentData()
+        rows = []
+        for element in self._elements:
+            facets = get_element_research_facets(element.symbol)
+            if selected_facet:
+                status = facets[selected_facet]["status"]
+                if selected_status and status != selected_status:
+                    continue
+                summary = f"{status} ({len(facets[selected_facet]['evidence'])} evidence)"
+            else:
+                matching = [
+                    f"{name}: {record['status']}"
+                    for name, record in facets.items()
+                    if not selected_status or record["status"] == selected_status
+                ]
+                if selected_status and not matching:
+                    continue
+                summary = "; ".join(matching) if selected_status else (
+                    f"{sum(len(item['evidence']) for item in facets.values())} evidence record(s)"
+                )
+            rows.append((element, summary))
+        self.element_results.setRowCount(0)
+        for element, summary in rows:
+            row = self.element_results.rowCount()
+            self.element_results.insertRow(row)
+            for column, value in enumerate((
+                element.atomic_number, element.symbol, element.name, summary,
+            )):
+                self.element_results.setItem(row, column, QTableWidgetItem(str(value)))
+        self.element_results.setToolTip(
+            f"{len(rows)} matching elements; the selector above always retains all 118 elements."
+        )
+
+    def _select_element_from_table(self):
+        row = self.element_results.currentRow()
+        if row < 0:
+            return
+        symbol_item = self.element_results.item(row, 1)
+        if symbol_item is None:
+            return
+        index = self.element_selector.findData(symbol_item.text())
+        if index >= 0:
+            self.element_selector.setCurrentIndex(index)
+
+    def _show_element_details(self, *_):
+        symbol = self.element_selector.currentData()
+        if not symbol:
+            self.element_facet_details.clear()
+            return
+        element = next(item for item in self._elements if item.symbol == symbol)
+        facets = get_element_research_facets(symbol)
+        lines = [
+            f"{element.name} ({symbol}, atomic number {element.atomic_number})",
+            "Unknown means not yet reviewed / no evidence entered; it is not a negative claim.",
+            "All elements remain selectable regardless of these research facets.",
+            "",
+        ]
+        for facet_name, record in facets.items():
+            title = self._facet_definitions[facet_name]["title"]
+            lines.append(f"{title}: {record['status']}")
+            if not record["evidence"]:
+                lines.append("  No evidence record entered.")
+                continue
+            for evidence in record["evidence"]:
+                lines.append(f"  • {evidence['statement']}")
+                lines.append(
+                    f"    Confidence: {evidence['confidence']} · "
+                    f"Conditions: {evidence.get('conditions') or 'not specified'}"
+                )
+        self.element_facet_details.setPlainText("\n".join(lines))
 
     def set_project_root(self, root: str | Path | None):
         self._catalog_path = Path(root).resolve() / ".molecular-lab" / "materials.json" if root is not None else None
