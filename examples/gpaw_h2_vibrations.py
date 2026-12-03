@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from ase import Atoms
 from gpaw import GPAW
+from ase.units import Debye
 
 from molecular_lab.calculations.vibrations import calculate_vibrational_spectrum
 
@@ -29,9 +30,13 @@ def main() -> int:
         atoms.set_positions(positions)
         return np.asarray(atoms.get_forces(), dtype=float)
 
+    def dipole(positions: np.ndarray) -> np.ndarray:
+        atoms.set_positions(positions)
+        return np.asarray(atoms.get_dipole_moment(), dtype=float) / Debye
+
     spectrum = calculate_vibrational_spectrum(
         atoms.positions.copy(), atoms.get_masses(), forces,
-        displacement_angstrom=0.01,
+        displacement_angstrom=0.01, dipole_evaluator=dipole,
     )
     positive = [mode.frequency_cm1 for mode in spectrum.modes if mode.frequency_cm1 > 500.0]
     if len(positive) != 1:
@@ -52,6 +57,7 @@ def main() -> int:
             {
                 "frequency_cm1": mode.frequency_cm1,
                 "character": mode.character,
+                "ir_activity": mode.intensity,
                 "mass_weighted_eigenvector": list(mode.mass_weighted_eigenvector),
             }
             for mode in spectrum.modes
@@ -60,7 +66,7 @@ def main() -> int:
         "notes": [
             "Harmonic frequencies at a fixed supplied geometry; no anharmonic correction.",
             "H2 is a smoke reference, not a basis/vacuum/displacement convergence study.",
-            "No IR intensity is reported in this run.",
+            "IR activity is finite-difference dipole-derivative activity in Debye^2/(amu*angstrom^2), not absolute km/mol.",
         ],
     }
     (work / "run_manifest.json").write_text(
