@@ -12,7 +12,7 @@ Keep the scientific reference data needed by the project in the repository so ro
 ## Scope and data policy
 
 - Retain all 118 element identity records, but separate reference completeness from default discovery eligibility. The element table is a periodic reference; the molecule/crystal candidate search should prioritize elements with demonstrated chemically meaningful bonding or experimentally established compounds/structures.
-- Add an evidence-backed `discovery_relevance` classification (for example `default_candidate`, `special_case`, `reference_only`) with a concise rationale and source. `reference_only` elements remain available in the periodic table and can be explicitly selected, but are excluded from ordinary candidate generation by default when their chemistry is not practically useful or their lifetimes make molecular/crystal exploration infeasible.
+- Add independent, multi-valued, evidence-backed research facets. Do not create a single `discovery_relevance`/eligibility flag or mutually exclusive element classes. A record may independently describe molecular bonding, elemental solid/phase evidence, compound-crystal roles, coordination/complex chemistry, special conditions, and confidence. Missing evidence means unknown, not incapable. Every element remains searchable and explicitly selectable.
 - Natural occurrence remains a separate optional attribute (`confirmed`, `trace_or_decay_product`, `possible_unconfirmed`, `not_documented`, `synthetic`) and must never be the sole filter for bonding/material discovery. Lab-created or radioactive elements may be relevant if bonding or structures have been experimentally established; weakly bound/pressure-stabilized/short-lived cases should be labeled as special cases rather than erased.
 - Element records and material records are different data types. An element entry does not imply that a stable elemental crystal structure exists under ambient conditions.
 - Every structure is a standalone, versioned file in the repository with stable ID, composition, phase/polymorph, cell and atomic coordinates, units, source/reference, license, provenance, and validation status.
@@ -34,10 +34,10 @@ Keep the scientific reference data needed by the project in the repository so ro
 - Do not assign one binary `eligible/ineligible` label. Represent research roles as independent, overlapping facets (molecular/chemical bonding, crystal/solid structure, coordination/complex chemistry, elemental phase, special conditions, etc.) with evidence and confidence. Starter sets are conveniences, not definitive chemistry boundaries; every element remains searchable/selectable.
 - Record natural occurrence as separate provenance metadata when useful; it is not a required eligibility condition.
 - Include core periodic metadata only when sourced (atomic mass convention, category, phase at standard conditions, etc.); never infer a stable crystal from element identity alone.
-- Validate all 118 identities, allowed classifications, evidence/source presence and default-search filtering behavior.
+- Validate all 118 identities, facet schema/value domains, evidence/source presence, unknown-vs-negative handling, facet independence, and default/advanced search behavior. Verify that no facet combination makes an element inaccessible.
 
 ### MATLIB-02 — Elemental structures and complete silicon example
-- Add trusted crystal structures for commonly used naturally occurring elemental solids, with phase/polymorph and conditions.
+- Add trusted crystal structures for commonly used elemental solids, with phase/polymorph and conditions; selection is based on evidence and utility, not natural occurrence.
 - Make silicon a fully bundled reference example: structure file, cell/coordinates, structure citation/license, calculation recipe, settings/provenance, expected output-artifact schema and explanatory notes.
 - Include other common elemental structures in a staged, evidence-ranked set; no unsupported blanket promise that all elements have ambient crystal structures.
 - Validate every structure with the existing domain parser and unit/cell checks.
@@ -84,6 +84,6 @@ The bundled baseline is considered complete for a release only when:
 5. no routine lookup requires an external document or API;
 6. tests and CI pass, and documentation accurately states remaining scope gaps.
 
-## Immediate next task
+## Current checkpoint and next task
 
-MATLIB-00 inventory is complete. Next revise the element reference around chemical bonding/structure relevance (not natural occurrence), then extract and reuse the source-reviewed silicon structure before expanding compound coverage. This avoids accumulating a large catalog whose files cannot be trusted or used in calculations.
+MATLIB-00 is complete. The 118-element starter-set API/data/tests and package-data configuration are committed; the shared silicon primitive structure/loader is committed and the latest real QE/GPAW workflows pass. Next implement MATLIB-01's independent evidence-backed facet schema and validation. Then complete MATLIB-02B through MATLIB-08 in order, preserving the offline/license/provenance gates.
