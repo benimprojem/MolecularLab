@@ -6,12 +6,12 @@ from pathlib import Path
 from PySide6.QtWidgets import (
     QComboBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
     QLineEdit, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem,
-    QTextEdit, QVBoxLayout, QWidget,
+    QTextBrowser, QTextEdit, QVBoxLayout, QWidget,
 )
 
 from molecular_lab.chemistry.elements import all_elements
 from molecular_lab.chemistry.research_facets import (
-    get_element_research_facets, get_research_facet_definitions,
+    get_element_research_facets, get_research_facet_definitions, get_research_source,
 )
 from molecular_lab.materials.catalog import MaterialCatalog, PropertyConstraint
 
@@ -66,8 +66,8 @@ class MaterialDiscoveryPanel(QWidget):
         self.element_results.horizontalHeader().setStretchLastSection(True)
         self.element_results.itemSelectionChanged.connect(self._select_element_from_table)
         research_layout.addWidget(self.element_results)
-        self.element_facet_details = QTextEdit()
-        self.element_facet_details.setReadOnly(True)
+        self.element_facet_details = QTextBrowser()
+        self.element_facet_details.setOpenExternalLinks(True)
         self.element_facet_details.setMaximumHeight(170)
         research_layout.addWidget(self.element_facet_details)
         self.element_research_box.setVisible(False)
@@ -175,31 +175,41 @@ class MaterialDiscoveryPanel(QWidget):
             self.element_selector.setCurrentIndex(index)
 
     def _show_element_details(self, *_):
+        from html import escape
+
         symbol = self.element_selector.currentData()
         if not symbol:
             self.element_facet_details.clear()
             return
         element = next(item for item in self._elements if item.symbol == symbol)
         facets = get_element_research_facets(symbol)
-        lines = [
-            f"{element.name} ({symbol}, atomic number {element.atomic_number})",
-            "Unknown means not yet reviewed / no evidence entered; it is not a negative claim.",
-            "All elements remain selectable regardless of these research facets.",
-            "",
+        parts = [
+            f"<h3>{escape(element.name)} ({escape(symbol)}, atomic number {element.atomic_number})</h3>",
+            "<p>Unknown means not yet reviewed / no evidence entered; it is not a negative claim. "
+            "All elements remain selectable regardless of these research facets.</p>",
         ]
         for facet_name, record in facets.items():
             title = self._facet_definitions[facet_name]["title"]
-            lines.append(f"{title}: {record['status']}")
+            parts.append(
+                f"<p><b>{escape(title)}:</b> {escape(record['status'])}</p>"
+            )
             if not record["evidence"]:
-                lines.append("  No evidence record entered.")
+                parts.append("<p>No evidence record entered.</p>")
                 continue
             for evidence in record["evidence"]:
-                lines.append(f"  • {evidence['statement']}")
-                lines.append(
-                    f"    Confidence: {evidence['confidence']} · "
-                    f"Conditions: {evidence.get('conditions') or 'not specified'}"
+                source = get_research_source(evidence["source_id"])
+                source_title = source.get("title", evidence["source_id"])
+                source_url = source["url"]
+                parts.append(
+                    "<p>"
+                    f"{escape(evidence['statement'])}<br>"
+                    f"Confidence: {escape(evidence['confidence'])} · "
+                    f"Conditions: {escape(evidence.get('conditions') or 'not specified')}<br>"
+                    f"Source: <a href=\"{escape(source_url, quote=True)}\">"
+                    f"{escape(source_title)}</a>"
+                    "</p>"
                 )
-        self.element_facet_details.setPlainText("\n".join(lines))
+        self.element_facet_details.setHtml("".join(parts))
 
     def set_project_root(self, root: str | Path | None):
         self._catalog_path = Path(root).resolve() / ".molecular-lab" / "materials.json" if root is not None else None
