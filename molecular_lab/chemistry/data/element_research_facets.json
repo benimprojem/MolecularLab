@@ -31,6 +31,30 @@
       "source_type": "crystallographic_reference",
       "accessed": "2026-12-03",
       "note": "Used only to support the bundled Si-I elemental crystal reference; see molecular_lab/materials/data/structures/si_diamond_primitive.json."
+    },
+    "nist-hydrogen-molecular-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Hydrogen (H2)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C1333740&Mask=FFFFFF&Units=CAL",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records molecular hydrogen H2 and its molecular structure; used only as evidence that hydrogen participates in a documented molecular species."
+    },
+    "nist-nitrogen-molecular-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Nitrogen (N2)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=F&Units=CAL",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records molecular nitrogen N2 and its molecular structure; used only as evidence that nitrogen participates in a documented molecular species."
+    },
+    "nist-carbon-dioxide-molecular-record": {
+      "title": "NIST Chemistry WebBook SRD 69 — Carbon dioxide (CO2)",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=6EF&Units=CAL",
+      "publisher": "National Institute of Standards and Technology",
+      "source_type": "molecular_species_reference",
+      "accessed": "2026-12-03",
+      "note": "Records carbon dioxide CO2 and its molecular structure; supports molecular participation of carbon and oxygen."
     }
   },
   "elements": {
@@ -38,8 +62,18 @@
       "atomic_number": 1,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "h2-nist-molecular-evidence",
+              "statement": "NIST records molecular hydrogen (H2), including its molecular structure.",
+              "source_id": "nist-hydrogen-molecular-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "Gas-phase diatomic molecular hydrogen.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
@@ -163,8 +197,18 @@
       "atomic_number": 6,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "co2-nist-carbon-evidence",
+              "statement": "NIST records carbon dioxide (CO2), including its molecular structure.",
+              "source_id": "nist-carbon-dioxide-molecular-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "Gas-phase carbon dioxide molecule.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
@@ -188,8 +232,18 @@
       "atomic_number": 7,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "n2-nist-molecular-evidence",
+              "statement": "NIST records molecular nitrogen (N2), including its molecular structure.",
+              "source_id": "nist-nitrogen-molecular-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "Gas-phase diatomic molecular nitrogen.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
@@ -213,8 +267,18 @@
       "atomic_number": 8,
       "facets": {
         "molecular_bonding": {
-          "status": "unknown",
-          "evidence": []
+          "status": "supported",
+          "evidence": [
+            {
+              "evidence_id": "co2-nist-oxygen-evidence",
+              "statement": "NIST records carbon dioxide (CO2), including its molecular structure.",
+              "source_id": "nist-carbon-dioxide-molecular-record",
+              "evidence_type": "molecular_species_record",
+              "conditions": "Gas-phase carbon dioxide molecule.",
+              "confidence": "high",
+              "applies_to": "molecular_bonding"
+            }
+          ]
         },
         "elemental_phase": {
           "status": "unknown",
