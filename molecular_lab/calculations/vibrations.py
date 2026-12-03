@@ -45,6 +45,7 @@ def calculate_vibrational_spectrum(
     *,
     displacement_angstrom: float = 0.01,
     dipole_evaluator: Callable[[np.ndarray], Sequence[float]] | None = None,
+    project_external_modes: bool = False,
 ) -> VibrationalSpectrum:
     """Calculate harmonic normal modes from a user-supplied force evaluator.
 
@@ -52,6 +53,8 @@ def calculate_vibrational_spectrum(
     forces in eV/angstrom. If supplied, dipole_evaluator returns a Cartesian
     dipole in Debye; its central derivative gives a relative IR activity
     measure in Debye^2/(amu*angstrom^2), not a standardized km/mol intensity.
+    If project_external_modes is true, mass-weighted translations and rotations
+    are projected out before diagonalization (3N-5 linear, 3N-6 nonlinear).
     """
     positions = np.asarray(positions_angstrom, dtype=float)
     masses = np.asarray(masses_amu, dtype=float)
@@ -96,7 +99,30 @@ def calculate_vibrational_spectrum(
     hessian = 0.5 * (hessian + hessian.T)
     mass_sqrt = np.repeat(np.sqrt(masses), 3)
     mass_weighted = hessian / np.outer(mass_sqrt, mass_sqrt)
-    eigenvalues, eigenvectors = np.linalg.eigh(mass_weighted)
+    if project_external_modes:
+        # Build mass-weighted rigid translations and rotations about the
+        # center of mass, then diagonalize only the orthogonal vibrational
+        # subspace. SVD handles linear molecules (one redundant rotation).
+        center = np.average(positions, axis=0, weights=masses)
+        centered = positions - center
+        external = []
+        for axis in np.eye(3):
+            translation = np.repeat(axis[None, :], atom_count, axis=0) * np.sqrt(masses)[:, None]
+            external.append(translation.reshape(-1))
+        for axis in np.eye(3):
+            rotation = np.cross(np.repeat(axis[None, :], atom_count, axis=0), centered)
+            external.append((rotation * np.sqrt(masses)[:, None]).reshape(-1))
+        external_matrix = np.column_stack(external)
+        basis, singular_values, _ = np.linalg.svd(external_matrix, full_matrices=True)
+        threshold = (max(external_matrix.shape) * np.finfo(float).eps * singular_values[0]
+                     if singular_values.size else 0.0)
+        external_rank = int(np.count_nonzero(singular_values > threshold))
+        vibrational_basis = basis[:, external_rank:]
+    else:
+        vibrational_basis = np.eye(dimension)
+    reduced_hessian = vibrational_basis.T @ mass_weighted @ vibrational_basis
+    eigenvalues, reduced_eigenvectors = np.linalg.eigh(reduced_hessian)
+    eigenvectors = vibrational_basis @ reduced_eigenvectors
 
     modes = []
     for index, eigenvalue in enumerate(eigenvalues):
