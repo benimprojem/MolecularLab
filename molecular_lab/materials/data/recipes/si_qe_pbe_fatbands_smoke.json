@@ -69,7 +69,7 @@
         }
       ]
     },
-    "qe_band_overlap_tracking": true,
+    "qe_band_overlap_tracking": false,
     "character_tracking": {
       "method": "adjacent-kpoint projection-character similarity assignment",
       "advisory_only": true,
