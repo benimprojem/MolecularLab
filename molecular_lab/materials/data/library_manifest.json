@@ -328,8 +328,8 @@
       "file": "molecular_lab/materials/data/material_catalog.json",
       "checksum": {
         "algorithm": "sha256",
-        "value": "15578d38ad21bf3befcab750f9ff9162e9e91edffedd0e9b800ac013f6615809",
-        "size_bytes": 33479
+        "value": "b4a72bcba582a10abce1255c63527ec930d07919c0adfece1c6f5e7d3b18aaa0",
+        "size_bytes": 38837
       },
       "license": "MIT metadata; individual source and data licenses retained per record",
       "source": "Project-authored index of bundled structure references",
