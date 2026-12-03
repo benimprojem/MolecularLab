@@ -7,6 +7,7 @@ from molecular_lab.calculations.ase_bridge import (
 from molecular_lab.structures.crystal import (
     CrystalDefect, CrystalSite, CrystalStructure, DefectKind,
 )
+from molecular_lab.structures.molecule import MolecularAtom, MolecularBond, MolecularStructure
 
 
 def make_crystal(**kwargs):
@@ -74,3 +75,41 @@ def test_missing_ase_is_reported_explicitly(monkeypatch):
     ))
     with pytest.raises(ASEUnavailableError, match="not installed"):
         bridge.to_ase_atoms(make_crystal())
+
+
+def make_water():
+    return MolecularStructure(
+        structure_id="water",
+        atoms=(
+            MolecularAtom("O1", "O", (0.0, 0.0, 0.0), formal_charge=0),
+            MolecularAtom("H1", "H", (0.96, 0.0, 0.0), formal_charge=0),
+            MolecularAtom("H2", "H", (-0.24, 0.93, 0.0), formal_charge=0),
+        ),
+        bonds=(MolecularBond("O1", "H1"), MolecularBond("O1", "H2")),
+        net_charge=0,
+        spin_multiplicity=1,
+        source="test",
+    )
+
+
+def test_conversion_of_finite_molecule_when_ase_is_installed():
+    pytest.importorskip("ase")
+    atoms = to_ase_atoms(make_water())
+    assert atoms.get_chemical_symbols() == ["O", "H", "H"]
+    assert atoms.get_positions()[1].tolist() == pytest.approx([0.96, 0.0, 0.0])
+    assert atoms.get_pbc().tolist() == [False, False, False]
+    assert atoms.info["structure_id"] == "water"
+    assert atoms.info["atom_ids"] == ["O1", "H1", "H2"]
+    assert atoms.info["bonds"][0]["order"] == 1.0
+    assert atoms.info["net_charge"] == 0
+    assert atoms.info["spin_multiplicity"] == 1
+
+
+def test_molecular_conversion_reports_missing_ase(monkeypatch):
+    import molecular_lab.calculations.ase_bridge as bridge
+
+    monkeypatch.setattr(bridge, "ase_availability", lambda: (
+        False, "Optional dependency 'ase' is not installed"
+    ))
+    with pytest.raises(ASEUnavailableError, match="not installed"):
+        bridge.to_ase_atoms(make_water())
