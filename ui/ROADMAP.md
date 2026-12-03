@@ -97,11 +97,11 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 - [x] Preserve all 118 elements in the periodic reference; no element is removed from research availability
 - [x] Add overlapping molecular-bonding, crystal/solid-structure, combined and all-element starting sets (curated convenience sets, not exclusive capability labels)
 - [x] Add API and regression tests for complete coverage, overlap, valid symbols and unknown-set handling
-- [ ] Expand into independently evidenced facets (bond types, elemental phases, compound crystal roles, coordination chemistry, conditions and confidence); natural occurrence remains separate optional provenance
+- [ ] Implement independently evidenced, non-exclusive facets (bonding types, elemental phases, compound crystal roles, coordination chemistry, conditions and confidence); no single eligibility flag; natural occurrence remains optional provenance
 
 **MATLIB-02 — Elemental structures and complete silicon example:**
 - [ ] Bundle reliable, license-compatible structures for commonly used chemically relevant elemental solids
-- [ ] Make silicon a self-contained offline example: structure, citation/license, calculation recipe and artifact expectations (shared structure/loader and example reuse committed; CI pending)
+- [ ] Make silicon a self-contained offline example: structure, citation/license, calculation recipe and artifact expectations (shared structure/loader and example reuse committed; latest real QE/GPAW workflows passed)
 - [ ] Validate structure and calculation preparation offline
 
 **MATLIB-03 — Initial compound/mineral library:**
@@ -139,3 +139,12 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 - Numerical results require units, method, provenance and convergence status.
 - Placeholder/mock output must never be represented as a completed scientific calculation.
 - Bundled data must have source/license and must not be silently replaced by fetched data.
+
+
+## Work order agreed 2026-12-03
+
+1. Complete MATLIB-01 through MATLIB-08 and satisfy the offline-library completion gate.
+2. Then close all remaining tasks in `docs/PROJECT_STATUS.md` §6 “Next milestones after fat-band execution”, with real-solver and scientific-validation limitations clearly distinguished.
+3. Only then begin the Discovery modes workstream, including large-system workflows.
+
+Latest verification: Python + RDKit 470 passed/4 skipped; without RDKit 465 passed/9 skipped; Qt/OpenGL 7 passed; real QE silicon fat-band and GPAW silicon SCF workflows passed. See Actions runs 47007501579, 47007501582, 47007501783 and 47007502295.
