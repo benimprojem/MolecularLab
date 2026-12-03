@@ -176,7 +176,8 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 - [ ] Add GPAW BANDS / DOS / projection capabilities where the backend supports them.
   - [x] Implement GPAW total DOS post-processing for non-spin and spin-polarized calculations using the installed DOSCalculator API; energy grid, Fermi level, width and channel units are explicit.
   - [x] Validate total DOS against real GPAW 26.11.0 silicon PBE output (401-point grid; Fermi level 5.661276 eV; run 47046763244).
-  - [ ] BANDS path sampling and atom/orbital PDOS remain open.
+  - [x] Implement explicit fractional BandPath sampling and fixed-density GPAW BANDS extraction with shared energy/channel normalization; synthetic spin-channel tests pass.
+  - [ ] Real GPAW silicon BANDS reference is running in CI; atom/orbital PDOS remains open.
 - [ ] Add k-resolved and fully relativistic projection support as separate, explicitly tested extensions.
 - [ ] Add effective-mass and Fermi-surface analysis only after sampling/interpolation contracts are defined.
 
