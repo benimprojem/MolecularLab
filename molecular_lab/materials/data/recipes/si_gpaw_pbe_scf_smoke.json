@@ -1,0 +1,43 @@
+{
+  "format": "molecular-lab-calculation-recipe/v1",
+  "recipe_id": "si-gpaw-pbe-scf-smoke",
+  "title": "Silicon PBE GPAW SCF smoke workflow",
+  "status": "verified_smoke_recipe",
+  "structure": {
+    "structure_id": "silicon-diamond-primitive",
+    "file": "molecular_lab/materials/data/structures/si_diamond_primitive.json",
+    "lattice_parameter_angstrom": 5.431
+  },
+  "workflow": {
+    "script": "examples/gpaw_silicon_scf.py",
+    "backend": "GPAW",
+    "verified_version": "26.11.0",
+    "paw_setup_package": "gpaw-data",
+    "verified_paw_setup_version": "1.2.1",
+    "task": "PBE plane-wave SCF",
+    "settings": {
+      "mode": "plane-wave",
+      "ecut_ev": 350,
+      "kpoint_mesh": [4, 4, 4],
+      "kpoint_scheme": "gamma-centered",
+      "max_scf_iterations": 150,
+      "energy_tolerance_ev": 0.000001
+    }
+  },
+  "expected_artifacts": [
+    "calculations/gpaw-silicon-scf/gpaw.log",
+    "calculations/gpaw-silicon-scf/run_manifest.json"
+  ],
+  "offline_input_status": "structure is bundled; GPAW and gpaw-data PAW setups are separate installed runtime dependencies and are not bundled in this repository",
+  "runtime_requirements": [
+    "GPAW 26.11.0 or compatible",
+    "gpaw-data 1.2.1 or compatible PAW setup package",
+    "Python environment with Molecular Lab and ASE dependencies"
+  ],
+  "validation": {
+    "workflow_run": "https://github.com/benimprojem/MolecularLab/actions/runs/47012445359",
+    "result": "passed",
+    "total_energy_ev": -10.601946805603,
+    "note": "Smoke settings only. Perform cutoff and k-mesh convergence and verify PAW setup compatibility before production."
+  }
+}
