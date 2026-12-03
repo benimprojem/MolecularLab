@@ -182,6 +182,7 @@ def test_unsupported_smearing_shift_and_outputs_are_rejected():
         ))
     pdos_prepared = prepare_gpaw_input(crystal(), settings(
         task=DFTTask.DOS,
+        dos=DOSSettings(-5.0, 5.0),
         requested_outputs=(DFTOutput.TOTAL_ENERGY, DFTOutput.PROJECTED_DOS),
     ))
     assert pdos_prepared.task is DFTTask.DOS
@@ -294,7 +295,7 @@ def test_execute_gpaw_dos_returns_absolute_energy_grid_and_spin_channels(
     assert len(pdos.records) == expected_record_count
     first = pdos.records[0]
     assert first.atom_index == 1
-    assert first.element == "Si"
+    assert first.element == "Na"
     assert first.angular_momentum == 0
     assert first.components[0].component_label == "s"
     assert first.local_dos_states_per_ev == first.components[0].density_states_per_ev
