@@ -6,7 +6,7 @@ is applied.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import re
 import math
 import xml.etree.ElementTree as ET
@@ -474,6 +474,43 @@ def parse_qe_projwfc_band_output(
     unit convention for QE's printed k-vector. Only scalar, non-spin-polarized
     output is supported here.
     """
+    spin_up_match = re.search(r"SPIN\s+UP", output, re.IGNORECASE)
+    spin_down_match = re.search(r"SPIN\s+DOWN", output, re.IGNORECASE)
+    if spin_up_match and spin_down_match:
+        up_section = output[spin_up_match.end():spin_down_match.start()]
+        down_tail = output[spin_down_match.end():]
+        lowdin = re.search(r"Lowdin\s+Charges", down_tail, re.IGNORECASE)
+        down_section = down_tail[:lowdin.start()] if lowdin else down_tail
+        up_data = parse_qe_projwfc_band_output(
+            up_section, fermi_level_ev=fermi_level_ev,
+            backend_version=backend_version,
+            exchange_correlation=exchange_correlation,
+            band_path=band_path,
+        )
+        down_data = parse_qe_projwfc_band_output(
+            down_section, fermi_level_ev=fermi_level_ev,
+            backend_version=backend_version,
+            exchange_correlation=exchange_correlation,
+            band_path=band_path,
+        )
+        if len(up_data.kpoints) != len(down_data.kpoints) or any(
+            max(abs(a - b) for a, b in zip(left.coordinates, right.coordinates)) > 1e-8
+            for left, right in zip(up_data.kpoints, down_data.kpoints)
+        ):
+            raise QEProjectionParseError(
+                "Spin-up and spin-down projwfc.x eigenvalues have different k-point paths."
+            )
+        return replace(
+            up_data,
+            channels=(
+                replace(up_data.channels[0], spin_channel="spin_up"),
+                replace(down_data.channels[0], spin_channel="spin_down"),
+            ),
+            notes=up_data.notes + (
+                "Collinear spin-up and spin-down eigenvalues were parsed from their separate projwfc.x output sections.",
+            ),
+        )
+
     number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][-+]?\d+)?"
     kpoint_re = re.compile(
         rf"^\s*k\s*=\s*({number})\s+({number})\s+({number})\s*$",
