@@ -1,6 +1,6 @@
 # CURRENT HAND-OFF — 2026-12-03 (authoritative update)
 
-Latest sourced-data test commit: `ef91f86ffdb71e3e20efc0a512c10044918a281b` — **478 passed, 4 skipped** with RDKit and **473 passed, 9 skipped** without RDKit ([run 47009386243](https://github.com/benimprojem/MolecularLab/actions/runs/47009386243)). The matching Qt/OpenGL smoke run is still in progress ([run 47009386209](https://github.com/benimprojem/MolecularLab/actions/runs/47009386209)).
+Latest sourced-data test commit: `ef91f86ffdb71e3e20efc0a512c10044918a281b` — **478 passed, 4 skipped** with RDKit and **473 passed, 9 skipped** without RDKit ([run 47009386243](https://github.com/benimprojem/MolecularLab/actions/runs/47009386243)). The matching Qt/OpenGL smoke run also passed **7 tests** ([run 47009386209](https://github.com/benimprojem/MolecularLab/actions/runs/47009386209)).
 
 Previous full baseline:
 - Python + RDKit: **470 passed, 4 skipped** — [run 47007501579](https://github.com/benimprojem/MolecularLab/actions/runs/47007501579).
