@@ -222,7 +222,8 @@ def test_execute_gpaw_dos_returns_absolute_energy_grid_and_spin_channels(
 
         def raw_dos(self, energies, *, spin, width):
             assert width == pytest.approx(0.2)
-            return [float(spin + 1) for _ in energies]
+            value = 1.0 if spin is None else float(spin + 1)
+            return [value for _ in energies]
 
     class FakeCalculator:
         dft = object()
