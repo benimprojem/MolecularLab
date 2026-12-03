@@ -105,3 +105,10 @@ def test_trilinear_interpolation_rejects_unknown_channel_and_band():
         interpolate_band_energy(mesh, (0.0, 0.0, 0.0), spin_channel="missing", band_index=1)
     with pytest.raises(ValueError, match="band_index"):
         interpolate_band_energy(mesh, (0.0, 0.0, 0.0), spin_channel="total", band_index=3)
+
+
+def test_mesh_rejects_boolean_weights_and_shifts():
+    with pytest.raises(ValueError, match="not booleans"):
+        _mesh(weights=(True,) + (1.0,) * 7)
+    with pytest.raises(ValueError, match="not booleans"):
+        _mesh(shift=(True, 0.0, 0.0))
