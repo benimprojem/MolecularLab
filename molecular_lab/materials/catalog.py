@@ -82,9 +82,10 @@ class MaterialCandidate:
         properties = dict(self.properties or {})
         if any(not key.strip() or not isinstance(value, MaterialProperty) for key, value in properties.items()):
             raise ValueError("properties must map non-empty names to MaterialProperty records")
-        tags = tuple(sorted(set(self.tags)))
-        if any(not isinstance(value, str) or not value.strip() for value in tags):
+        raw_tags = tuple(self.tags)
+        if any(not isinstance(value, str) or not value.strip() for value in raw_tags):
             raise ValueError("tags must contain non-empty strings")
+        tags = tuple(sorted(set(raw_tags)))
         for field_name in ("material_class", "phase", "structure_type", "space_group", "conditions", "license"):
             value = getattr(self, field_name)
             if not isinstance(value, str):
