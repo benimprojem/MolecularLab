@@ -47,7 +47,7 @@ def test_sourced_molecular_records_are_discoverable_and_unknown_is_not_negative(
 def test_facets_are_independent_and_unknown_elements_remain_selectable():
     si = get_element_research_facets("Si")
     assert si["elemental_phase"]["status"] == "supported"
-    assert si["molecular_bonding"]["status"] == "unknown"
+    assert si["molecular_bonding"]["status"] == "supported"
     assert si["compound_crystal_roles"]["status"] == "unknown"
     assert any(element.symbol == "Og" for element in all_elements())
 
