@@ -1,6 +1,6 @@
 # CURRENT HAND-OFF — 2026-12-03 (authoritative update)
 
-Latest full Python test commit: `637e5bbb846df9a51c38aa08e82d2794d066437b` — **495 passed, 5 skipped** with RDKit and **490 passed, 10 skipped** without RDKit ([run 47014850361](https://github.com/benimprojem/MolecularLab/actions/runs/47014850361)). Qt/OpenGL verification of material class/phase/tag/evidence/structure filters and project overlays passed **15 tests** (run 47014850467).
+Latest completed full Python test commit: `866c746cc8d8568081427ae383ff9fc25a8338a1` — **496 passed, 5 skipped** with RDKit and **491 passed, 10 skipped** without RDKit ([run 47016285554](https://github.com/benimprojem/MolecularLab/actions/runs/47016285554)). Qt/OpenGL: **20 passed** ([run 47016285561](https://github.com/benimprojem/MolecularLab/actions/runs/47016285561)). Qt/OpenGL verification of material class/phase/tag/evidence/structure filters and project overlays passed **15 tests** (run 47014850467).
 
 Previous full baseline:
 - Python + RDKit: **470 passed, 4 skipped** — [run 47007501579](https://github.com/benimprojem/MolecularLab/actions/runs/47007501579).
@@ -192,14 +192,16 @@ The conventional `band_structure` remains based on `bands.x`. Fat-band energies 
 
 ## 7. Test and validation record
 
-Latest completed GitHub Actions run including the fat-band plot-data and SVG renderer tests:
+Latest completed full Python suite:
 
-- RDKit-enabled suite: **280 passed, 1 skipped**.
-- Without RDKit: test job **passed** (the latest no-RDKit count was not captured in this hand-off).
-- Verified code commit: `1e3c97ff68f80f0276757816300b16a2fa021f24`.
-- Run: https://github.com/benimprojem/MolecularLab/actions/runs/41091518752
+- RDKit-enabled suite: **496 passed, 5 skipped** — run [47016285554](https://github.com/benimprojem/MolecularLab/actions/runs/47016285554).
+- Without RDKit: **491 passed, 10 skipped** — same run.
+- Qt/OpenGL suite, including interactive result plots and material filters: **20 passed** — run [47016285561](https://github.com/benimprojem/MolecularLab/actions/runs/47016285561).
+- Real QE 7.6 fat-band plus advisory character-tracking artifact: run [47016245206](https://github.com/benimprojem/MolecularLab/actions/runs/47016245206).
+- Real QE silicon convergence using the bundled UPF: run [47015920097](https://github.com/benimprojem/MolecularLab/actions/runs/47015920097).
+- Real GPAW 26.11.0 silicon SCF: run [47012445359](https://github.com/benimprojem/MolecularLab/actions/runs/47012445359).
 
-The QE fat-band parser/execution, reciprocal path-distance calculation, grouping/filtering, display-only scaling and SVG renderer all pass synthetic/mocked tests. This does not constitute a real QE solver execution or scientific convergence validation.
+The QE real-data tracking artifact contains 76 points (19 k-points × 4 bands), with 22 ambiguous matches explicitly flagged. QE 7.6 overlap-based band reordering failed on this low-band-count silicon smoke case and remains experimental/off by default; this does not invalidate the separate projection-character advisory tracker.
 
 Validation levels must be recorded separately:
 
