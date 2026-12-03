@@ -150,7 +150,7 @@ def test_spin_polarized_bands_runs_two_spin_component_postprocesses(tmp_path, mo
     from dataclasses import replace
 
     patch_scf(monkeypatch)
-    value = replace(bands_settings(), spin_polarized=True)
+    value = replace(bands_settings(), spin_polarized=True, starting_magnetization={"Si": 0.1})
     post_inputs = []
     monkeypatch.setattr(
         execution, "prepare_qe_bands_postprocess_input",
