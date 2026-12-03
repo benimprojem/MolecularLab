@@ -101,13 +101,16 @@ def _validate_request(
         raise TypeError("structure must be a CrystalStructure")
     if not isinstance(settings, DFTCalculationSettings):
         raise TypeError("settings must be DFTCalculationSettings")
-    if settings.task not in (DFTTask.SCF, DFTTask.RELAX, DFTTask.VC_RELAX):
-        raise ValueError("execution currently supports SCF, RELAX and VC_RELAX only")
+    if settings.task not in (DFTTask.SCF, DFTTask.RELAX, DFTTask.VC_RELAX, DFTTask.DOS):
+        raise ValueError("execution currently supports SCF, RELAX, VC_RELAX and DOS only")
     allowed = {
         DFTTask.SCF: {DFTOutput.TOTAL_ENERGY, DFTOutput.STRESS},
         DFTTask.RELAX: {DFTOutput.TOTAL_ENERGY, DFTOutput.FORCES, DFTOutput.STRESS},
         DFTTask.VC_RELAX: {DFTOutput.TOTAL_ENERGY, DFTOutput.FORCES, DFTOutput.STRESS},
+        DFTTask.DOS: {DFTOutput.TOTAL_ENERGY, DFTOutput.DENSITY_OF_STATES},
     }.get(settings.task, set())
+    if settings.task is DFTTask.DOS and settings.dos is None:
+        raise ValueError("DOS execution requires DOSSettings")
     unsupported = set(settings.requested_outputs).difference(allowed)
     if unsupported:
         if settings.task is DFTTask.SCF:
