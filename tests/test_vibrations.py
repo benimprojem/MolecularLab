@@ -75,3 +75,23 @@ def test_force_evaluator_shape_and_finiteness_are_validated():
         calculate_vibrational_spectrum(
             [[0.0, 0.0, 0.0]], (1.0,), lambda xyz: [[float("nan"), 0.0, 0.0]]
         )
+
+
+def test_rigid_body_projection_keeps_only_diatomic_stretching_mode():
+    positions = np.array([[0.0, 0.0, -0.5], [0.0, 0.0, 0.5]])
+
+    def forces(coords):
+        displacement = coords[1, 2] - coords[0, 2] - 1.0
+        result = np.zeros((2, 3))
+        result[0, 2] = 10.0 * displacement
+        result[1, 2] = -10.0 * displacement
+        return result
+
+    spectrum = calculate_vibrational_spectrum(
+        positions, (1.0, 1.0), forces, project_external_modes=True
+    )
+    assert len(spectrum.modes) == 1
+    assert spectrum.modes[0].character == "real"
+    assert spectrum.modes[0].frequency_cm1 == pytest.approx(
+        np.sqrt(20.0) * 521.4708983725064, rel=1e-8
+    )
