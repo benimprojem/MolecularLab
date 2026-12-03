@@ -35,7 +35,7 @@ Keep the scientific reference data needed by the project in the repository so ro
 - Facet statuses are `unknown`, `supported`, `condition_dependent`, or `not_supported`. Unknown is not a negative claim; any non-unknown status requires evidence and a source. Facets are independent and non-exclusive.
 - Seeded evidence currently includes the bundled Si-I diamond-cubic elemental structure (IUCr) and NIST molecular-species records H2, N2, CO2, H2O, CH4, NH3, HCl, HF, SO2, PH3, SiH4, HBr, BF3, B2H6, H2S, CS2 and HI, supporting molecular-bonding facets for H, N, C, O, Cl, F, S, P, Si, Br, B and I. Other empty/unknown records must not be filled by guessing from starter sets.
 - Natural occurrence remains optional provenance metadata and is never a discovery eligibility condition. Every element remains searchable/selectable regardless of facet status.
-- Baseline complete: all 118 elements have independent facet records; the first 17 NIST molecular-species records and Si-I phase evidence are source-backed; typed evidence/source validation, source lookup, facet-aware UI and clickable citations are implemented. Further evidence enrichment remains incremental and never controls element eligibility.
+- Baseline complete: all 118 elements have independent facet records; 17 NIST molecular-species records support 12 elements, and COD compound-crystal evidence supports Na, Cl, Mg, O, Zn, S, Ga, As and Ti. Typed evidence/source validation, source lookup, facet-aware UI and clickable citations are implemented. Further evidence enrichment remains incremental and never controls element eligibility.
 - Validate all 118 identities, facet schema/value domains, evidence/source presence, unknown-vs-negative handling, facet independence, and default/advanced search behavior.
 
 ### MATLIB-02 — Elemental structures and complete silicon example
@@ -46,36 +46,34 @@ Keep the scientific reference data needed by the project in the repository so ro
 - Validate every structure with the existing domain parser and unit/cell checks.
 
 ### MATLIB-03 — Initial compound/mineral library
-- Bundle a practical first collection of common minerals, semiconductors, oxides, metals/alloys only when the structure is well-sourced and license-compatible.
-- Include formula, elements, phase/polymorph, structure, tags, properties, references and evidence.
-- Prioritize useful reference/test materials (e.g. Si, C polymorphs, common oxides and simple crystals) over a large low-quality scraped dataset.
+- **Initial seed implemented:** halite (NaCl), periclase (MgO), sphalerite (ZnS), GaAs zinc blende and rutile (TiO2), each with COD ID, CC0 license, source attribution and conventional-cell coordinates.
+- The 14-record material catalog carries formula/elements, material class, phase, structure type, space group, conditions, tags, source/license and unit-bearing lattice/cell-volume properties.
+- Continue adding useful reference materials (e.g. quartz, corundum, iron oxides and additional C polymorphs) only when source and license are verified.
 
 ### MATLIB-04 — Offline library packaging and index
-- Add one top-level data manifest listing every bundled file, stable record ID, version, source, license, checksum and validation state.
-- Add local search/index APIs for element/material/structure lookup and property filtering.
-- Ensure installation and opening a project do not require network access for bundled baseline data.
-- Add a project-local overlay for user-added materials without modifying the shared built-in library.
+- **Implemented:** `library_manifest.json` contains 21 stable records with SHA-256, byte size, source, license and validation metadata.
+- `load_bundled_library_manifest()`, `validate_bundled_library()` and `load_bundled_material_catalog()` load and validate without network access.
+- The bundled catalog is included in package data; project-local records are merged as non-destructive overlays with duplicate-ID rejection.
 
 ### MATLIB-05 — Material Discovery integration
-- Load the bundled index by default; project-imported catalogs become overlays rather than the only source.
-- Search by element/formula, material class, phase, structure availability, property/unit and evidence/source.
-- Show missing data and offline/redistribution limitations clearly.
-- Open structure preview and calculation recipe from the result.
+- **Implemented:** the 14-record bundled catalog loads by default; project-imported catalogs are non-destructive overlays.
+- UI filters formula/elements, material class, phase, tags, evidence type, structure availability and exact-unit property ranges.
+- Details show missing values, source, license, conditions and structure path. Structure preview/recipe launch remains a later UI enhancement.
 
 ### MATLIB-06 — Calculation-ready references
-- Provide validated calculation recipes for selected materials with backend, functional, cutoff/k-mesh convergence notes, structure source and pseudopotential/PAW metadata.
-- Separate tested settings from suggested settings. Do not label a recipe validated unless the matching real solver workflow and provenance are stored.
-- Add structure-to-calculation setup without automatic execution.
+- **Verified recipes:** QE 7.6 silicon PBE SCF/bands/projections/fat-bands using the bundled GPL-2.0-or-later UPF; GPAW 26.11.0 silicon PBE SCF using `gpaw-data` 1.2.1.
+- Both recipes record backend, settings, structure, setup/pseudopotential provenance, expected artifacts and real-solver workflow evidence. Smoke settings are explicitly not production convergence recommendations.
+- QE scientific inputs are bundled; GPAW PAW setups remain an external runtime package. Structure-to-calculation setup is documented; automatic execution is not triggered by catalog browsing.
 
 ### MATLIB-07 — Completeness, tests and maintenance
-- CI checks manifest paths/checksums, schemas, element coverage, structure validity, source/license fields and broken internal references.
-- Add tests for offline loading, no network fallback, catalog search, silicon example, and project overlay behavior.
-- Document dataset update/review workflow; updates are versioned and never silently replace data.
+- **Implemented:** CI verifies manifest schema, unique IDs/paths, file presence, byte size, SHA-256, source/license metadata, structure records and catalog/recipe links.
+- Tests cover offline manifest/catalog loading, class/phase/tag/property/evidence/structure filters, project overlays and real QE/GPAW silicon recipes.
+- `python -m molecular_lab.materials.library --validate` provides an offline JSON validation report. `docs/MATERIALS_LIBRARY_UPDATE_GUIDE.md` and `docs/MATERIALS_LIBRARY_CHANGELOG.md` define the versioned review/update process.
 
 ### MATLIB-08 — Optional external source adapters
-- Only after the offline baseline is reliable, add source adapters for further discovery.
-- Review each source's API terms, license, attribution, cache policy, credentials and redistribution restrictions before implementation.
-- External results must be importable with provenance and must not be required for existing records.
+- **Decision recorded:** defer live adapters for the initial release; current NIST/COD/IUCr references are source-linked but not auto-fetched.
+- `docs/MATERIALS_EXTERNAL_ADAPTER_DECISION.md` records license/API/cache/credential requirements for any future adapter.
+- External search remains optional and never required to access bundled records.
 
 ## Completion gate
 
@@ -83,10 +81,10 @@ The bundled baseline is considered complete for a release only when:
 1. every record/file in the manifest exists and its checksum matches;
 2. all 118 element identities are retained; every declared facet has an explicit evidence state, and all non-unknown claims are source-backed;
 3. each bundled structure validates and has source/license/provenance;
-4. the silicon example opens and its recipe can be prepared offline;
+4. the QE silicon example opens and its scientific inputs (structure and UPF) can be prepared offline; GPAW's PAW setup dependency is explicitly documented as external;
 5. no routine lookup requires an external document or API;
 6. tests and CI pass, and documentation accurately states remaining scope gaps.
 
 ## Current checkpoint and next task
 
-MATLIB-00 through the MATLIB-04 baseline are implemented: all 118 elements have independent facets, source-backed seed evidence, typed evidence/source validation, source lookup, and a Qt browser that never removes unknown elements from the explicit selector. NIST species now cover H, N, C, O, Cl, F, S, P, Si, Br, B and I. Current Python CI: 486 passed/5 skipped with RDKit and 481 passed/10 skipped without RDKit (run 47012486435). MATLIB-02 has eight COD/CC0 elemental structures plus the shared Si-I structure. The Si PBE UPF and GPL license are bundled, SHA-256-pinned, and used by the real QE 7.6 fat-band run (run 47012392281); a machine-readable offline-input recipe is included. MATLIB-03 initial compound seed is in place: halite (NaCl), periclase (MgO), sphalerite (ZnS), GaAs zinc blende and rutile (TiO2). The 14-record material catalog carries structured class/phase/structure/space-group/conditions/tags/license/source metadata and unit-bearing lattice/cell-volume values. MATLIB-04 has a 21-record SHA-256 library manifest plus `validate_bundled_library()`; integrity tests pass. MATLIB-05 loads the 14-record bundled catalog by default, merges project records as a non-destructive overlay, and filters formula/elements/class/phase/tags/evidence/structure availability/properties. MATLIB-06 has verified QE 7.6 and GPAW 26.11.0 silicon smoke recipes; GPAW's `gpaw-data` 1.2.1 PAW setups remain an external runtime package. Latest CI: 494 passed/5 skipped with RDKit, 489 passed/10 skipped without RDKit, and 15 Qt/OpenGL tests passed. Next: finish the versioned data-maintenance workflow (MATLIB-07) and record the optional external-adapter decision (MATLIB-08).
+MATLIB-00 through MATLIB-08 initial baseline are implemented. All 118 elements have independent evidence facets and remain selectable; 17 NIST molecular-species records plus COD compound-crystal evidence are source-backed. The catalog contains 14 materials (8 elemental plus Si-I and 5 compounds), with structured metadata and exact-unit properties. The 21-file SHA-256 manifest, offline validator CLI, project overlay and full Discovery filters are implemented. QE 7.6 and GPAW 26.11.0 silicon smoke recipes are verified; QE's UPF is bundled, while GPAW's gpaw-data 1.2.1 PAW setup package remains an explicit external runtime dependency. MATLIB-07's update guide/changelog and MATLIB-08's external-adapter deferral decision are recorded. Latest Python CI: 495 passed/5 skipped with RDKit and 490 passed/10 skipped without RDKit (run 47014850361); Qt/OpenGL latest run is pending (47014850467).
