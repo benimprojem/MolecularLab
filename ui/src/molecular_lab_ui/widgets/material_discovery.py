@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 from importlib.resources import as_file, files
 
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
     QLineEdit, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem,
@@ -26,6 +27,8 @@ _FACET_STATUSES = ("unknown", "supported", "condition_dependent", "not_supported
 
 
 class MaterialDiscoveryPanel(QWidget):
+    useStructureRequested = Signal(object, str, str)
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self._catalog_path: Path | None = None
@@ -154,6 +157,10 @@ class MaterialDiscoveryPanel(QWidget):
         self.preview_structure_button.setEnabled(False)
         self.preview_structure_button.clicked.connect(self.preview_selected_structure)
         action_row.addWidget(self.preview_structure_button)
+        self.use_structure_button = QPushButton("Use in Calculation Setup")
+        self.use_structure_button.setEnabled(False)
+        self.use_structure_button.clicked.connect(self.use_selected_structure)
+        action_row.addWidget(self.use_structure_button)
         self.inspect_recipe_button = QPushButton("Inspect Verified Recipe")
         self.inspect_recipe_button.setEnabled(False)
         self.inspect_recipe_button.clicked.connect(self.inspect_selected_recipe)
@@ -358,10 +365,12 @@ class MaterialDiscoveryPanel(QWidget):
         if row < 0 or row >= len(self._visible):
             self.details.clear()
             self.preview_structure_button.setEnabled(False)
+            self.use_structure_button.setEnabled(False)
             self.inspect_recipe_button.setEnabled(False)
             return
         candidate = self._visible[row]
         self.preview_structure_button.setEnabled(bool(candidate.structure_file))
+        self.use_structure_button.setEnabled(bool(candidate.structure_file))
         self.inspect_recipe_button.setEnabled(self._find_bundled_recipe(candidate) is not None)
         lines = [
             f"Candidate: {candidate.material_id}",
@@ -437,6 +446,17 @@ class MaterialDiscoveryPanel(QWidget):
         if not target.is_file():
             raise FileNotFoundError(target)
         return read_structure(target)
+
+    def use_selected_structure(self):
+        candidate = self._selected_candidate()
+        if candidate is None or not candidate.structure_file:
+            return
+        try:
+            structure = self._read_candidate_structure(candidate)
+        except (OSError, ValueError, TypeError) as exc:
+            QMessageBox.warning(self, "Cannot import structure", str(exc))
+            return
+        self.useStructureRequested.emit(structure, candidate.material_id, candidate.formula)
 
     def preview_selected_structure(self):
         candidate = self._selected_candidate()
