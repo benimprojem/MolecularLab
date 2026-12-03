@@ -25,7 +25,7 @@ from molecular_lab.calculations import (
     PseudopotentialReference,
     execute_dft_calculation,
 )
-from molecular_lab.structures.crystal import CrystalSite, CrystalStructure
+from molecular_lab.materials.silicon import build_silicon
 
 
 SERIES = {
@@ -33,21 +33,6 @@ SERIES = {
     "gpaw": ((350.0, 8), (450.0, 8), (550.0, 8), (550.0, 10), (550.0, 12), (550.0, 16)),
 }
 TOLERANCE_MEV_PER_ATOM = 1.0
-
-
-def build_silicon(a: float = 5.431) -> CrystalStructure:
-    half = a / 2.0
-    return CrystalStructure(
-        structure_id="silicon-diamond-primitive",
-        lattice_vectors_angstrom=(
-            (0.0, half, half), (half, 0.0, half), (half, half, 0.0),
-        ),
-        sites=(
-            CrystalSite("Si1", "Si", (0.0, 0.0, 0.0)),
-            CrystalSite("Si2", "Si", (0.25, 0.25, 0.25)),
-        ),
-        source="Ideal diamond-cubic silicon primitive cell; fixed lattice for convergence series",
-    )
 
 
 def parse_args() -> argparse.Namespace:
