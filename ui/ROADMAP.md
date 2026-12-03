@@ -6,9 +6,9 @@
 
 ## Current verified checkpoint (2026-12-03)
 
-- Python + RDKit: **496 passed, 5 skipped** — [CI run 47016285554](https://github.com/benimprojem/MolecularLab/actions/runs/47016285554)
-- Python without RDKit: **491 passed, 10 skipped** (same matrix run)
-- Qt/OpenGL desktop smoke: **10 passed** — [CI run 47011656670](https://github.com/benimprojem/MolecularLab/actions/runs/47011656670)
+- Python + RDKit: **585 passed, 6 skipped** — [CI run 47185151848](https://github.com/benimprojem/MolecularLab/actions/runs/47185151848)
+- Python without RDKit: **571 passed, 12 skipped** (same matrix run)
+- Qt/OpenGL desktop smoke: **10 passed** — [CI run 47185120534](https://github.com/benimprojem/MolecularLab/actions/runs/47185120534)
 - New material-catalog regression coverage is included in commit `1574e95237da1a06d835797681bf6ddd104026fe`.
 
 ## UI-01 — Project workspace shell: DONE
@@ -77,12 +77,12 @@ BANDS/DOS are supported through the QE worker; GPAW BANDS/DOS remain explicitly 
 - [x] Formula/element filters and one active numeric property range with exact-unit matching
 - [x] Candidate list and provenance/evidence detail view
 - [x] Catalog-specific regression tests
-- [ ] Load bundled offline materials library by default
-- [ ] Search local element/material/structure records and project overlays
+- [x] Load bundled offline materials library by default
+- [x] Search local element/material/structure records and project overlays
 - [ ] Open structure preview and calculation recipe from a candidate
 - [ ] Optional external source adapters after offline data and licensing policy are complete
 
-The current UI-06A catalog is an importable local project catalog, not yet a complete bundled reference library.
+The bundled offline catalog is loaded by default and project catalogs are merged as non-destructive overlays. Candidate-to-structure preview and recipe-to-calculation hand-off remain open.
 
 ## Materials library implementation plan
 
@@ -146,7 +146,7 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 ## Work order agreed 2026-12-03
 
 1. Complete MATLIB-01 through MATLIB-08 and satisfy the offline-library completion gate.
-2. Then close all remaining tasks in `docs/PROJECT_STATUS.md` §6 “Next milestones after fat-band execution”, with real-solver and scientific-validation limitations clearly distinguished.
+2. Close the §6 implementation sequence at its agreed smoke/prototype scope; deferred scientific and production capabilities are tracked in `docs/PROJECT_AUDIT_2026-12-03.md`.
 3. Only then begin the Discovery modes workstream, including large-system workflows.
 
 Latest verification: Python + RDKit 495 passed/5 skipped; without RDKit 490 passed/10 skipped (run 47014850361); real QE 7.6 silicon fat-band using bundled UPF passed (run 47012392281), real GPAW 26.11.0 silicon SCF passed (run 47012445359), and Qt/OpenGL evidence/structure/catalog-overlay suite passed 15 tests (run 47014850467).
@@ -156,4 +156,4 @@ Latest verification: Python + RDKit 495 passed/5 skipped; without RDKit 490 pass
 
 Implemented five independent evidence-backed facets for all 118 elements, the query API, and a Qt periodic-element browser. The browser filters by facet/status but keeps the explicit element selector populated with all 118 elements; unknown is clearly described as unreviewed rather than negative. Seeded evidence includes Si-I elemental phase and 17 NIST molecular species supporting 12 elements, plus COD compound-crystal roles for Na, Cl, Mg, O, Zn, S, Ga, As and Ti. The material library has 14 structured records, a 21-file SHA-256 manifest, an offline validator CLI, a dated update guide/changelog, and a reviewed decision to defer live adapters. Material Discovery loads the bundled catalog by default, merges project overlays, and filters class/phase/tags/evidence/structure availability. QE and GPAW silicon smoke recipes are validated; GPAW PAW setups remain an explicit external package. Core CI: 495 passed/5 skipped with RDKit and 490 passed/10 skipped without RDKit (run 47014850361); Qt/OpenGL: 15 passed (run 47014850467).
 
-Agreed order remains: finish MATLIB-00..08 → close every remaining §6 “Next milestones after fat-band execution” item → Discovery modes (including large-system workflows).
+Agreed order: MATLIB-00..08 initial baseline is complete; §6 is closed at the bounded prototype/smoke scope. Follow the prioritized project-wide audit before starting broader Discovery/large-system workflows.
