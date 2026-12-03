@@ -9,6 +9,8 @@ from molecular_lab.chemistry.elements import Element, all_elements
 
 _FORMAT = "molecular-lab-element-research-facets/v1"
 _ALLOWED_STATUSES = {"unknown", "supported", "condition_dependent", "not_supported"}
+_ALLOWED_EVIDENCE_TYPES = {"molecular_species_record", "crystallographic_reference"}
+_ALLOWED_SOURCE_TYPES = {"molecular_species_reference", "crystallographic_reference"}
 _REQUIRED_FACETS = {
     "molecular_bonding",
     "elemental_phase",
@@ -55,14 +57,18 @@ def _payload() -> dict:
                 source = sources.get(item.get("source_id"))
                 if not isinstance(source, dict) or not source.get("url", "").startswith(("https://", "http://")):
                     raise RuntimeError(f"Missing or invalid source for {symbol}.{facet_name}")
+                if source.get("source_type") not in _ALLOWED_SOURCE_TYPES:
+                    raise RuntimeError(f"Unknown source type for {symbol}.{facet_name}")
+                if not all(source.get(field) for field in ("title", "publisher", "accessed")):
+                    raise RuntimeError(f"Incomplete source metadata for {symbol}.{facet_name}")
                 if not item.get("evidence_id") or not item.get("statement"):
                     raise RuntimeError(f"Incomplete evidence identity/statement for {symbol}.{facet_name}")
                 if item.get("confidence") not in {"high", "medium", "low"}:
                     raise RuntimeError(f"Invalid evidence confidence for {symbol}.{facet_name}")
-                if not item.get("evidence_type"):
-                    raise RuntimeError(f"Missing evidence type for {symbol}.{facet_name}")
-                if status == "condition_dependent" and not item.get("conditions"):
-                    raise RuntimeError(f"Condition-dependent evidence needs conditions: {symbol}.{facet_name}")
+                if item.get("evidence_type") not in _ALLOWED_EVIDENCE_TYPES:
+                    raise RuntimeError(f"Unknown evidence type for {symbol}.{facet_name}")
+                if not item.get("conditions"):
+                    raise RuntimeError(f"Evidence needs explicit conditions: {symbol}.{facet_name}")
                 if status == "not_supported" and not item.get("search_scope"):
                     raise RuntimeError(f"Not-supported claims need a documented search scope: {symbol}.{facet_name}")
     evidence_ids = []
