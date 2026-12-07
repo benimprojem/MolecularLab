@@ -145,3 +145,26 @@ def test_worker_persists_user_cancellation_before_solver_start(tmp_path):
     assert result.status is DFTExecutionStatus.CANCELLED
     assert final.status is JobStatus.CANCELLED
     assert "before solver execution" in final.error_message.lower()
+
+
+
+def test_worker_includes_gpaw_checkpoint_in_cancelled_job_outputs(tmp_path):
+    store, _job = fixture(tmp_path)
+    work = tmp_path / "calc"
+
+    def fake(backend, structure, settings, *, working_directory, log_file):
+        checkpoint = Path(working_directory) / "logs" / "gpaw-restart.gpw"
+        checkpoint.parent.mkdir(parents=True, exist_ok=True)
+        checkpoint.write_text("restart data", encoding="utf-8")
+        return DFTExecutionResult(
+            "gpaw", DFTExecutionStatus.CANCELLED,
+            f"Cancelled at safe point; checkpoint: {checkpoint}",
+        )
+
+    result = execute_persisted_job("job", tmp_path, store, executor=fake)
+    final = store.get("job")
+    assert result.status is DFTExecutionStatus.CANCELLED
+    assert final.status is JobStatus.CANCELLED
+    assert any(path.endswith("gpaw-restart.gpw") for path in final.output_files)
+    checkpoint = next(Path(path) for path in final.output_files if path.endswith("gpaw-restart.gpw"))
+    assert checkpoint.read_text(encoding="utf-8") == "restart data"
