@@ -2,6 +2,12 @@
 
 ## Verified delta after the initial inventory (2026-12-07)
 
+- **A real workflow artifact bug was found and fixed:** the 0.05 eV GPAW smearing point writes to an unsuffixed output directory, but the workflow uploaded only the suffixed path. The job succeeded despite missing output because `if-no-files-found: warn` was used. Commit [3be3785](https://github.com/benimprojem/MolecularLab/commit/3be3785f4908fa0bfe9702a3cd845a253e54e1dd) corrects the glob and makes missing artifacts fatal. The 0.05 eV data is independently available in the 24³ repeat artifact; post-fix matrix rerun is pending.
+- Fixed-24³ smearing data (0.02/0.05/0.10 eV) gives EF 7.10080491/7.10690564/7.10773955 eV, band-2 area 24.7309/24.6880/24.6826 Å⁻², and band-3 area 3.4046/3.5001/3.5120 Å⁻². Band 3 spans about 3% across these smearing settings. This is not enough to explain the full mesh-density sensitivity.
+- Source audit confirms Fermi-surface extraction is explicitly visualization-level and the real GPAW script chooses fixed sorted band indices without overlap tracking. Physical pocket counts are therefore not validated. GPAW k-point coordinate/index mapping still needs an independent convention check.
+- Python CI and desktop UI checks on the previous audit commit passed [47789615473](https://github.com/benimprojem/MolecularLab/actions/runs/47789615473) and [47789615499](https://github.com/benimprojem/MolecularLab/actions/runs/47789615499); the artifact-path fix has triggered a fresh workflow run.
+
+
 - README now links this audit and accurately distinguishes QE process-tree cancellation, GPAW safe-point checkpointing, and remaining automatic restart/resource-scheduling work.
 - GPAW safe-stop integration is tested and wired into the persisted job worker: cancellation is observed after active SCF returns or between ASE ionic steps; the `mode='all'` restart snapshot is persisted. Python CI [47789253272](https://github.com/benimprojem/MolecularLab/actions/runs/47789253272): 591 passed/7 skipped with RDKit and 577 passed/13 skipped without RDKit. Qt/OpenGL smoke passed in the latest preceding run [47789217232](https://github.com/benimprojem/MolecularLab/actions/runs/47789217232); subsequent docs-only changes have fresh smoke checks in progress.
 - Real GPAW silicon 4³ full-zone mesh reference passed [47786991785](https://github.com/benimprojem/MolecularLab/actions/runs/47786991785), artifact 16045126951; smoke only.
