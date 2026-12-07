@@ -1,6 +1,6 @@
 # CURRENT HAND-OFF — 2026-12-07
 
-**Current phase:** §6 “Next milestones after fat-band execution” is closed at the agreed prototype/real-smoke scope. The comprehensive project inventory and prioritized roadmap are in [PROJECT_AUDIT_2026-12-03.md](PROJECT_AUDIT_2026-12-03.md).
+**Current phase:** §6 “Next milestones after fat-band execution” is closed at the agreed prototype/real-smoke scope. The comprehensive project inventory and prioritized roadmap are in [PROJECT_AUDIT_2026-12-07.md](PROJECT_AUDIT_2026-12-07.md).
 
 **P0 — CI/package hygiene: complete.** Actions runtimes were upgraded; core/UI wheel build and installed package-data checks pass. The current Python baseline is 586 passed/6 skipped with RDKit and 572 passed/12 skipped without RDKit. The latest completed test run is [47196664691](https://github.com/benimprojem/MolecularLab/actions/runs/47196664691).
 
