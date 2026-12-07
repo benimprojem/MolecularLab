@@ -15,7 +15,7 @@ Repository inventory at audit time:
 Latest verification observed during the audit:
 - Python + RDKit: **586 passed, 7 skipped** — run [47780672651](https://github.com/benimprojem/MolecularLab/actions/runs/47780672651).
 - Python without RDKit: **572 passed, 13 skipped** — same run.
-- Qt/OpenGL smoke: the 2026-12-07 run [47780651136](https://github.com/benimprojem/MolecularLab/actions/runs/47780651136) is in progress at this audit update; previous completed smoke [47777925190](https://github.com/benimprojem/MolecularLab/actions/runs/47777925190) passed.
+- Qt/OpenGL smoke: **27 passed** on [47780651136](https://github.com/benimprojem/MolecularLab/actions/runs/47780651136).
 - The checksum-pinned QE workflow rerun passed: [47184981797](https://github.com/benimprojem/MolecularLab/actions/runs/47184981797).\n- P0 CI/package validation passed on [47189674185](https://github.com/benimprojem/MolecularLab/actions/runs/47189674185): core wheel build/install and bundled-data checks, optional UI wheel build, and both RDKit test variants.
 - Real QE triplet O2 result is independently inspected and passed: [run 47182688079](https://github.com/benimprojem/MolecularLab/actions/runs/47182688079), artifact 15765018001.
 
@@ -74,19 +74,19 @@ These are reproducible smoke references, not broad validation across materials, 
 
 ## 4. High-priority documentation and consistency defects
 
-1. `docs/PROJECT_STATUS.md` contains an accurate current hand-off at the top, but its historical §2 “Overall status” matrix and accumulated checkpoints still include stale/contradictory statements. Refresh a single authoritative matrix and label old records historical.
-2. `README.md` capability summary is substantially refreshed, but its audit link still points to the 2026-12-03 filename/date; update it to the current audit file.
+1. `docs/PROJECT_STATUS.md` now has a refreshed authoritative capability matrix (2026-12-07); older dated checkpoints are explicitly marked historical. Continue correcting any contradictory old claims only when they are presented as current.
+2. `README.md` capability summary and audit link now point to the current 2026-12-07 audit.
 3. `docs/ARCHITECTURE.md` implementation-status paragraphs still list several now-implemented capabilities as unsupported.
-4. `ui/ROADMAP.md` has stale 2026-12-03 verification counts and old UI-04/UI-05/UI-06 checklists. It still marks candidate preview/recipe hand-off incomplete although Material Discovery now safely imports a selected structure into Calculation Setup; update that status and distinguish remaining external-source adapters.
-5. `docs/DISCOVERY_ENGINE.md` ends with “Execution verification remains pending” despite its detailed implemented forward-discovery description and test suite.
-6. `docs/PROJECT_STATUS.md` contains accumulated historical hand-offs, duplicated checkpoints and a few literal escaped newline sequences. Preserve historical evidence, but establish one current status matrix and link historical sections rather than treating every old statement as current.
+4. `ui/ROADMAP.md` now reflects the 2026-12-07 test counts, QE process-tree cancellation, the Fermi Surface viewer and Material Discovery hand-off. External live-source adapters and GPAW recovery remain deferred.
+5. `docs/DISCOVERY_ENGINE.md` now links to the latest Python CI result; forward discovery remains a bounded prototype, not general chemistry.
+6. `docs/PROJECT_STATUS.md` still contains accumulated historical hand-offs and duplicated checkpoints. The current hand-off/matrix are authoritative; cleanup of legacy escaped newline sequences can be done opportunistically without deleting evidence.
 7. GitHub Actions Node.js runtime warnings and action-version compatibility should be rechecked against the current workflow runs; previous runtime upgrades are recorded as complete, so do not assume this issue remains without fresh warning evidence.
 
 These inconsistencies are the first cleanup task because they make it difficult to know what is actually supported and risk repeating completed work.
 
 ## 5. Priority roadmap
 
-**Update 2026-12-07:** Material Discovery candidate-to-structure/recipe inspection and safe Calculation Setup hand-off are implemented; QE process-tree cancellation is implemented; real Al mesh JSON exports are verified. GPAW interruption/recovery, resource budgets, actual mesh convergence, real-mesh UI visual inspection, band overlap acquisition, response solver integration, and broader cross-material validation remain open.
+**Update 2026-12-07:** P0 status/document consistency pass is largely complete: current hand-off and capability matrix, README audit link, architecture status, discovery status and UI roadmap were refreshed. Material Discovery hand-off, QE process-tree cancellation and real Al mesh JSON exports are verified. GPAW interruption/recovery, resource budgets, actual mesh convergence, real-mesh UI visual inspection, band overlap acquisition, response solver integration, and broader cross-material validation remain open.
 
 ### P0 — Make the current state trustworthy
 - Reconcile the status matrix in `PROJECT_STATUS.md` with the actual APIs, tests and real solver references.
@@ -122,7 +122,7 @@ These inconsistencies are the first cleanup task because they make it difficult 
 
 ## 6. Recommended execution order
 
-1. [partial] P0 CI/package hygiene is verified, but cross-document status consistency still needs cleanup; update README, architecture and UI roadmap and maintain one current status matrix.
+1. [x] P0 CI/package hygiene and current-document consistency pass completed at prototype status level; remaining legacy historical text is explicitly non-authoritative.
 2. [partial] P1 UI/job reliability: Material Discovery hand-off, QE process-tree cancellation and one-job cap are in; GPAW interruption, configurable budgets and recovery remain.
 3. P1 scientific convergence and cross-backend molecular validation.
 4. [partial] P1 metallic Fermi-surface real reference and triangle JSON export passed; 20³/24³ comparison did not converge. Continue integration/smearing/mesh studies and inspect the real mesh in the viewer.
