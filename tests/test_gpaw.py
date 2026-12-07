@@ -408,3 +408,51 @@ def test_public_gpaw_dispatch_routes_bands_to_executor(monkeypatch):
     assert len(calls) == 1
     assert calls[0][1:3] == (value, "gpaw.log")
     assert calls[0][3] is None
+
+
+
+def test_gpaw_cancel_after_scf_writes_checkpoint_and_returns_cancelled(monkeypatch, tmp_path):
+    import sys
+    import threading
+    import types
+
+    cancel_event = threading.Event()
+
+    class FakeAtoms:
+        calc = None
+
+        def get_potential_energy(self):
+            cancel_event.set()
+            return -1.0
+
+    class FakeCalculator:
+        dft = object()
+
+        def write(self, path, mode):
+            assert mode == "all"
+            with open(path, "w", encoding="utf-8") as stream:
+                stream.write("GPAW restart")
+
+    fake_gpaw = types.ModuleType("gpaw")
+    fake_gpaw.__version__ = "test-gpaw"
+    monkeypatch.setitem(sys.modules, "gpaw", fake_gpaw)
+    fake_ase_optimize = types.ModuleType("ase.optimize")
+    fake_ase_optimize.BFGS = object
+    monkeypatch.setitem(sys.modules, "ase.optimize", fake_ase_optimize)
+
+    value = settings()
+    prepared = PreparedGPAWInput(
+        atoms=FakeAtoms(), calculator_parameters={},
+        plane_wave_cutoff_ev=350.0, task=DFTTask.SCF,
+        optimizer_fmax_ev_per_angstrom=None, cell_filter_parameters={},
+    )
+    monkeypatch.setattr(gpaw_module, "prepare_gpaw_input", lambda *args: prepared)
+    monkeypatch.setattr(gpaw_module, "create_gpaw_calculator", lambda *args, **kwargs: FakeCalculator())
+
+    result = execute_gpaw(
+        crystal(), value, log_file=tmp_path / "logs" / "execution.log",
+        cancel_event=cancel_event,
+    )
+    assert result.status is DFTExecutionStatus.CANCELLED
+    checkpoint = tmp_path / "logs" / "gpaw-restart.gpw"
+    assert checkpoint.read_text(encoding="utf-8") == "GPAW restart"
