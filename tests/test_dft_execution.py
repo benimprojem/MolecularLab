@@ -424,6 +424,9 @@ def test_gpaw_vc_relax_uses_cell_filter_and_checks_stress(monkeypatch):
         def __init__(self, target, logfile=None):
             self.target = target
 
+        def attach(self, function, interval=1):
+            self.observer = function
+
         def run(self, fmax):
             assert fmax == pytest.approx(0.02)
             return True
