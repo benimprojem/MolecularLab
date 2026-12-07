@@ -12,8 +12,8 @@ sys.path.insert(0, str(ROOT / "ui" / "src"))
 pytest.importorskip("PySide6")
 
 from molecular_lab.calculations.dft_settings import (
-    DFTCalculationSettings, DFTOutput, DFTTask, EnergyCutoff, KPointMesh,
-    PseudopotentialReference,
+    BandPath, BandPathPoint, DOSSettings, DFTCalculationSettings, DFTOutput,
+    DFTTask, EnergyCutoff, KPointMesh, PseudopotentialReference,
 )
 from molecular_lab.calculations.execution import DFTExecutionResult, DFTExecutionStatus
 from molecular_lab.calculations.settings_io import dft_settings_to_dict
@@ -75,14 +75,52 @@ def test_worker_persists_full_result_and_marks_success(tmp_path):
 
 
 def test_worker_rejects_unsupported_task_and_marks_failure(tmp_path):
-    store, job = fixture(tmp_path)
-    unsupported = replace(job, task="bands", backend="gpaw", settings_snapshot={}, status=JobStatus.CREATED)
+    _store, job = fixture(tmp_path)
+    unsupported = replace(job, task="vibrations", settings_snapshot={}, status=JobStatus.CREATED)
     other = JobStore(tmp_path / "other")
     other.create(unsupported)
     other.transition("job", JobStatus.QUEUED)
-    with pytest.raises(ValueError, match="only by Quantum ESPRESSO"):
+    with pytest.raises(ValueError, match="vibrations"):
         execute_persisted_job("job", tmp_path / "other", other)
     assert other.get("job").status is JobStatus.FAILED
+
+
+@pytest.mark.parametrize("task", (DFTTask.BANDS, DFTTask.DOS))
+def test_worker_allows_gpaw_bands_and_dos(tmp_path, task):
+    _store, job = fixture(tmp_path)
+    common = dict(
+        task=task, exchange_correlation="PBE", energy_cutoff=EnergyCutoff(400),
+        kpoint_mesh=KPointMesh((2, 2, 2)),
+        pseudopotentials={"C": PseudopotentialReference("C", "C.upf", "PBE", "fixture")},
+    )
+    if task is DFTTask.BANDS:
+        settings = DFTCalculationSettings(
+            **common, band_path=BandPath((
+                BandPathPoint((0., 0., 0.), "G", 1),
+                BandPathPoint((0.5, 0., 0.), "X", 0),
+            )), requested_outputs=(DFTOutput.BAND_STRUCTURE,),
+        )
+    else:
+        settings = DFTCalculationSettings(
+            **common, dos=DOSSettings(-5., 5., points=101, broadening_ev=0.1),
+            requested_outputs=(DFTOutput.DENSITY_OF_STATES,),
+        )
+    other = JobStore(tmp_path / task.value)
+    gpaw_job = replace(
+        job, backend="gpaw", task=task.value,
+        settings_snapshot=dft_settings_to_dict(settings), status=JobStatus.CREATED,
+    )
+    other.create(gpaw_job)
+    other.transition("job", JobStatus.QUEUED)
+
+    def fake(backend, structure, received, *, working_directory, log_file):
+        assert backend == "gpaw"
+        assert received.task is task
+        return DFTExecutionResult("gpaw", DFTExecutionStatus.SUCCEEDED, "mock GPAW result", converged=True)
+
+    result = execute_persisted_job("job", tmp_path / task.value, other, executor=fake)
+    assert result.succeeded
+    assert other.get("job").status is JobStatus.SUCCEEDED
 
 
 
