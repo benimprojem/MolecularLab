@@ -89,6 +89,11 @@ The k-resolved fat-band projection model is documented in [FAT_BANDS.md](FAT_BAN
 
 ## Fermi-surface mesh diagnostics and viewer (2026-12-07)
 
+**Pipeline audit correction (2026-12-07):** The initial smearing matrix's 0.05 eV job completed its calculation but did not upload an artifact: the script intentionally writes the default 0.05 eV result to the unsuffixed `gpaw-al-fermi-mesh-24` directory, whereas the workflow expected a suffixed directory. The upload step used `if-no-files-found: warn`, masking the missing artifact. Fixed in commit [3be3785](https://github.com/benimprojem/MolecularLab/commit/3be3785f4908fa0bfe9702a3cd845a253e54e1dd): artifact path now matches the script and missing output is fatal. The 0.05 eV data itself is available from the corrected 24³ mesh repeat [47788938953](https://github.com/benimprojem/MolecularLab/actions/runs/47788938953); a post-fix matrix rerun is pending.
+
+At fixed 24³, the available 0.02/0.05/0.10 eV results give EF 7.10080491/7.10690564/7.10773955 eV, band-2 area 24.7309/24.6880/24.6826 Å⁻² and band-3 area 3.4046/3.5001/3.5120 Å⁻². This indicates modest smearing sensitivity for band 2 and a larger (~3%) span for band 3. It does not account for the full mesh-density variation. The extraction currently selects fixed band indices from sorted eigenvalues and has no overlap-based band tracking; therefore band-3 component/pocket counts are not physically validated. A follow-up audit must verify GPAW k-point coordinate conventions and the mesh-to-eigenvalue ordering before using these surfaces quantitatively.
+
+
 The real fcc-Al GPAW mesh series at 8³/12³/16³ passed SCF (9 iterations each), but the sampled Fermi levels oscillated (7.14232/6.97297/7.13662 eV). Band-2 area was 24.3376/25.1193/24.3909 Å⁻²; band-3 area changed 0.6916/0.3182/2.0729 Å⁻². The corrected 20³/24³ workflow [47777569048](https://github.com/benimprojem/MolecularLab/actions/runs/47777569048) passed for both meshes (9 SCF iterations each) and exported triangle JSON artifacts 16042515245 (20³) and 16042035908 (24³).
 
 | Mesh | Total energy (eV/cell) | EF (eV) | Band 2 area (Å⁻²) | Band 3 area (Å⁻²) |
