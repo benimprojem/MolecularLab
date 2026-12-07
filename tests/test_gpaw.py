@@ -406,4 +406,5 @@ def test_public_gpaw_dispatch_routes_bands_to_executor(monkeypatch):
 
     assert result is expected
     assert len(calls) == 1
-    assert calls[0][1:] == (value, "gpaw.log")
+    assert calls[0][1:3] == (value, "gpaw.log")
+    assert calls[0][3] is None
