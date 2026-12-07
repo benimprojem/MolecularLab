@@ -19,9 +19,14 @@ from molecular_lab.materials.fermi_surface import extract_fermi_surface
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--grid", type=int, choices=(20, 24), required=True)
+    parser.add_argument("--smearing-ev", type=float, default=0.05)
     args = parser.parse_args()
     n = args.grid
-    work = Path(f"calculations/gpaw-al-fermi-mesh-{n}").resolve()
+    if not math.isfinite(args.smearing_ev) or args.smearing_ev <= 0:
+        parser.error("--smearing-ev must be finite and positive")
+    width = float(args.smearing_ev)
+    suffix = "" if math.isclose(width, 0.05, abs_tol=1e-12) else f"-smear-{width:g}"
+    work = Path(f"calculations/gpaw-al-fermi-mesh-{n}{suffix}").resolve()
     work.mkdir(parents=True, exist_ok=True)
 
     a = 4.05
@@ -29,7 +34,7 @@ def main() -> int:
     atoms = Atoms("Al", scaled_positions=((0, 0, 0),), cell=cell, pbc=True)
     calculator = GPAW(
         mode=PW(350), xc="PBE", kpts={"size": (n, n, n), "gamma": True},
-        occupations=FermiDirac(width=0.05), symmetry="off", nbands=6,
+        occupations=FermiDirac(width=width), symmetry="off", nbands=6,
         txt=str(work / "gpaw.log"),
     )
     atoms.calc = calculator
@@ -101,12 +106,12 @@ def main() -> int:
     result = {
         "format": "molecular-lab-al-fermi-mesh-study/v1",
         "backend": "GPAW", "backend_version": mesh.backend_version,
-        "method": mesh.method, "converged": True, "scf_iterations": iterations,
+        "method": mesh.method, "smearing_width_ev": width, "converged": True, "scf_iterations": iterations,
         "total_energy_ev": energy, "fermi_level_ev": ef,
         "grid_shape": [n, n, n], "kpoint_count": len(kpoints),
         "crossing_bands": crossing,
         "cell_lattice_angstrom": a,
-        "notes": ["Fixed primitive fcc Al cell and fixed 350 eV cutoff.",
+        "notes": [f"Fixed primitive fcc Al cell, 350 eV cutoff, and Fermi-Dirac width {width:g} eV.",
                   "Symmetry off; full-zone uniform Gamma-centered mesh.",
                   "Triangle area is a discretized mesh-dependent geometric diagnostic, not a validated experimental Fermi-surface area."],
     }
