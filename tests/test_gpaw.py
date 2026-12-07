@@ -397,8 +397,8 @@ def test_public_gpaw_dispatch_routes_bands_to_executor(monkeypatch):
     expected = object()
     calls = []
 
-    def fake_execute(structure, request, *, log_file=None):
-        calls.append((structure, request, log_file))
+    def fake_execute(structure, request, *, log_file=None, cancel_event=None):
+        calls.append((structure, request, log_file, cancel_event))
         return expected
 
     monkeypatch.setattr(execution_module, "execute_gpaw", fake_execute)
