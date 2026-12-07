@@ -21,7 +21,8 @@ from molecular_lab.calculations.fatband import FatBandDataset
 from molecular_lab.calculations.electronic_structure_svg import (
     render_band_structure_svg, render_density_of_states_svg, render_projected_dos_svg,
 )
-from molecular_lab_ui.widgets.fermi_surface_viewer import FermiSurfacePanel\nfrom molecular_lab.materials.electronic_structure import (
+from molecular_lab_ui.widgets.fermi_surface_viewer import FermiSurfacePanel
+from molecular_lab.materials.electronic_structure import (
     BandStructureData, DensityOfStatesData, ProjectedDensityOfStatesData,
 )
 
