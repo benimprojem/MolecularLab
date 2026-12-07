@@ -4,7 +4,7 @@
 **Package:** optional, separately installed under `ui/`  
 **Architecture:** presentation widgets call application/domain APIs; no chemistry or solver process logic belongs in widget code.
 
-## Current verified checkpoint (2026-12-03)
+## Current verified checkpoint (2026-12-07)
 
 - Python + RDKit: **586 passed, 7 skipped** — [CI run 47780672651](https://github.com/benimprojem/MolecularLab/actions/runs/47780672651)
 - Python without RDKit: **572 passed, 13 skipped** (same matrix run)
@@ -149,7 +149,7 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 ## Work order agreed 2026-12-03
 
 1. Complete MATLIB-01 through MATLIB-08 and satisfy the offline-library completion gate.
-2. Close the §6 implementation sequence at its agreed smoke/prototype scope; deferred scientific and production capabilities are tracked in `docs/PROJECT_AUDIT_2026-12-03.md`.
+2. Close the §6 implementation sequence at its agreed smoke/prototype scope; deferred scientific and production capabilities are tracked in `docs/PROJECT_AUDIT_2026-12-07.md`.
 3. Only then begin the Discovery modes workstream, including large-system workflows.
 
 Latest verification: Python + RDKit 586 passed/7 skipped; without RDKit 572 passed/13 skipped (run 47780672651); Qt/OpenGL 27 passed (run 47780651136); corrected real GPAW Al 20³/24³ mesh + triangle export passed (run 47777569048).
