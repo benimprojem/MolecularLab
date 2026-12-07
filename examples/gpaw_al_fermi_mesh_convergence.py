@@ -79,6 +79,7 @@ def main() -> int:
     )
     ef = float(calculator.get_fermi_level())
     crossing = []
+    surface_bands = []
     for b, values in enumerate(bands, start=1):
         if min(values) <= ef <= max(values):
             surf = extract_fermi_surface(mesh, spin_channel="total", band_index=b, fermi_level_ev=ef)
@@ -86,6 +87,10 @@ def main() -> int:
             for triangle in surf.triangles:
                 xyz = [np.asarray(v, dtype=float) @ reciprocal for v in triangle]
                 area += 0.5 * float(np.linalg.norm(np.cross(xyz[1]-xyz[0], xyz[2]-xyz[0])))
+            surface_bands.append({
+                "band_index": b,
+                "triangles": [[[float(v) for v in point] for point in triangle] for triangle in surf.triangles,
+            })
             crossing.append({
                 "band_index": b, "min_ev": min(values), "max_ev": max(values),
                 "triangle_count": surf.triangle_count,
@@ -107,6 +112,16 @@ def main() -> int:
     }
     out = work / "mesh_summary.json"
     out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    mesh_document = {
+        "format": "molecular-lab-fermi-surface-mesh/v1",
+        "reciprocal_lattice_vectors_inv_angstrom": [[float(x) for x in row] for row in reciprocal],
+        "fermi_level_ev": ef, "grid_shape": [n, n, n], "bands": surface_bands,
+        "notes": ["GPAW sampled full-zone eigenvalues; piecewise-linear marching tetrahedra.",
+                  "Band indices are not overlap-tracked across k-points; visualization only."],
+    }
+    (work / "fermi_surface_mesh.json").write_text(
+        json.dumps(mesh_document, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8"
+    )
     print(json.dumps(result, indent=2))
     return 0
 
