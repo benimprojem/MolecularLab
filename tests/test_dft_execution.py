@@ -294,6 +294,9 @@ def test_gpaw_relax_returns_optimized_structure_and_forces(monkeypatch):
             self.atoms = atoms
             self.logfile = logfile
 
+        def attach(self, function, interval=1):
+            self.observer = function
+
         def run(self, fmax):
             assert fmax == pytest.approx(0.025)
             return True
