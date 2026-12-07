@@ -105,9 +105,14 @@ def test_worker_allows_gpaw_bands_and_dos(tmp_path, task):
             **common, dos=DOSSettings(-5., 5., points=101, broadening_ev=0.1),
             requested_outputs=(DFTOutput.DENSITY_OF_STATES,),
         )
-    other = JobStore(tmp_path / task.value)
+    root = tmp_path / task.value
+    structure = read_structure(tmp_path / "structures" / "c.json")
+    structure_path = write_crystal_structure(structure, root / "structures" / "c.json")
+    other = JobStore(root)
     gpaw_job = replace(
         job, backend="gpaw", task=task.value,
+        structure_file=structure_path.relative_to(root).as_posix(),
+        working_directory=str(root / "calc"),
         settings_snapshot=dft_settings_to_dict(settings), status=JobStatus.CREATED,
     )
     other.create(gpaw_job)
@@ -118,7 +123,7 @@ def test_worker_allows_gpaw_bands_and_dos(tmp_path, task):
         assert received.task is task
         return DFTExecutionResult("gpaw", DFTExecutionStatus.SUCCEEDED, "mock GPAW result", converged=True)
 
-    result = execute_persisted_job("job", tmp_path / task.value, other, executor=fake)
+    result = execute_persisted_job("job", root, other, executor=fake)
     assert result.succeeded
     assert other.get("job").status is JobStatus.SUCCEEDED
 
