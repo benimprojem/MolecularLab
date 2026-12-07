@@ -57,6 +57,11 @@ Implemented: standard-library records and tests for k-points, spin-resolved band
 Partially implemented: QE BANDS, total DOS, collinear scalar-relativistic atom/orbital PDOS and k-resolved collinear atomic projections; GPAW BANDS, total DOS, atom/orbital PDOS and collinear spin-polarized BANDS. A real GPAW full-zone silicon mesh/interpolation smoke workflow passed. A real PBE/GPAW primitive-fcc Al calculation now also passes full-zone 12×12×12 sampling and marching-tetrahedra Fermi-surface extraction: run [47197987000](https://github.com/benimprojem/MolecularLab/actions/runs/47197987000), artifact 15769719385. GPAW 26.11.0 converged in 9 SCF iterations; Fermi level 6.97296951 eV; bands 2 and 3 cross the Fermi level and yield 4,968 and 576 triangles respectively. This validates a real metallic data path and non-empty surface extraction, not mesh convergence, band-identity tracking or quantitative Fermi-surface topology. Not implemented: fully relativistic j-resolved and non-collinear spinor projections, mesh-density convergence of effective masses/Fermi surfaces, solver-specific band tracking across crossings, optical transitions, or experimental validation.
 
 
+## Real GPAW silicon full-zone mesh reference (2026-12-07)
+
+The GPAW real-reference bundle from [run 47786991785](https://github.com/benimprojem/MolecularLab/actions/runs/47786991785), artifact 16045126951, includes a symmetry-off 4×4×4 full-zone Si mesh. GPAW 26.11.0/PBE/PW 350 eV converged in 10 SCF iterations; total energy is −10.6019468070 eV/cell and EF 5.6612761101 eV. The mesh reference contains 64 weighted k-points and reciprocal basis metadata. This is a solver/output-ingestion smoke reference, not a dense-mesh convergence result or a band-gap validation.
+
+
 ## Quantum ESPRESSO output ingestion
 
 The QE adapter's parsed BANDS result currently uses the .gnu output produced by bands.x. Its first column is cumulative path distance, not a Cartesian or fractional reciprocal vector; the common KPoint record therefore includes a coordinate-system label. The energies are stored in eV.
