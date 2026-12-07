@@ -1,4 +1,4 @@
-# CURRENT HAND-OFF — 2026-12-03
+# CURRENT HAND-OFF — 2026-12-07
 
 **Current phase:** §6 “Next milestones after fat-band execution” is closed at the agreed prototype/real-smoke scope. The comprehensive project inventory and prioritized roadmap are in [PROJECT_AUDIT_2026-12-03.md](PROJECT_AUDIT_2026-12-03.md).
 
