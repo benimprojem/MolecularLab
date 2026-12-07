@@ -86,7 +86,7 @@ These inconsistencies are the first cleanup task because they make it difficult 
 
 ## 5. Priority roadmap
 
-**Update 2026-12-07:** P0 status/document consistency pass is largely complete: current hand-off and capability matrix, README audit link, architecture status, discovery status and UI roadmap were refreshed. Material Discovery hand-off, QE process-tree cancellation and real Al mesh JSON exports are verified. GPAW interruption/recovery, resource budgets, actual mesh convergence, real-mesh UI visual inspection, band overlap acquisition, response solver integration, and broader cross-material validation remain open.
+**Update 2026-12-07:** P0 status/document consistency pass is largely complete: current hand-off and capability matrix, README audit link, architecture status, discovery status and UI roadmap were refreshed. Material Discovery hand-off, QE process-tree cancellation and real Al mesh JSON exports are verified. A UI worker restriction that incorrectly blocked GPAW BANDS/DOS was removed and regression tests passed in [47781258232](https://github.com/benimprojem/MolecularLab/actions/runs/47781258232) (586/7 with RDKit; 572/13 without). GPAW interruption/recovery, resource budgets, actual mesh convergence, real-mesh UI visual inspection, band overlap acquisition, response solver integration, and broader cross-material validation remain open.
 
 ### P0 — Make the current state trustworthy
 - Reconcile the status matrix in `PROJECT_STATUS.md` with the actual APIs, tests and real solver references.
