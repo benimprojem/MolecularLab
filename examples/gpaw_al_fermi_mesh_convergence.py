@@ -89,7 +89,7 @@ def main() -> int:
                 area += 0.5 * float(np.linalg.norm(np.cross(xyz[1]-xyz[0], xyz[2]-xyz[0])))
             surface_bands.append({
                 "band_index": b,
-                "triangles": [[[float(v) for v in point] for point in triangle] for triangle in surf.triangles,
+                "triangles": [[[float(v) for v in point] for point in triangle] for triangle in surf.triangles],
             })
             crossing.append({
                 "band_index": b, "min_ev": min(values), "max_ev": max(values),
