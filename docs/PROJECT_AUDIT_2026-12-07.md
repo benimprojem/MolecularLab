@@ -98,11 +98,11 @@ These inconsistencies are the first cleanup task because they make it difficult 
 
 ### P0 — Make the current state trustworthy
 - Reconcile the status matrix in `PROJECT_STATUS.md` with the actual APIs, tests and real solver references.
-- Refresh README capability/status text and link this audit.
+- [x] README capability/status refreshed and links this audit; remaining cancellation/recovery and Al mesh limitations are stated explicitly.
 - Reconcile `ARCHITECTURE.md`, `DISCOVERY_ENGINE.md` and `ui/ROADMAP.md` with the implemented state; remove contradictory “pending/not implemented” statements.
 - Preserve historical run records but clearly label them historical.
 - Confirm the checksum-pinned QE rerun [47184981797](https://github.com/benimprojem/MolecularLab/actions/runs/47184981797).
-- Update deprecated GitHub Actions versions and add a clean package-build/install smoke test for core and optional UI packages.
+- [x] GitHub Actions versions updated; clean core/UI wheel build, installation and bundled-data smoke checks passed in [47781276749](https://github.com/benimprojem/MolecularLab/actions/runs/47781276749).
 
 ### P1 — Complete user-facing end-to-end workflows
 - Finish Material Discovery UI: candidate-to-structure preview, recipe inspection and safe calculation hand-off. Bundled catalog/default loading and filters are already implemented; do not redo them.
