@@ -1,0 +1,48 @@
+name: GPAW Al Fermi-surface smearing study
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gpaw-al-fermi-smearing-study.yml"
+      - "examples/gpaw_al_fermi_mesh_convergence.py"
+
+jobs:
+  smearing-study:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [0.02, 0.05, 0.10]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Install numerical build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gfortran libblas-dev liblapack-dev libxc-dev
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install GPAW and official PAW setup data
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy ase gpaw gpaw-data
+          python -m pip install --no-deps -e .
+          gpaw info
+      - name: Run real Al 24x24x24 smearing point
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: python examples/gpaw_al_fermi_mesh_convergence.py --grid 24 --smearing-ev ${{ matrix.width }}
+      - name: Upload smearing summary, mesh and log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gpaw-al-fermi-smearing-24-${{ matrix.width }}
+          path: calculations/gpaw-al-fermi-mesh-24-smear-${{ matrix.width }}/
+          if-no-files-found: warn
+          retention-days: 30
