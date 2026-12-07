@@ -18,6 +18,7 @@ import time
 from typing import Sequence
 
 from molecular_lab.calculations.ase_bridge import ASEUnavailableError, ase_availability
+from molecular_lab.calculations.gpaw_control import GPAWCalculationCancelled, GPAWSafeStopController
 from molecular_lab.calculations.dft_settings import (
     DFTCalculationSettings, DFTOutput, DFTTask, EnergyCutoff, EnergyUnit,
     SmearingScheme, SmearingSettings,
@@ -495,6 +496,7 @@ def execute_gpaw(
     settings: DFTCalculationSettings,
     *,
     log_file: str | Path | None = None,
+    cancel_event=None,
 ) -> DFTExecutionResult:
     """Run GPAW SCF, fixed-cell RELAX or variable-cell VC_RELAX through ASE."""
     _validate_request(structure, settings)
@@ -510,6 +512,8 @@ def execute_gpaw(
             f"GPAW, ASE or its dependencies are unavailable: {exc}",
         )
 
+    checkpoint_path = (Path(log_file).expanduser().resolve().parent / "gpaw-restart.gpw") if log_file is not None else Path("gpaw-restart.gpw").resolve()
+    stop_controller = GPAWSafeStopController(cancel_event, checkpoint_path)
     prepared = prepare_gpaw_input(structure, settings)
     calculator = create_gpaw_calculator(
         prepared, txt=str(log_file) if log_file is not None else None,
@@ -525,6 +529,10 @@ def execute_gpaw(
             optimizer = BFGS(
                 target,
                 logfile=(str(log_file) + ".optimizer") if log_file is not None else "-",
+            )
+            optimizer.attach(
+                lambda: stop_controller.check(calculator, stage="ionic-step"),
+                interval=1,
             )
             optimizer_converged = optimizer.run(
                 fmax=settings.convergence.force_tolerance_ev_per_angstrom,
@@ -574,6 +582,7 @@ def execute_gpaw(
                 )
         else:
             energy = float(prepared.atoms.get_potential_energy())
+            stop_controller.check(calculator, stage="post-scf")
             forces = ()
             optimized = None
             stress = None
@@ -796,6 +805,11 @@ def execute_gpaw(
                 backend_version=str(gpaw_version),
                 stress_gpa=stress,
             )
+    except GPAWCalculationCancelled as exc:
+        return DFTExecutionResult(
+            "gpaw", DFTExecutionStatus.CANCELLED,
+            str(exc), backend_version=str(gpaw_version),
+        )
     except Exception as exc:
         return DFTExecutionResult(
             "gpaw", DFTExecutionStatus.FAILED,
@@ -1421,7 +1435,7 @@ def execute_dft_calculation(
     if backend_key == "gpaw":
         if cancel_event is not None and cancel_event.is_set():
             return DFTExecutionResult("gpaw", DFTExecutionStatus.CANCELLED, "GPAW job was cancelled before calculator execution began.")
-        return execute_gpaw(structure, settings, log_file=log_file)
+        return execute_gpaw(structure, settings, log_file=log_file, cancel_event=cancel_event)
     return DFTExecutionResult(
         backend_key or "unknown", DFTExecutionStatus.BACKEND_UNAVAILABLE,
         f"Unknown DFT backend: {backend}",
