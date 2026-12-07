@@ -51,6 +51,9 @@ def execute_persisted_job(job_id, project_root, store, *, executor=execute_dft_c
         )
         summary_path = work / "execution-summary.json"
         outputs = [str(log), str(summary_path)]
+        checkpoint_path = work / "logs" / "gpaw-restart.gpw"
+        if checkpoint_path.is_file():
+            outputs.append(str(checkpoint_path))
         optimized_path = None
         if result.optimized_structure is not None:
             optimized_path = work / "optimized_structure.json"
