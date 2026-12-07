@@ -6,9 +6,9 @@
 
 ## Current verified checkpoint (2026-12-07)
 
-- Python + RDKit: **586 passed, 7 skipped** — [CI run 47780672651](https://github.com/benimprojem/MolecularLab/actions/runs/47780672651)
+- Python + RDKit: **586 passed, 7 skipped** — [CI run 47781276749](https://github.com/benimprojem/MolecularLab/actions/runs/47780672651)
 - Python without RDKit: **572 passed, 13 skipped** (same matrix run)
-- Qt/OpenGL desktop smoke: **27 passed** — [CI run 47780651136](https://github.com/benimprojem/MolecularLab/actions/runs/47780651136)
+- Qt/OpenGL desktop smoke: **29 passed** — [CI run 47781276752](https://github.com/benimprojem/MolecularLab/actions/runs/47781276752)
 - New material-catalog regression coverage is included in commit `1574e95237da1a06d835797681bf6ddd104026fe`.
 
 ## UI-01 — Project workspace shell: DONE
@@ -152,7 +152,7 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 2. Close the §6 implementation sequence at its agreed smoke/prototype scope; deferred scientific and production capabilities are tracked in `docs/PROJECT_AUDIT_2026-12-07.md`.
 3. Only then begin the Discovery modes workstream, including large-system workflows.
 
-Latest verification: Python + RDKit 586 passed/7 skipped; without RDKit 572 passed/13 skipped (run 47780672651); Qt/OpenGL 27 passed (run 47780651136); corrected real GPAW Al 20³/24³ mesh + triangle export passed (run 47777569048).
+Latest verification: Python + RDKit 586 passed/7 skipped; without RDKit 572 passed/13 skipped (run 47780672651); Qt/OpenGL 29 passed (run 47781276752); corrected real GPAW Al 20³/24³ mesh + triangle export passed (run 47777569048).
 
 
 ## MATLIB-01..08 initial baseline (2026-12-03; implementation complete, latest CLI CI running)
