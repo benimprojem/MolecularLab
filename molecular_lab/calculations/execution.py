@@ -530,6 +530,8 @@ def execute_gpaw(
                 target,
                 logfile=(str(log_file) + ".optimizer") if log_file is not None else "-",
             )
+            prepared.atoms.get_potential_energy()
+            stop_controller.check(calculator, stage="pre-optimization")
             optimizer.attach(
                 lambda: stop_controller.check(calculator, stage="ionic-step"),
                 interval=1,
