@@ -102,7 +102,7 @@ These inconsistencies are the first cleanup task because they make it difficult 
 - Add cross-backend molecular comparisons using matched molecule, functional, pseudopotential/basis quality and converged geometry; include charged references after neutral/open-shell baseline.
 - Add molecule-specific cutoff, vacuum, basis and finite-difference displacement convergence studies.
 - Add orbital, vibrational-mode and optical-spectrum visualization in Results.
-- [partial] Real PBE/GPAW fcc-Al full-zone mesh and non-empty marching-tetrahedra surfaces passed; 8³→24³ mesh series shows oscillation and is not converged. The 20³/24³ JSON artifacts were generated/inspected; overlap band tracking and real-artifact UI visual inspection remain open. The current UI is a Qt interactive mesh viewer, not GPU-shader rendering.
+- [partial] Real PBE/GPAW fcc-Al full-zone mesh and non-empty marching-tetrahedra surfaces passed; 8³→24³ mesh series shows oscillation and is not converged (20³→24³ EF −40.526 meV, band-3 area +7.56%). Artifacts 16042515245/16042035908 were inspected. A fixed 24³ Fermi-Dirac smearing-width matrix (0.02/0.05/0.10 eV) is running in [47788957646](https://github.com/benimprojem/MolecularLab/actions/runs/47788957646). Overlap band tracking and real-artifact UI visual inspection remain open. The current UI is a Qt interactive mesh viewer, not GPU-shader rendering. A real GPAW silicon full-zone 4³ mesh reference also passed [47786991785](https://github.com/benimprojem/MolecularLab/actions/runs/47786991785), artifact 16045126951; it is a smoke reference, not convergence.
 
 ### P2 — Scientific capability expansion
 - Solver-produced wavefunction-overlap acquisition and robust band tracking across crossings/degeneracies.
