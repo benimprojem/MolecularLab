@@ -80,3 +80,10 @@ This is energy-resolved correlation, not k-resolved band character. It cannot te
 ## K-resolved fat bands
 
 The k-resolved fat-band projection model is documented in [FAT_BANDS.md](FAT_BANDS.md). `qe_projection.py` parses the complex atomic-wavefunction coefficients from `atomic_proj.xml` and joins their one-based projector indices to the atom/orbital state definitions printed by `projwfc.x`. `fatband.py` joins the resulting weights to the matching `BandStructureData` by spin channel, band index, and k-point order. Raw weights are retained without forced normalization. This is separate from energy-resolved PDOS and requires projection and band data from the same saved QE calculation.
+
+
+## Fermi-surface mesh diagnostics and viewer (2026-12-07)
+
+The real fcc-Al GPAW mesh series at 8³/12³/16³ passed SCF (9 iterations each), but the sampled Fermi levels oscillated (7.14232/6.97297/7.13662 eV). Band-2 area was 24.3376/25.1193/24.3909 Å⁻²; band-3 area changed 0.6916/0.3182/2.0729 Å⁻². This is not a converged Fermi surface. Refined 20³/24³ calculations are in progress; the sampled-band interpolation and small sheet topology remain provisional.
+
+The Results panel includes a read-only interactive Fermi-surface mesh viewer. Its JSON input format is `molecular-lab-fermi-surface-mesh/v1`, with `bands[].band_index`, triangle coordinates and an optional reciprocal-lattice matrix. The Al mesh example now exports `fermi_surface_mesh.json` alongside the summary and solver log. Mesh triangles are a piecewise-linear visualization, not a Wannier/plane-wave interpolant; band indices are not overlap-tracked through crossings or degeneracies.
