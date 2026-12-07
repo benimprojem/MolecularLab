@@ -2,7 +2,7 @@
 
 **Current phase:** §6 “Next milestones after fat-band execution” is closed at the agreed prototype/real-smoke scope. The comprehensive project inventory and prioritized roadmap are in [PROJECT_AUDIT_2026-12-07.md](PROJECT_AUDIT_2026-12-07.md).
 
-**P0 — CI/package hygiene: complete.** Actions runtimes were upgraded; core/UI wheel build and installed package-data checks pass. The current Python baseline is 586 passed/7 skipped with RDKit and 572 passed/13 skipped without RDKit; both wheel/package-data checks passed in [47781276749](https://github.com/benimprojem/MolecularLab/actions/runs/47781276749). Qt/OpenGL smoke passed 29 tests in [47781276752](https://github.com/benimprojem/MolecularLab/actions/runs/47781276752).
+**P0 — CI/package hygiene: complete.** Actions runtimes were upgraded; core/UI wheel build and installed package-data checks pass. Latest Python baseline: 591 passed/7 skipped with RDKit and 577 passed/13 skipped without RDKit in [47789253272](https://github.com/benimprojem/MolecularLab/actions/runs/47789253272). Core/UI wheel build and bundled-data checks passed in [47781276749](https://github.com/benimprojem/MolecularLab/actions/runs/47781276749). Qt/OpenGL smoke passed 30 tests in [47789217232](https://github.com/benimprojem/MolecularLab/actions/runs/47789217232).
 
 **P1 — user-facing workflow progress:**
 - Material Discovery now previews structures, inspects verified recipes and imports selected structures into the active project/Calculation Setup without auto-running them. Repeat import is idempotent. Qt/OpenGL smoke passed: [47781276752](https://github.com/benimprojem/MolecularLab/actions/runs/47781276752) (29 tests).
