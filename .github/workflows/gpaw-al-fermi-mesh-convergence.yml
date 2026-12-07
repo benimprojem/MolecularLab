@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        grid: [8, 12, 16]
+        grid: [20, 24]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
