@@ -456,3 +456,77 @@ def test_gpaw_cancel_after_scf_writes_checkpoint_and_returns_cancelled(monkeypat
     assert result.status is DFTExecutionStatus.CANCELLED
     checkpoint = tmp_path / "logs" / "gpaw-restart.gpw"
     assert checkpoint.read_text(encoding="utf-8") == "GPAW restart"
+
+
+
+def test_gpaw_relax_cancels_at_optimizer_observer_with_checkpoint(monkeypatch, tmp_path):
+    import sys
+    import threading
+    import types
+    from types import SimpleNamespace
+
+    cancel_event = threading.Event()
+
+    class Cell:
+        array = ((5.6, 0.0, 0.0), (0.0, 5.6, 0.0), (0.0, 0.0, 5.6))
+
+    class FakeAtoms:
+        cell = Cell()
+        calc = None
+
+        def get_potential_energy(self):
+            return -1.0
+
+        def get_forces(self):
+            return ((0.001, 0.0, 0.0), (-0.001, 0.0, 0.0))
+
+        def get_scaled_positions(self, wrap=False):
+            return ((0.01, 0.0, 0.0), (0.49, 0.5, 0.5))
+
+    class FakeCalculator:
+        scf = SimpleNamespace(converged=True)
+
+        def write(self, path, mode):
+            assert mode == "all"
+            with open(path, "w", encoding="utf-8") as stream:
+                stream.write("ionic-step restart")
+
+    class FakeBFGS:
+        def __init__(self, target, logfile=None):
+            self.target = target
+
+        def attach(self, function, interval=1):
+            self.observer = function
+
+        def run(self, fmax):
+            cancel_event.set()
+            self.observer()
+            return True
+
+    fake_gpaw = types.ModuleType("gpaw")
+    fake_gpaw.__version__ = "test-gpaw"
+    monkeypatch.setitem(sys.modules, "gpaw", fake_gpaw)
+    fake_ase_optimize = types.ModuleType("ase.optimize")
+    fake_ase_optimize.BFGS = FakeBFGS
+    monkeypatch.setitem(sys.modules, "ase.optimize", fake_ase_optimize)
+
+    value = settings(
+        task=DFTTask.RELAX,
+        convergence=ConvergenceSettings(force_tolerance_ev_per_angstrom=0.02),
+        requested_outputs=(DFTOutput.TOTAL_ENERGY, DFTOutput.FORCES),
+    )
+    prepared = PreparedGPAWInput(
+        atoms=FakeAtoms(), calculator_parameters={},
+        plane_wave_cutoff_ev=350.0, task=DFTTask.RELAX,
+        optimizer_fmax_ev_per_angstrom=0.02, cell_filter_parameters={},
+    )
+    monkeypatch.setattr(gpaw_module, "prepare_gpaw_input", lambda *args: prepared)
+    monkeypatch.setattr(gpaw_module, "create_gpaw_calculator", lambda *args, **kwargs: FakeCalculator())
+
+    result = execute_gpaw(
+        crystal(), value, log_file=tmp_path / "logs" / "execution.log",
+        cancel_event=cancel_event,
+    )
+    assert result.status is DFTExecutionStatus.CANCELLED
+    assert "ionic-step" in result.message
+    assert (tmp_path / "logs" / "gpaw-restart.gpw").read_text(encoding="utf-8") == "ionic-step restart"
