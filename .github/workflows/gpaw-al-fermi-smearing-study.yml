@@ -43,6 +43,8 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: gpaw-al-fermi-smearing-24-${{ matrix.width }}
-          path: calculations/gpaw-al-fermi-mesh-24-smear-${{ matrix.width }}/
-          if-no-files-found: warn
+          # 0.05 eV intentionally uses the unsuffixed base output directory.
+          # Each matrix job has a fresh runner, so this glob selects its one result.
+          path: calculations/gpaw-al-fermi-mesh-24*/
+          if-no-files-found: error
           retention-days: 30
