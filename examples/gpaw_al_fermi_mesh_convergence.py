@@ -18,7 +18,7 @@ from molecular_lab.materials.fermi_surface import extract_fermi_surface
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--grid", type=int, choices=(8, 12, 16), required=True)
+    parser.add_argument("--grid", type=int, choices=(20, 24), required=True)
     args = parser.parse_args()
     n = args.grid
     work = Path(f"calculations/gpaw-al-fermi-mesh-{n}").resolve()
