@@ -25,8 +25,6 @@ def execute_persisted_job(job_id, project_root, store, *, executor=execute_dft_c
         task = DFTTask(job.task)
         if task not in (DFTTask.SCF, DFTTask.RELAX, DFTTask.VC_RELAX, DFTTask.BANDS, DFTTask.DOS):
             raise ValueError("worker does not support this DFT task")
-        if task in (DFTTask.BANDS, DFTTask.DOS) and job.backend.strip().lower() not in ("qe", "quantum_espresso", "quantum-espresso"):
-            raise ValueError(f"{task.value.upper()} execution is currently supported only by Quantum ESPRESSO")
         structure_path = (root / job.structure_file).resolve()
         if not structure_path.is_relative_to(root):
             raise ValueError("structure path escapes project")
