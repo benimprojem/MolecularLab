@@ -78,10 +78,14 @@ The desktop UI framework is selected: PySide6 / Qt, packaged independently under
 
 ## Implementation status
 
-Implemented: backend-neutral DFT settings; optional ASE structure conversion; QE `pw.x` input-deck generation and SCF/fixed-cell RELAX execution; GPAW calculator preparation and SCF/fixed-cell RELAX execution; common backend dispatch; common solver orchestration; molecular and material data models; bounded forward discovery; electronic-structure and periodic crystal records.
+Implemented: backend-neutral DFT settings; optional ASE structure conversion; common QE/GPAW SCF, RELAX and VC_RELAX dispatch; QE BANDS, total DOS, atom/orbital PDOS and collinear spin BANDS/fat bands; GPAW BANDS, total DOS, atom/orbital PDOS and collinear spin channels; QE/GPAW molecular smoke references; full-zone mesh records, periodic trilinear interpolation, local effective-mass tensor and marching-tetrahedra Fermi-surface extraction; a Qt interactive Fermi-surface mesh viewer; bounded forward discovery; crystal/material records; and the current persistent desktop job/result workflow.
 
-Not implemented: automatic pseudopotential/PAW setup acquisition and validation; SOC and species/sublattice magnetic initialization; GPAW BANDS/DOS; QE spin-polarized BANDS and relativistic/k-resolved PDOS; broad crystal structure generation; stability assessment; persistent job queue/cancellation; and actual experimental validation.
+Not implemented or not production-validated: automatic pseudopotential/PAW setup acquisition and scientific suitability validation; solver-produced wavefunction-overlap acquisition and robust band tracking; SOC/non-collinear spinor and j-resolved projections; converged Fermi-surface topology (the real Al 8³–24³ series remains mesh-sensitive); GPU shader/buffer 3-D rendering; general crystal structure generation and stability assessment; GPAW running-job interruption, configurable resource budgets, checkpoint/restart and MPI/distributed execution; general response solvers; and experimental validation. QE process-tree cancellation and a conservative one-job cap are implemented; do not describe all cancellation as absent.
 
+
+## Historical implementation checkpoints (Rev. 14–17)
+
+The following dated revision notes are a changelog, not the current capability matrix. Where an older note says GPAW BANDS/DOS or QE collinear spin BANDS is unimplemented, that statement has been superseded by the current implementation-status section above.
 
 ## DFT execution and variable-cell relaxation (Rev. 14)
 
