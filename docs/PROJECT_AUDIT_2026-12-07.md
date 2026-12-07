@@ -15,7 +15,7 @@ Repository inventory at audit time:
 Latest verification observed during the audit:
 - Python + RDKit: **586 passed, 7 skipped** — run [47780672651](https://github.com/benimprojem/MolecularLab/actions/runs/47780672651).
 - Python without RDKit: **572 passed, 13 skipped** — same run.
-- Qt/OpenGL smoke: **27 passed** on [47780651136](https://github.com/benimprojem/MolecularLab/actions/runs/47780651136).
+- Qt/OpenGL smoke: **29 passed** on [47781276752](https://github.com/benimprojem/MolecularLab/actions/runs/47781276752).
 - The checksum-pinned QE workflow rerun passed: [47184981797](https://github.com/benimprojem/MolecularLab/actions/runs/47184981797).\n- P0 CI/package validation passed on [47189674185](https://github.com/benimprojem/MolecularLab/actions/runs/47189674185): core wheel build/install and bundled-data checks, optional UI wheel build, and both RDKit test variants.
 - Real QE triplet O2 result is independently inspected and passed: [run 47182688079](https://github.com/benimprojem/MolecularLab/actions/runs/47182688079), artifact 15765018001.
 
