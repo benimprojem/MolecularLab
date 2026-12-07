@@ -1,5 +1,13 @@
 # Molecular Lab — Project-wide Audit (2026-12-07)
 
+## Verified delta after the initial inventory (2026-12-07)
+
+- README now links this audit and accurately distinguishes QE process-tree cancellation, GPAW safe-point checkpointing, and remaining automatic restart/resource-scheduling work.
+- GPAW safe-stop integration is tested and wired into the persisted job worker: cancellation is observed after active SCF returns or between ASE ionic steps; the `mode='all'` restart snapshot is persisted. Python CI [47789253272](https://github.com/benimprojem/MolecularLab/actions/runs/47789253272): 591 passed/7 skipped with RDKit and 577 passed/13 skipped without RDKit. Qt/OpenGL smoke passed in the latest preceding run [47789217232](https://github.com/benimprojem/MolecularLab/actions/runs/47789217232); subsequent docs-only changes have fresh smoke checks in progress.
+- Real GPAW silicon 4³ full-zone mesh reference passed [47786991785](https://github.com/benimprojem/MolecularLab/actions/runs/47786991785), artifact 16045126951; smoke only.
+- Al 20³/24³ mesh artifacts were downloaded and analyzed. Periodic edge-incidence check is structurally clean (no degenerate triangles; each periodic edge incident to two triangles), but band-3 components change 36→24 between grids. The 24³ smearing matrix [47788957646](https://github.com/benimprojem/MolecularLab/actions/runs/47788957646) is still running; do not claim mesh or topology convergence until its artifacts are inspected.
+
+
 ## 1. Executive summary
 
 The repository has a substantial working prototype across chemistry, crystal/material records, periodic DFT execution, electronic-structure post-processing, molecular smoke calculations, and a PySide6 desktop workspace. It is **not yet a production-grade discovery or simulation platform**. The strongest evidence is concentrated in a narrow set of real references (silicon, alpha-Fe, H2, O2, and Na2); most other chemistry/material combinations are covered by contracts and synthetic tests rather than real solver validation.
