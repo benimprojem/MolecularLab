@@ -6,9 +6,9 @@
 
 ## Current verified checkpoint (2026-12-03)
 
-- Python + RDKit: **585 passed, 6 skipped** — [CI run 47185151848](https://github.com/benimprojem/MolecularLab/actions/runs/47185151848)
-- Python without RDKit: **571 passed, 12 skipped** (same matrix run)
-- Qt/OpenGL desktop smoke: **10 passed** — [CI run 47185120534](https://github.com/benimprojem/MolecularLab/actions/runs/47185120534)
+- Python + RDKit: **586 passed, 7 skipped** — [CI run 47780672651](https://github.com/benimprojem/MolecularLab/actions/runs/47780672651)
+- Python without RDKit: **572 passed, 13 skipped** (same matrix run)
+- Qt/OpenGL desktop smoke: **27 passed** — [CI run 47780651136](https://github.com/benimprojem/MolecularLab/actions/runs/47780651136)
 - New material-catalog regression coverage is included in commit `1574e95237da1a06d835797681bf6ddd104026fe`.
 
 ## UI-01 — Project workspace shell: DONE
@@ -54,10 +54,11 @@
 - [x] Run selected job in Qt thread-pool worker outside event loop
 - [x] Persist execution log, summary and output artifacts
 - [x] Safe cancellation while queued, before solver launch
-- [ ] Safe running-process/cooperative cancellation for QE/GPAW
-- [ ] Resource scheduling and restart/recovery; do not simulate unsupported behavior
+- [x] QE running-process cancellation with process-tree cleanup; cancellation state/log persists
+- [x] Conservative one-active-DFT-job cap
+- [ ] GPAW mid-run interruption, configurable CPU/memory budgets, checkpoint/restart and crash recovery; do not simulate unsupported behavior
 
-BANDS/DOS are supported through the QE worker; GPAW BANDS/DOS remain explicitly unsupported. Resource scheduling/restart are future items.
+QE and GPAW SCF/RELAX/VC_RELAX, BANDS and DOS are supported in the execution layer; QE collinear spin BANDS/fat bands and GPAW spin channels are implemented. The UI worker exposes the supported task subset but remains synchronous within one worker. GPAW interruption and recovery are future items.
 
 ## UI-05 — Results workspace: DONE (current scope)
 
@@ -66,10 +67,11 @@ BANDS/DOS are supported through the QE worker; GPAW BANDS/DOS remain explicitly 
 - [x] Versioned persistence/readback for band structure, DOS, PDOS and fat-band records
 - [x] SVG renderers for bands, DOS and PDOS
 - [x] Results Plot tab discovers persisted artifacts
+- [x] Fermi Surface tab loads the versioned triangle-mesh JSON and supports rotate/zoom/reset; synthetic Qt tests pass
 - [x] Fat-band plotting requires explicit BandPath + lattice context
 - [x] Multi-job persisted-result comparison; energy deltas only for matching recorded setups
 
-**Scientific validation:** QE 7.6 SCF → BANDS → bands.x → projwfc.x → fat-band SVG and GPAW 26.11 PBE silicon SCF passed. Fixed-cell Si cutoff/k-mesh series reached the 1 meV/atom adjacent-step target. Lattice relaxation and material/property-specific validation remain open; see `docs/PROJECT_STATUS.md` and `docs/QE_REFERENCE_VALIDATION.md`.
+**Scientific validation:** QE 7.6 SCF → BANDS → bands.x → projwfc.x → fat-band SVG and GPAW 26.11 PBE silicon references passed. A real GPAW Al Fermi-mesh series through 24³ generated triangle JSON but remains mesh-sensitive (20³→24³ EF −40.5 meV, band-3 area +7.6%); it is not converged. The viewer tests use synthetic meshes; real-artifact visual inspection remains open. See `docs/ELECTRONIC_STRUCTURE.md`.
 
 ## UI-06 — Material discovery: ACTIVE
 
@@ -79,10 +81,11 @@ BANDS/DOS are supported through the QE worker; GPAW BANDS/DOS remain explicitly 
 - [x] Catalog-specific regression tests
 - [x] Load bundled offline materials library by default
 - [x] Search local element/material/structure records and project overlays
-- [ ] Open structure preview and calculation recipe from a candidate
+- [x] Preview selected candidate structure and inspect its verified calculation recipe
+- [x] Import selected structure into active project/Calculation Setup without auto-queue; repeated hand-off is idempotent
 - [ ] Optional external source adapters after offline data and licensing policy are complete
 
-The bundled offline catalog is loaded by default and project catalogs are merged as non-destructive overlays. Candidate-to-structure preview and recipe-to-calculation hand-off remain open.
+The bundled offline catalog is loaded by default and project catalogs are merged as non-destructive overlays. Candidate preview/recipe inspection and safe calculation hand-off are implemented at prototype scope; external live-source adapters remain deferred.
 
 ## Materials library implementation plan
 
@@ -149,7 +152,7 @@ A separate ordered plan has been created: [`docs/MATERIALS_LIBRARY_PLAN.md`](../
 2. Close the §6 implementation sequence at its agreed smoke/prototype scope; deferred scientific and production capabilities are tracked in `docs/PROJECT_AUDIT_2026-12-03.md`.
 3. Only then begin the Discovery modes workstream, including large-system workflows.
 
-Latest verification: Python + RDKit 495 passed/5 skipped; without RDKit 490 passed/10 skipped (run 47014850361); real QE 7.6 silicon fat-band using bundled UPF passed (run 47012392281), real GPAW 26.11.0 silicon SCF passed (run 47012445359), and Qt/OpenGL evidence/structure/catalog-overlay suite passed 15 tests (run 47014850467).
+Latest verification: Python + RDKit 586 passed/7 skipped; without RDKit 572 passed/13 skipped (run 47780672651); Qt/OpenGL 27 passed (run 47780651136); corrected real GPAW Al 20³/24³ mesh + triangle export passed (run 47777569048).
 
 
 ## MATLIB-01..08 initial baseline (2026-12-03; implementation complete, latest CLI CI running)
