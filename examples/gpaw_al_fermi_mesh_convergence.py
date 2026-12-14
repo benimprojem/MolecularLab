@@ -34,7 +34,7 @@ def main() -> int:
     atoms = Atoms("Al", scaled_positions=((0, 0, 0),), cell=cell, pbc=True)
     calculator = GPAW(
         mode=PW(350), xc="PBE", kpts={"size": (n, n, n), "gamma": True},
-        occupations=FermiDirac(width=width), symmetry="off", nbands=6,
+        occupations=FermiDirac(width=width), convergence={"bands": "all"},\n        symmetry="off", nbands=6,
         txt=str(work / "gpaw.log"),
     )
     atoms.calc = calculator
@@ -106,13 +106,13 @@ def main() -> int:
     result = {
         "format": "molecular-lab-al-fermi-mesh-study/v1",
         "backend": "GPAW", "backend_version": mesh.backend_version,
-        "method": mesh.method, "smearing_width_ev": width, "converged": True, "scf_iterations": iterations,
+        "method": mesh.method, "smearing_width_ev": width, "converged": True,\n        "convergence_criteria": {"bands": "all"}, "scf_iterations": iterations,
         "total_energy_ev": energy, "fermi_level_ev": ef,
         "grid_shape": [n, n, n], "kpoint_count": len(kpoints),
         "crossing_bands": crossing,
         "cell_lattice_angstrom": a,
         "notes": [f"Fixed primitive fcc Al cell, 350 eV cutoff, and Fermi-Dirac width {width:g} eV.",
-                  "Symmetry off; full-zone uniform Gamma-centered mesh.",
+                  "Symmetry off; full-zone uniform Gamma-centered mesh.",\n                  "All six bands explicitly included in the SCF eigenstate convergence criterion.",
                   "Triangle area is a discretized mesh-dependent geometric diagnostic, not a validated experimental Fermi-surface area."],
     }
     out = work / "mesh_summary.json"
