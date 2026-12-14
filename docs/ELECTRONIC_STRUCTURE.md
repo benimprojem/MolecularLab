@@ -88,6 +88,8 @@ The k-resolved fat-band projection model is documented in [FAT_BANDS.md](FAT_BAN
 
 
 ## Fermi-surface mesh diagnostics and viewer (2026-12-07)
+**All-band convergence correction (2026-12-14):** The original Al workflow relied on GPAW's default SCF criterion, which converges occupied bands only. This is insufficiently explicit for a Fermi-surface workflow because eigenvalues immediately above the Fermi level also define the isosurface. The example now requests `convergence={"bands": "all"}` for all six calculated bands and records the criterion in `mesh_summary.json`. New 20³/24³ comparison [49262313526](https://github.com/benimprojem/MolecularLab/actions/runs/49262313526) and all-band smearing rerun [49262299602](https://github.com/benimprojem/MolecularLab/actions/runs/49262299602) are running. No quantitative Fermi-surface conclusion should be drawn until these outputs are compared with the occupied-only results.
+
 
 **Pipeline audit correction (2026-12-07):** The initial smearing matrix's 0.05 eV job completed its calculation but did not upload an artifact: the script intentionally writes the default 0.05 eV result to the unsuffixed `gpaw-al-fermi-mesh-24` directory, whereas the workflow expected a suffixed directory. The upload step used `if-no-files-found: warn`, masking the missing artifact. Fixed in commit [3be3785](https://github.com/benimprojem/MolecularLab/commit/3be3785f4908fa0bfe9702a3cd845a253e54e1dd): artifact path now matches the script and missing output is fatal. The 0.05 eV data itself is available from the corrected 24³ mesh repeat [47788938953](https://github.com/benimprojem/MolecularLab/actions/runs/47788938953); a post-fix matrix rerun is pending.
 
