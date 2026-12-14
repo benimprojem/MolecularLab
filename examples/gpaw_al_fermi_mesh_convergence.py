@@ -34,7 +34,8 @@ def main() -> int:
     atoms = Atoms("Al", scaled_positions=((0, 0, 0),), cell=cell, pbc=True)
     calculator = GPAW(
         mode=PW(350), xc="PBE", kpts={"size": (n, n, n), "gamma": True},
-        occupations=FermiDirac(width=width), convergence={"bands": "all"},\n        symmetry="off", nbands=6,
+        occupations=FermiDirac(width=width), convergence={"bands": "all"},
+        symmetry="off", nbands=6,
         txt=str(work / "gpaw.log"),
     )
     atoms.calc = calculator
