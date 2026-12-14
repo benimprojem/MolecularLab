@@ -1,0 +1,48 @@
+name: GPAW Al Fermi-surface all-band convergence
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gpaw-al-fermi-band-convergence.yml"
+      - "examples/gpaw_al_fermi_mesh_convergence.py"
+
+jobs:
+  all-band-convergence:
+    strategy:
+      fail-fast: false
+      matrix:
+        grid: [20, 24]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Install numerical build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gfortran libblas-dev liblapack-dev libxc-dev
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install GPAW and official PAW setup data
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy ase gpaw gpaw-data
+          python -m pip install --no-deps -e .
+          gpaw info
+      - name: Run Al full-zone mesh with all-band SCF convergence
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: python examples/gpaw_al_fermi_mesh_convergence.py --grid ${{ matrix.grid }} --smearing-ev 0.05
+      - name: Upload all-band mesh summary, triangles and log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gpaw-al-fermi-all-bands-${{ matrix.grid }}
+          path: calculations/gpaw-al-fermi-mesh-${{ matrix.grid}}/
+          if-no-files-found: error
+          retention-days: 30
