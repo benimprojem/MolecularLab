@@ -50,10 +50,16 @@ def main() -> int:
     nbands = int(calculator.get_number_of_bands())
     calculator.diagonalize_full_hamiltonian(nbands=nbands)
 
-    kpoints = np.asarray(calculator.get_bz_k_points(), dtype=float)
+    # get_eigenvalues(kpt=...) indexes the irreducible-zone eigenvalue
+    # arrays. With symmetry disabled the IBZ is the complete BZ, but use
+    # the IBZ coordinate list explicitly so coordinate->index lookup and
+    # eigenvalue retrieval are guaranteed to share the same index space.
+    kpoints = np.asarray(calculator.get_ibz_k_points(), dtype=float)
     weights = np.asarray(calculator.get_k_point_weights(), dtype=float)
     if kpoints.shape != (n**3, 3) or weights.shape != (n**3,):
-        raise RuntimeError(f"Expected {n**3} full-zone k-points, got {kpoints.shape}")
+        raise RuntimeError(f"Expected {n**3} full-zone IBZ k-points, got {kpoints.shape}")
+    if not np.isclose(float(weights.sum()), 1.0, rtol=0.0, atol=1e-10):
+        raise RuntimeError("Full-zone k-point weights do not sum to one")
     lookup = {}
     for idx, point in enumerate(kpoints):
         scaled = np.mod(point, 1.0) * n
@@ -116,11 +122,11 @@ def main() -> int:
         "scf_converged": True, "empty_band_method": "fixed_potential_exact_diagonalization",
         "convergence_criteria": {"bands": "occupied"}, "scf_iterations": iterations,
         "total_energy_ev": energy, "fermi_level_ev": ef,
-        "grid_shape": [n, n, n], "kpoint_count": len(kpoints),
+        "grid_shape": [n, n, n], "kpoint_count": len(kpoints),\n        "kpoint_index_source": "get_ibz_k_points",
         "crossing_bands": crossing,
         "cell_lattice_angstrom": a,
         "notes": [f"Fixed primitive fcc Al cell, 350 eV cutoff, and Fermi-Dirac width {width:g} eV.",
-                  "Symmetry off; full-zone uniform Gamma-centered mesh.",
+                  "Symmetry off; full-zone uniform Gamma-centered mesh; eigenvalue indices mapped from GPAW IBZ coordinates.",
                   "Ground-state SCF converged using occupied-band criteria; empty bands obtained by exact diagonalization of the fixed plane-wave Hamiltonian.",
                   "Triangle area is a discretized mesh-dependent geometric diagnostic, not a validated experimental Fermi-surface area."],
     }
