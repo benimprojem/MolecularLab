@@ -1,4 +1,4 @@
-"""Small real-GPAW smoke test for PAW-corrected neighboring-k overlaps."""
+"""Small real-GPAW smoke test using the legacy PAW-overlap API."""
 from __future__ import annotations
 
 import json
