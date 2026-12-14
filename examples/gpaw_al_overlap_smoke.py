@@ -7,7 +7,8 @@ from pathlib import Path
 
 import numpy as np
 from ase import Atoms
-from gpaw import FermiDirac, GPAW, PW
+from gpaw import FermiDirac, PW
+from gpaw.old.calculator import GPAW
 
 from molecular_lab.calculations.gpaw_overlap import calculate_gpaw_neighbor_overlap_magnitudes
 
