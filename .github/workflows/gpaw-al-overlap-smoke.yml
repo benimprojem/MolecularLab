@@ -7,6 +7,7 @@ on:
     paths:
       - 'molecular_lab/calculations/gpaw_overlap.py'
       - 'examples/gpaw_al_overlap_smoke.py'
+      - '.github/workflows/gpaw-al-overlap-smoke.yml'
 
 jobs:
   paw-overlap-smoke:
