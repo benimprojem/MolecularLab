@@ -1,0 +1,45 @@
+name: GPAW Al PAW band-overlap smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "examples/gpaw_al_overlap_smoke.py"
+      - "molecular_lab/calculations/gpaw_overlap.py"
+      - ".github/workflows/gpaw-al-overlap-smoke.yml"
+
+jobs:
+  paw-overlap-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Install numerical build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gfortran libblas-dev liblapack-dev libxc-dev
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install GPAW and official PAW setup data
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy ase gpaw gpaw-data
+          python -m pip install --no-deps -e .
+          gpaw info
+      - name: Run real GPAW PAW-corrected overlap smoke test
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: python examples/gpaw_al_overlap_smoke.py
+      - name: Upload overlap matrix and GPAW log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gpaw-al-paw-overlap-smoke
+          path: calculations/gpaw-al-overlap-smoke/
+          if-no-files-found: error
+          retention-days: 30
