@@ -2,11 +2,6 @@ name: GPAW Al Fermi-surface mesh convergence
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/gpaw-al-fermi-mesh-convergence.yml"
-      - "examples/gpaw_al_fermi_mesh_convergence.py"
       - "molecular_lab/materials/fermi_surface.py"
       - "molecular_lab/materials/kpoint_mesh.py"
       - "molecular_lab/materials/electronic_structure.py"
