@@ -34,7 +34,7 @@ def main() -> int:
     atoms = Atoms("Al", scaled_positions=((0, 0, 0),), cell=cell, pbc=True)
     calculator = GPAW(
         mode=PW(350), xc="PBE", kpts={"size": (n, n, n), "gamma": True},
-        occupations=FermiDirac(width=width), convergence={"bands": "all"},
+        occupations=FermiDirac(width=width), convergence={"bands": "occupied"},
         symmetry="off", nbands=6,
         txt=str(work / "gpaw.log"),
     )
@@ -43,6 +43,12 @@ def main() -> int:
     iterations = int(calculator.get_number_of_iterations())
     if iterations < 1:
         raise RuntimeError("GPAW SCF did not complete")
+
+    # Converge the ground-state density first, then obtain empty bands by
+    # exact diagonalization of the fixed plane-wave Hamiltonian. GPAW
+    # recommends this over iteratively converging every empty band in SCF.
+    nbands = int(calculator.get_number_of_bands())
+    calculator.diagonalize_full_hamiltonian(nbands=nbands)
 
     kpoints = np.asarray(calculator.get_bz_k_points(), dtype=float)
     weights = np.asarray(calculator.get_k_point_weights(), dtype=float)
@@ -61,7 +67,6 @@ def main() -> int:
     if len(lookup) != n**3:
         raise RuntimeError("Full-zone grid is incomplete")
 
-    nbands = int(calculator.get_number_of_bands())
     bands = [[] for _ in range(nbands)]
     ordered_weights = []
     for i in range(n):
@@ -108,14 +113,15 @@ def main() -> int:
         "format": "molecular-lab-al-fermi-mesh-study/v1",
         "backend": "GPAW", "backend_version": mesh.backend_version,
         "method": mesh.method, "smearing_width_ev": width, "converged": True,
-        "convergence_criteria": {"bands": "all"}, "scf_iterations": iterations,
+        "scf_converged": True, "empty_band_method": "fixed_potential_exact_diagonalization",
+        "convergence_criteria": {"bands": "occupied"}, "scf_iterations": iterations,
         "total_energy_ev": energy, "fermi_level_ev": ef,
         "grid_shape": [n, n, n], "kpoint_count": len(kpoints),
         "crossing_bands": crossing,
         "cell_lattice_angstrom": a,
         "notes": [f"Fixed primitive fcc Al cell, 350 eV cutoff, and Fermi-Dirac width {width:g} eV.",
                   "Symmetry off; full-zone uniform Gamma-centered mesh.",
-                  "All six bands explicitly included in the SCF eigenstate convergence criterion.",
+                  "Ground-state SCF converged using occupied-band criteria; empty bands obtained by exact diagonalization of the fixed plane-wave Hamiltonian.",
                   "Triangle area is a discretized mesh-dependent geometric diagnostic, not a validated experimental Fermi-surface area."],
     }
     out = work / "mesh_summary.json"
