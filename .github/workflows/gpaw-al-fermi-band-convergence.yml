@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+      - name: Validate GPAW experiment script syntax
+        run: python -m py_compile examples/gpaw_al_fermi_mesh_convergence.py
       - name: Install numerical build dependencies
         run: |
           sudo apt-get update
