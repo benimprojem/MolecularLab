@@ -2,6 +2,9 @@
 
 ## Verified delta after the initial inventory (2026-12-07)
 
+- **Fermi-surface SCF convergence scope strengthened (2026-12-14):** The Al workflow previously inherited GPAW's default `bands='occupied'` criterion. Since Fermi-surface extraction uses eigenvalues on both sides of EF, the script now explicitly converges all six bands (`convergence={"bands": "all"}`) and records this setting in the artifact summary. All-band 20³/24³ run [49262313526](https://github.com/benimprojem/MolecularLab/actions/runs/49262313526) and all-band 24³ smearing matrix [49262299602](https://github.com/benimprojem/MolecularLab/actions/runs/49262299602) are pending. Earlier surface topology remains provisional until these comparisons finish.
+
+
 - **A real workflow artifact bug was found and fixed:** the 0.05 eV GPAW smearing point writes to an unsuffixed output directory, but the workflow uploaded only the suffixed path. The job succeeded despite missing output because `if-no-files-found: warn` was used. Commit [3be3785](https://github.com/benimprojem/MolecularLab/commit/3be3785f4908fa0bfe9702a3cd845a253e54e1dd) corrects the glob and makes missing artifacts fatal. The 0.05 eV data is independently available in the 24³ repeat artifact; post-fix matrix rerun is pending.
 - Fixed-24³ smearing data (0.02/0.05/0.10 eV) gives EF 7.10080491/7.10690564/7.10773955 eV, band-2 area 24.7309/24.6880/24.6826 Å⁻², and band-3 area 3.4046/3.5001/3.5120 Å⁻². Band 3 spans about 3% across these smearing settings. This is not enough to explain the full mesh-density sensitivity.
 - Source audit confirms Fermi-surface extraction is explicitly visualization-level and the real GPAW script chooses fixed sorted band indices without overlap tracking. Physical pocket counts are therefore not validated. GPAW k-point coordinate/index mapping still needs an independent convention check.
