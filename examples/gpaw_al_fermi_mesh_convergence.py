@@ -107,13 +107,15 @@ def main() -> int:
     result = {
         "format": "molecular-lab-al-fermi-mesh-study/v1",
         "backend": "GPAW", "backend_version": mesh.backend_version,
-        "method": mesh.method, "smearing_width_ev": width, "converged": True,\n        "convergence_criteria": {"bands": "all"}, "scf_iterations": iterations,
+        "method": mesh.method, "smearing_width_ev": width, "converged": True,
+        "convergence_criteria": {"bands": "all"}, "scf_iterations": iterations,
         "total_energy_ev": energy, "fermi_level_ev": ef,
         "grid_shape": [n, n, n], "kpoint_count": len(kpoints),
         "crossing_bands": crossing,
         "cell_lattice_angstrom": a,
         "notes": [f"Fixed primitive fcc Al cell, 350 eV cutoff, and Fermi-Dirac width {width:g} eV.",
-                  "Symmetry off; full-zone uniform Gamma-centered mesh.",\n                  "All six bands explicitly included in the SCF eigenstate convergence criterion.",
+                  "Symmetry off; full-zone uniform Gamma-centered mesh.",
+                  "All six bands explicitly included in the SCF eigenstate convergence criterion.",
                   "Triangle area is a discretized mesh-dependent geometric diagnostic, not a validated experimental Fermi-surface area."],
     }
     out = work / "mesh_summary.json"
