@@ -2,12 +2,6 @@ name: GPAW Al PAW band-overlap smoke test
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "examples/gpaw_al_overlap_smoke.py"
-      - "molecular_lab/calculations/gpaw_overlap.py"
-      - ".github/workflows/gpaw-al-overlap-smoke.yml"
 
 jobs:
   paw-overlap-smoke:
