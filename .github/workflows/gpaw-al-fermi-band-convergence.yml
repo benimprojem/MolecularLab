@@ -2,13 +2,17 @@ name: GPAW Al Fermi-surface fixed-density empty-band validation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gpaw-al-fermi-band-convergence.yml'
 
 jobs:
-  all-band-convergence:
+  mesh-28-validation:
     strategy:
       fail-fast: false
       matrix:
-        grid: [20, 24]
+        grid: [28]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
