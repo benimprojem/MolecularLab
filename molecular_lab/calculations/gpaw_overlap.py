@@ -37,9 +37,15 @@ def calculate_gpaw_neighbor_overlap_magnitudes(
         raise ValueError("reciprocal_shift must contain three integers")
 
     get_kpoints = getattr(calculator, "get_ibz_k_points", None)
-    get_integrals = getattr(calculator, "get_wannier_integrals", None)
+    # GPAW exposes IBZ coordinates on the calculator, but the PAW-corrected
+    # integral routine belongs to its WaveFunctions (wfs) object.
+    wavefunctions = getattr(calculator, "wfs", None)
+    get_integrals = getattr(wavefunctions, "get_wannier_integrals", None)
+    if not callable(get_integrals):
+        # Keep the direct form for lightweight adapters and compatible GPAW APIs.
+        get_integrals = getattr(calculator, "get_wannier_integrals", None)
     if not callable(get_kpoints) or not callable(get_integrals):
-        raise TypeError("calculator must expose GPAW IBZ points and get_wannier_integrals()")
+        raise TypeError("calculator must expose GPAW IBZ points and wavefunctions.get_wannier_integrals()")
     kpoints = tuple(tuple(float(x) for x in point) for point in get_kpoints())
     if any(len(point) != 3 or any(not isfinite(x) for x in point)
            for point in kpoints):
