@@ -2,10 +2,6 @@ name: GPAW Al Fermi-surface fixed-density empty-band validation
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/gpaw-al-fermi-band-convergence.yml'
 
 jobs:
   mesh-28-validation:
