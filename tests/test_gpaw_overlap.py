@@ -61,3 +61,20 @@ def test_gpaw_adapter_requires_supported_gpaw_api():
         calculate_gpaw_neighbor_overlap_magnitudes(
             object(), source_kpoint=0, target_kpoint=1,
         )
+
+
+def test_gpaw_adapter_reads_integrals_from_wavefunctions():
+    class Wavefunctions:
+        def get_wannier_integrals(self, spin, source, target, g_c, nbands=None):
+            return ((1.0 + 0j,),)
+
+    class Calculator:
+        wfs = Wavefunctions()
+
+        def get_ibz_k_points(self):
+            return ((0.0, 0.0, 0.0),)
+
+    result = calculate_gpaw_neighbor_overlap_magnitudes(
+        Calculator(), source_kpoint=0, target_kpoint=0, band_count=1,
+    )
+    assert result == ((1.0,),)
