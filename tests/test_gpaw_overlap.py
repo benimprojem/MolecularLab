@@ -24,7 +24,8 @@ def test_gpaw_adapter_uses_ibz_indices_and_reciprocal_shift():
         calc, source_kpoint=0, target_kpoint=1, reciprocal_shift=(1, 0, 0),
         spin=0, band_count=2,
     )
-    assert result == pytest.approx(((1.0, 0.1), (0.2, 0.95)))
+    assert result[0] == pytest.approx((1.0, 0.1))
+    assert result[1] == pytest.approx((0.2, 0.95))
     assert calc.calls == [(0, 0, 1, (-0.75, 0.0, 0.0), 2)]
 
 
