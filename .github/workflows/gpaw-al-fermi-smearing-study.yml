@@ -2,11 +2,6 @@ name: GPAW Al Fermi-surface smearing study
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/gpaw-al-fermi-smearing-study.yml"
-      - "examples/gpaw_al_fermi_mesh_convergence.py"
 
 jobs:
   smearing-study:
