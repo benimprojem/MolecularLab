@@ -2,9 +2,6 @@ name: GPAW Al Fermi-surface mesh convergence
 
 on:
   workflow_dispatch:
-      - "molecular_lab/materials/fermi_surface.py"
-      - "molecular_lab/materials/kpoint_mesh.py"
-      - "molecular_lab/materials/electronic_structure.py"
 
 jobs:
   mesh-convergence:
